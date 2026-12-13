@@ -61,8 +61,8 @@ This document serves as the persistent memory for the MallCity project. It recor
 * **Date**: September 13, 2026
 * **Actor**: Antigravity Assistant
 * **Activity**:
-  * Upgraded [README.md](file:///c:/MyData/Proj/mallCity/README.md) to a comprehensive project guide including monorepo layout, environment configuration, credentials, and developer Quick Start commands.
-  * Synchronized [doc.md](file:///c:/MyData/Proj/mallCity/doc.md) with an Operational Runbook section linking to the canonical root `README.md`.
+  * Upgraded [README.md](README.md) to a comprehensive project guide including monorepo layout, environment configuration, credentials, and developer Quick Start commands.
+  * Synchronized [doc.md](doc.md) with an Operational Runbook section linking to the canonical root `README.md`.
 
 ### [Phase 5] Remote GitHub Repository Synchronization
 * **Date**: September 14, 2026

@@ -115,11 +115,22 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 
 **Done when** — Both workspaces build, the before and after counts are recorded, and remaining exceptions have documented reasons.
 
+### MC-011 · Organize project documentation
+
+**Status** — Done
+
+**Problem** — Guides were scattered across the root and Cursor folder, with links tied to a local Windows checkout.
+
+**Proposed solution** — Keep the guides under `doc/` and preserve entry points for GitHub and Cursor.
+
+**Done when** — All ten source documents are under `doc/` and relative links resolve.
+
 ## History
 
 | Date | Task | Status | Notes |
 | --- | --- | --- | --- |
 | 2026-12-13 | MC-001 through MC-010 | To do | Created the initial backlog from the architecture review of master at 61b31d2. |
+| 2026-12-13 | MC-011 | Done | Checked document count, relative links and Cursor paths. |
 
 ## Template for future tasks
 

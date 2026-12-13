@@ -6,11 +6,7 @@ MallCity is structured as a unified monorepo using npm workspaces:
 
 ```
 mallCity/
-├── memory.md                        # Incremental project activity and historical log
-├── architecture.md                  # System architecture and directory map
-├── doc.md                           # Architectural Decision Records (ADRs)
-├── style.md                         # UI/UX design tokens and styling rules
-├── linting.md                       # Coding standards and linting rules
+├── doc/                     # Guides, decisions, task tracker and Cursor notes
 ├── package.json                     # Monorepo root workspaces and build scripts
 ├── tsconfig.base.json               # Root TypeScript configuration
 │
