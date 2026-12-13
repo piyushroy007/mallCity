@@ -104,3 +104,11 @@ The [task tracker](todos.md) covers these proposed changes.
 - **MC-002** — Extract catalog logic from controllers into API services as business rules grow.
 - **MC-006** — Select MongoDB indexes based on common city and mall filters. Check query plans before and after each index change.
 - **MC-008** — Apply filters before server-side pagination and use a stable sort to keep page boundaries consistent.
+
+## Target architecture
+
+See [product scope](requirements.md), [proposed data model](database.md), [API contract](api.md) and [acceptance tests](e2e.md). The current source map above describes the baseline.
+
+Angular feature routes → separate city, mall and shop NgRx slices → typed services → Express validation and authorization → controllers → catalog services → Mongoose. Keep shared contracts in packages/shared. Add indexed search, server-side filters, bounded pages and stable ordering before considering an external search engine. Keep one API deployment for the pilot.
+
+Plan managed hosting with Angular SSR or prerendered public pages, a managed Node API, MongoDB Atlas or equivalent, object storage such as S3 or Cloudinary for media and local development adapters. Verify backups and restores, environment secrets, health checks, structured logs, request latency, error alerts and cache invalidation. Avoid storing raw personal search data. The provider decision is open.

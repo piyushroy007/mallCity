@@ -2,7 +2,7 @@
 
 Browse malls by city and discover shops by floor and category.
 
-[Setup and development](#quick-start-commands) · [Architecture](doc/architecture.md) · [Task tracker](doc/todos.md) · [All documentation](doc/)
+[Setup and development](#quick-start-commands) · [Architecture](doc/architecture.md) · [Task tracker](doc/todos.md) · [Requirements](doc/requirements.md) · [All documentation](doc/)
 
 Administrators manage cities, malls and shops through a role-based dashboard. The npm workspace combines an Angular frontend, an Express API and shared TypeScript types.
 

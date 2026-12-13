@@ -1,6 +1,6 @@
 # MallCity task tracker
 
-Use this file for ongoing work across the repository. Start with MC-001 and work through the initial tasks in order. Reorder the queue when priorities change. Keep IDs stable.
+Use this file for ongoing work across the repository. Follow the delivery sequence below. Reorder the queue when priorities change. Keep IDs stable.
 
 ## Workflow
 
@@ -8,6 +8,73 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 - For **Blocked**, record the obstacle and the next action in the history. Resume when resolved.
 - Mark **Done** after checking the completion criteria. Record the test result and a commit or PR link when available. Keep completed entries.
 - Update this file alongside each change. For new work, copy the template below and assign the next unused ID.
+
+## Product delivery sequence
+
+1. Planning complete. Prepare MC-060 samples and review MC-015. Wait for design approval before implementing the redesign.
+2. Foundation — MC-016–023 and MC-061. Integrate MC-002–004, MC-006 and MC-010. No production backfill required. Rehearse changes on isolated fixtures.
+3. Admin — MC-024–033, MC-062–063 and MC-065. Verify one complete mall before scaling.
+4. Public directory — MC-034–044 and MC-059. Integrate MC-001, MC-005 and MC-008 with MC-067. Keep MC-009 current.
+5. Release — MC-007, MC-064, MC-066 and regression suite. Schedule MC-045–058 separately after pilot review.
+
+Each row addresses the gap in [requirements](requirements.md) or [expansion](future.md). Use the linked IDs for [acceptance cases](e2e.md). For schema tasks verify [model](database.md) and [API](api.md) with fixtures. Update these files and [memory](memory.md) alongside each change. MC-014 covers documentation only.
+
+| ID | Deliverable | Requirement or dependency | Status |
+|---|---|---|---|
+| MC-014 | Product scope and test plan | All | Done |
+| MC-015 | Model and relationship review | MC-006 | To do |
+| MC-016 | City schema | P02–03 | To do |
+| MC-017 | Mall schema | P06–08 | To do |
+| MC-018 | Categories | P11–12 | To do |
+| MC-019 | Brands | P20 | To do |
+| MC-020 | Shop model | A13–14 | To do |
+| MC-021 | Hours model | P16–17 | To do |
+| MC-022 | Shared DTOs | MC-010 | To do |
+| MC-023 | Gurgaon fixtures | Q07 | To do |
+| MC-024 | City management | A03–05 | To do |
+| MC-025 | Mall management | A06–10 | To do |
+| MC-026 | Floor management | A18 | To do |
+| MC-027 | Category management | A17 | To do |
+| MC-028 | Brand management | A23 | To do |
+| MC-029 | Edit and move outlets | A11–13, A15, A26 | To do |
+| MC-030 | Archive and restore | A14 | To do |
+| MC-031 | Temporary closure | A21 | To do |
+| MC-032 | Audit log | A22 | To do |
+| MC-033 | Excel and CSV import | A20 | To do |
+| MC-034 | Home and autocomplete | P01–03, P23 | To do |
+| MC-035 | Mall discovery | P04–07, P24 | To do |
+| MC-036 | Mall page | P08–09 | To do |
+| MC-037 | Floor filters | P10 | To do |
+| MC-038 | Category and audience filters | P11–12 | To do |
+| MC-039 | Outlet details and share | P13–15, P19 | To do |
+| MC-040 | Brand search | P20 | To do |
+| MC-041 | Opening status | P16–17 | To do |
+| MC-042 | Directions | P18 | To do |
+| MC-043 | Approved responsive layout and ad slots | Q01–03 | To do |
+| MC-044 | SEO | Q04 | To do |
+| MC-045 | Favorites | F02 | Deferred |
+| MC-046 | Nearby malls | F01 | Deferred |
+| MC-047 | Trip planning and comparison | F08 | Deferred |
+| MC-048 | Corrections | F09 | Deferred |
+| MC-049 | Mall managers | F06 | Deferred |
+| MC-050 | Store managers | F06 | Deferred |
+| MC-051 | Moderated reviews | F03 | Deferred |
+| MC-052 | Offers and events | F07 | Deferred |
+| MC-053 | Monetization | F12 | Deferred |
+| MC-054 | Languages and PWA | F11 | Deferred |
+| MC-055 | Indoor maps | F10 | Deferred |
+| MC-056 | Venue types and facilities | F04–05 | Deferred |
+| MC-057 | International rollout | F13 | Deferred |
+| MC-058 | Maps and live refresh | F14 | Deferred |
+| MC-059 | Shopping intent search | P21 | To do |
+| MC-060 | UI samples and approval | Q01–03 | To do |
+| MC-061 | Playwright and CI | Q07 | To do |
+| MC-062 | Dashboard, hours and draft workflow | A19, A24–25 | To do |
+| MC-063 | Gurgaon verification and onboarding | P25 | To do |
+| MC-064 | Operations and analytics | Q05–06 | To do |
+| MC-065 | Dining and cuisine | P22 | To do |
+| MC-066 | Sessions and authorization | P26, A01–02, Q09 | To do |
+| MC-067 | Server pagination adoption | A16, Q08 | To do |
 
 ## High priority
 
@@ -153,6 +220,7 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 | 2026-12-13 | MC-011 | Done | Checked document count, relative links and Cursor paths. |
 | 2026-12-13 | MC-012 | Done | Verified the flat layout, file names and relative links. |
 | 2026-12-13 | MC-013 | Done | Verified the root README and local links. |
+| 2026-12-13 | MC-014 | Done | Recorded scope, expansion, model, API and regression plan. Checked links and case IDs. |
 
 ## Template for future tasks
 

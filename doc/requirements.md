@@ -1,0 +1,202 @@
+# MallCity product requirements
+
+[Delivery tasks](todos.md) · [Expansion](future.md) · [Database](database.md) · [API](api.md) · [E2E cases](e2e.md) · [Decision history](memory.md)
+
+## 1. Vision and pilot
+
+Help someone decide **which mall to visit, where to go inside it and when to leave home**. A guest can move from city or shopping need to a verified outlet, phone number and directions without signing in. Cover retail, restaurants, cinemas, entertainment and services across operators. An outlet listing describes what the shop carries. Inventory and stock guarantees are outside scope.
+
+Launch in Gurgaon (Gurugram), Haryana, India. Support both names and design for international addresses and time zones. Proposed pilot targets are five verified malls, 300+ verified outlets, 20+ categories and 100+ brands. These are goals, not claims about existing records. Begin with one complete mall as a rehearsal.
+
+| Research batch | Candidates requiring verification |
+|---|---|
+| First | Ambience Mall, MGF Metropolitan Mall, Sahara Mall, DLF City Centre, Ardee Mall |
+| Next | DLF Mega Mall, Good Earth City Centre, WorldMark Gurgaon, Airia Mall, The Omaxe Celebration Mall |
+
+Verify names, venue types, current operation and directory permission before publishing. Defer non-mall venues to F04. Bengaluru examples below are test scenarios for later city coverage.
+
+## 2. Feature inventory and maintenance
+
+Baseline from source review at `e73945a` on 2026-12-13. **Implemented** means the described capability exists in code. **Partially implemented** means only part works in code. **Missing** means no usable implementation was identified. These are independent of release scope and test results. Use **In progress** during work and **Blocked** with a reason when stalled. Keep IDs stable. When behavior changes, update this inventory, [E2E cases](e2e.md), the matching automated test, task status and [history](memory.md) in the same change. Record runtime evidence before closing work.
+
+For source checks see [screens](../apps/web/src/app/features/), [routes](../apps/api/src/routers/), [models](../apps/api/src/models/) and [contracts](../packages/shared/src/). The baseline has public catalog reads, authenticated admin writes and JWT login. Mall and shop routers currently expose list and create only.
+
+### Public user features
+
+| ID | Feature | Scope | Current evidence or gap | Status |
+|---|---|---|---|---|
+| P01 | Home and public browsing | V1 | Landing page and public catalog routes | Implemented |
+| P02 | City selection | V1 | API-backed dropdown shows state | Implemented |
+| P03 | Type a city | V1 | Dropdown uses city names | Missing |
+| P04 | Malls by city | V1 | City query filters collection | Implemented |
+| P05 | Mall image and description | V1 | Mall fields and cards | Implemented |
+| P06 | Mall address | V1 | Mall card shows saved address | Implemented |
+| P07 | Floor count | V1 | Stored count shown on badge | Implemented |
+| P08 | Dedicated mall page | V1 | Mall click goes straight to shops | Missing |
+| P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
+| P10 | Floor filtering | V1 | Fixed ground through third, text matching | Partially implemented |
+| P11 | Category filtering | V1 | Five fixed choices, one shopType | Partially implemented |
+| P12 | Multiple categories and audiences | V1 | One type per shop | Missing |
+| P13 | Shop image and description | V1 | Shop cards | Implemented |
+| P14 | Contact number | V1 | Optional card text | Implemented |
+| P15 | Shop details and contact actions | V1 | No outlet route | Missing |
+| P16 | Opening hours | V1 | No weekly schedules | Missing |
+| P17 | Open now | V1 | No time-based status | Missing |
+| P18 | Directions | V1 | No destination action | Missing |
+| P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
+| P20 | City-wide brand search | V1 | No cross-mall search | Missing |
+| P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
+| P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
+| P23 | Home discovery | V1 | City selector only for discovery | Missing |
+| P24 | City listing controls | V1 | Basic listing exists | Missing |
+| P25 | Verification date | V1 | No verified timestamp | Missing |
+| P26 | User authentication | V1 | Registration, login and token support | Implemented |
+
+### Admin features
+
+| ID | Feature | Scope | Current evidence or gap | Status |
+|---|---|---|---|---|
+| A01 | Admin authentication | V1 | Login and guarded admin route | Implemented |
+| A02 | Role enforcement | V1 | Angular guards and API role checks | Implemented |
+| A03 | Add city | V1 | Create form and API | Implemented |
+| A04 | Edit city | V1 | Edit mode and PUT route | Implemented |
+| A05 | Activate or deactivate city | V1 | No lifecycle | Missing |
+| A06 | Add mall | V1 | Create form and POST | Implemented |
+| A07 | List malls | V1 | Admin table | Implemented |
+| A08 | Edit mall | V1 | No update route | Missing |
+| A09 | Delete or restore mall | V1 | No archive action | Missing |
+| A10 | Mall image upload | V1 | Multipart upload | Implemented |
+| A11 | Add shop | V1 | Create form and POST | Implemented |
+| A12 | List shops | V1 | Admin table | Implemented |
+| A13 | Edit or move shop | V1 | No update route | Missing |
+| A14 | Delete or restore shop | V1 | No archive route | Missing |
+| A15 | Shop image upload | V1 | Multipart upload | Implemented |
+| A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
+| A17 | Category management | V1 | Categories duplicated in UI | Missing |
+| A18 | Floor management | V1 | Count plus free text | Missing |
+| A19 | Timing management | V1 | No hours editor | Missing |
+| A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
+| A21 | Temporary closures | V1 | No closure state | Missing |
+| A22 | Admin activity history | V1 | Technical logging only | Missing |
+| A23 | Brand management | V1 | No shared Brand model | Missing |
+| A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
+| A25 | Draft and publish | V1 | No publication workflow | Missing |
+| A26 | Offering assignment | V1 | Single category and free-text floor | Missing |
+
+### Shared release requirements
+
+| ID | Feature | Scope | Current evidence or gap | Status |
+|---|---|---|---|---|
+| Q01 | Responsive redesign | V1 | Existing green UI, new samples pending | Partially implemented |
+| Q02 | Theme variables | V1 | Existing style guides | Partially implemented |
+| Q03 | Advertisement-ready layout | V1 | No slot controls | Missing |
+| Q04 | SEO and stable URLs | V1 | Existing SPA uses query links | Missing |
+| Q05 | Resilience and accessibility | V1 | Some fallback and empty states | Partially implemented |
+| Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
+| Q07 | Automated E2E coverage | V1 | No tracked browser suite identified | Missing |
+| Q08 | Server pagination | V1 | Catalog returns full lists | Missing |
+| Q09 | Validation and sessions | V1 | City validation and bearer auth exist | Partially implemented |
+
+### Future feature inventory
+
+See [future scope and acceptance criteria](future.md). Public features include F01–03 and F07–11. Admin features include F05–07, F09 and F12.
+
+| ID | Feature | Scope | Current evidence or gap | Status |
+|---|---|---|---|---|
+| F01 | Nearby malls and current location | Future | No geolocation | Missing |
+| F02 | Favorites and wishlist | Future | Notification only | Partially implemented |
+| F03 | Moderated ratings and reviews | Future | Default 4.5 is synthetic | Missing |
+| F04 | Venue expansion | Future | Mall-only directory | Missing |
+| F05 | Facilities and travel | Future | No structured facilities | Missing |
+| F06 | Scoped management | Future | Global admin and user roles | Missing |
+| F07 | Offers, sales and events | Future | No campaigns | Missing |
+| F08 | Compare malls and plan a trip | Future | No saved itinerary | Missing |
+| F09 | Incorrect information reports | Future | No moderation queue | Missing |
+| F10 | Indoor maps and wayfinding | Future | External directions planned | Missing |
+| F11 | Languages and installable web app | Future | No localization or offline plan implemented | Missing |
+| F12 | Advertising and subscriptions | Future | Layout reserved in V1 plan | Missing |
+| F13 | Geographic expansion | Future | India-first pilot | Missing |
+| F14 | Embedded maps and live updates | Future | No embedded map or push updates | Missing |
+
+## 3. Public pages and navigation
+
+```text
+Home → city → mall → overview / stores / dining → outlet → call or directions
+     → product or brand search → matching malls → filtered stores
+     → optional login → account
+```
+
+| Screen | Content and interactions |
+|---|---|
+| Home | Header with logo, login and signup. Lead with “Discover malls near you”, searchable city suggestions, popular cities, recently visited malls with clear history, brand or mall search and shortcuts for Fashion, Shoes, Electronics, Food and Kids. Offer optional location in F01. |
+| City | Heading, result count, locality, name search, Open now, sort by name or active stores. Cards show photo, description, address, floors, active stores, hours, Explore mall and Get directions. Add distance, Nearest and verified facility filters in F01/F05. |
+| Mall | Banner, address, phone, website, local hours, open status, directions and share. Overview shows ordered levels and counts. Stores combines brand search, floor pills, categories, audiences, count, reset and floor grouping. Dining has cuisine filters. Add Save, Facilities and Offers when available. |
+| Outlet | Photo, brand, unit number, every floor, contact actions, offerings by audience, description, weekly and holiday hours, status, last verification and mall directions. Show report action when F09 ships. Example Nike, First Floor, F-124, weekdays 10:00–21:30 and weekends 10:00–22:00. |
+| All lists | Preserve state on reload, share and Back. Show loading, retry, unknown data, empty city and no matches separately. Offer clear filters or another city. Never require login to browse. |
+
+### Design references
+
+Use original layouts and assets. Borrow navigation ideas from [Nexus](https://www.nexusselecttrust.com/) for city and property selection, [DLF Mall of India](https://www.dlfmallofindia.com/shops) for zone, level and category controls, [DLF store details](https://www.dlfmallofindia.com/shopdetails-2-a-tu-n) for unit and contact information, [Mall of America](https://www.mallofamerica.com/directory) for directory and map switching, [its Nike page](https://www.mallofamerica.com/directory/nike) for hours and phone, and [Westfield footwear](https://www.westfield.com/en/united-kingdom/london/retailers/footwear) for audience refinement. Compare Google Maps directions and Justdial business listings when reviewing contact actions. Differentiate through a consistent directory across unrelated mall operators.
+
+## 4. Search, filters and examples
+
+> I want to buy sports shoes in Bangalore. Which mall should I visit?
+
+Resolve Bangalore to Bengaluru and sports shoes to a specific footwear child category. Start with a city alias dictionary, taxonomy synonyms and recognizable phrases. Show editable city and product chips. Ask for a city when ambiguous. Return **all published malls in the selected city**, ranked by verified matching outlets, with an option to see only matches. Put malls with zero known matches or incomplete coverage after verified matches and distinguish the two states. Count distinct outlets per mall, exclude archived and permanently closed records, label temporary closures and show matching names and floors. Use stable mall name and ID to break ties. A mall click keeps the product filter. Explain the top result. Before Bengaluru is covered show an honest unavailable-city message.
+
+| Illustrative mall | Matching stores | Later distance example |
+|---|---:|---:|
+| Orion Mall | 15 | 10.1 km |
+| Phoenix Marketcity | 12 | 5.2 km |
+| Nexus Koramangala | 8 | 7.4 km |
+
+Orion leads on selection. Phoenix leads on distance when location is available. Distances and counts are synthetic. Also support “Which malls have Nike, Adidas and Puma?”, “Where can I buy children's shoes?”, “Is Nike open now?” and “Which floor is Zara on?”. Show each Zara branch within the city with mall, floor, hours and link. Use distinct matched brand counts for multi-brand searches.
+
+### Mall directory fixture
+
+| Store | Floor | Verified offerings in this example |
+|---|---|---|
+| Nike | L1 | Sports shoes for men, women and kids, sportswear |
+| Adidas | L3 | Adult sports shoes and sportswear |
+| Bata | G | Footwear for men, women and kids, accessories |
+| Zara | L2 | Adult shoes, clothing for men, women and kids, accessories |
+| Croma | L3 | Electronics |
+| KFC | L3 | Food, fast food |
+
+Shoes alone returns Nike, Adidas, Bata and Zara across floors. L3 alone returns Adidas, Croma and KFC. L3 plus Shoes returns Adidas. Kids plus Shoes returns Nike and Bata. Kids clothing cannot make adult shoes match. Hamleys (toys and games for children) and Levi’s (clothing and accessories for adults) are additional classification examples. Verify each outlet independently.
+
+Default each filter to All. Combine different dimensions with AND, selections within one dimension with OR. Match a parent and descendants. Match floor codes exactly. A multi-floor shop appears once per result list. Separate total shops from matches and reset paging on changes. See [API](api.md).
+
+## 5. Admin operations
+
+Dashboard → city → mall → floors → outlets. Provide searchable, paged lists and create/edit panels. Separate Brand and Category menus maintain shared data. Overview counts lead to drafts, stale records, temporary closures, published and archived lists. Admins manage hours, uploads and imports. Show changes in Activity with actor, time and before/after values. Reports, facility editing, delegated users, campaigns and platform settings follow [expansion](future.md).
+
+Use stable IDs when moving shops. Confirm archive with affected count, reason and restore option. Hide unpublished parents and their children from public listings and direct URLs. Restore each child's prior state. On successful write refresh NgRx queries, counts and public caches. A fresh public request must see the change. On failure preserve entered fields, show the reason and leave published data consistent.
+
+## 6. Data collection and onboarding
+
+**The largest operational risk is keeping data correct.** Ten cities × twenty malls × 150 outlets already means 30,000 records. Start with management-authorized spreadsheets, official directories and brand locators, then verify with operators. Respect reuse and image rights. Check licence, storage and attribution terms for third-party feeds. Record source, verifier, verification date and next review separately from edit time. Assign stale records for rechecking. Never publish synthetic ratings or treat missing hours as closed.
+
+Admin chooses a single mall, downloads its Excel template, fills it offline and uploads XLSX or UTF-8 CSV. Include stable outlet key, brand, name, unit, level codes, paired categories and audiences, cuisine, phone, email, website, hours or inheritance, exceptions, image reference, source and verification date. Preview new, changed, unchanged, duplicate and rejected rows. Resolve brand aliases, validate references and export row errors. Reject other malls, malformed hours, ambiguous identities and unknown floors. No writes before confirmation. See [import contract](api.md) and [rehearsal](e2e.md).
+
+## 7. Visual design and device support
+
+**Approval pending.** First show original samples for home, results, mall, outlet and admin at phone, tablet and desktop sizes. Include empty, error, disabled-ad and sample-ad states. Record feedback and explicit approval in memory before implementing the redesign. Keep the green identity. Centralize every colour in theme variables including typography, backgrounds, surfaces, borders, shadows, overlays, gradients, icons, focus, hover, disabled, success, warning, error, charts and Material overrides. No component-local literal colours. A palette change should need one theme edit.
+
+| Device | Reading order and layout |
+|---|---|
+| Phone | Header → search → filter sheet and selected chips → single column cards → optional labelled in-feed slot → more cards. Keep call and directions easy to reach. |
+| Tablet | Two-column cards when space permits, collapsible filters, touch-friendly navigation and stacked admin forms in portrait. |
+| Desktop | Header → optional top banner → filters and results grid → footer. Optional left and right sidebars on wide screens. Admin list and editor can share a split pane. |
+
+Check keyboard operation, visible focus, screen reader names, zoom, WCAG AA contrast, touch targets and orientation changes. Avoid horizontal page scrolling. Configure reusable ad slots for top banner, left/right sidebar, in-feed and sponsored mall/store cards. Disable by default, collapse unused space and reserve dimensions before active creatives load. Label paid content. Defer actual campaigns to F12.
+
+## 8. SEO and discovery
+
+Use readable canonical paths such as `/india/haryana/gurugram`, `/bengaluru/malls`, `/bengaluru/phoenix-marketcity`, `/bengaluru/phoenix-marketcity/nike`, `/bengaluru/footwear` and `/bengaluru/brands/zara`. Use one canonical per entity, qualify ambiguous paths with region or unit and redirect aliases, old slugs and legacy query routes. Preserve meaningful filter state when sharing. Index curated city, category and brand pages with real coverage. Avoid indexing empty combinations, internal searches, private pages and drafts.
+
+Render public content via Angular SSR or prerendering. Provide unique titles, descriptions, social preview tags, canonical links, image alt text, breadcrumbs, XML sitemap and robots directives. Use accurate ShoppingCenter, Store or Restaurant and BreadcrumbList structured data including only verified visible information. Refresh rendered pages and sitemap after edits. Use real 404/410 responses for unavailable public resources. Test searches such as “Nike showroom in Phoenix Mall”, “Shoe shops in Orion Mall”, “Best malls in Bengaluru”, “Zara stores in Delhi” and “Kids shopping in Noida”. Track aggregate search success, no-result terms with sensitive data removed, directions and call clicks.
+
+## 9. Delivery and release
+
+Keep Angular, Material, SCSS, NgRx, Express, Mongoose, MongoDB and shared TypeScript contracts. [Architecture](architecture.md) describes current paths. [Database](database.md) and [API](api.md) define proposed changes. Use [tasks](todos.md) for sequencing, [memory](memory.md) for checkpoints and [E2E](e2e.md) for regression coverage. Release after verified catalog onboarding, approved responsive designs, public and admin journeys, accessibility, SEO, security, monitoring and restore checks. Future work is separately scoped in [project expansion](future.md).

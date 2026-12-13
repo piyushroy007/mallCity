@@ -104,3 +104,22 @@ This document serves as the persistent memory for the MallCity project. It recor
 ---
 
 *Note for Agents and Contributors: When you implement or modify any feature or make any architectural change, append your entry to this `memory.md` file following the established format.*
+
+## 2026-12-13 — Gurgaon pilot planning checkpoint
+
+Branch `feature/architecture-improvements`. Source baseline e73945a. Historical completion claims above apply to their original scope.
+
+| Phase | Status | Evidence or next checkpoint |
+|---|---|---|
+| Existing catalog | Partially implemented | Guest browsing, basic filters, JWT and admin creation in source. See [inventory](requirements.md). No runtime certification. |
+| Documentation organization | Completed | 6a3e367 tracker, 488b9dd consolidation, 4f1998f flat doc folder and e73945a single README. |
+| Product planning MC-014 | Completed | Captured scope, [expansion](future.md), [model](database.md), [API](api.md) and [test cases](e2e.md). |
+| Design review | Awaiting samples | MC-060. Show original phone, tablet and desktop samples. Record explicit approval before redesign implementation. |
+| Data foundation | Planned | Review MC-015 then schema, typed contracts, regression harness and fixtures. No production data to migrate. |
+| Admin and data onboarding | Planned | Mall-scoped Excel and CSV rehearsal, verification and reversible archive. |
+| Public discovery and release | Planned | Search, filters, hours, directions, SEO and release checks. |
+| Expansion | Deferred | See F01–F14. No feature implementation in progress at this checkpoint. |
+
+Agreed India first, Gurgaon and Gurugram aliases, worldwide-compatible model, guest access, brands separate from outlets, multiple floors, per-offering audiences, dining and cuisine, cinema, entertainment, mall hours with shop overrides and city-wide shopping intent. Preserve green identity with centralized colour variables and disabled ad placements. Defer new venue types, parking, metro and facilities, paid placements, manager roles, reviews and offers. Visual approval remains pending.
+
+For each checkpoint append date, phase and status, decision and rationale, affected IDs, changes, verification and evidence, blockers and next step. Keep prior entries. Update [tasks](todos.md) and feature cases together.
