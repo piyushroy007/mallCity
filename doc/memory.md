@@ -141,3 +141,7 @@ Production build passed with one Bootstrap critical CSS selector warning. Chromi
 **Standing maintenance rule from the project owner** — Keep the root [README](../README.md) current with every necessary command. Whenever a change introduces, renames or removes a setup, configuration, development, build, seed, migration, maintenance, test or deployment step, update the README in the same change. Include prerequisites, working directory, order, separate terminals, defaults and side effects. Check commands against workspace scripts and run safe checks. Link other guides to the README instead of duplicating commands.
 
 A clean source snapshot passed npm ci, the shared workspace build, admin seeding on disposable MongoDB, API health and admin login (HTTP 200), Angular dev startup, the homepage Chromium smoke test and npm run build. Angular reported a Bootstrap critical CSS selector warning. The API workspace start script expects dist/server.js but TypeScript emits dist/apps/api/src/server.js. Verified the actual compiled entry point with a separate health check.
+
+## 2026-12-13 — MC-070 · API startup
+
+Reproduced missing @mallcity/shared/dist/index.js with dependencies installed. The earlier smoke test used a manual shared build first. Root API scripts now invoke build:shared automatically. Verified dev:api rebuilt missing output and returned healthy on port 5000 against disposable MongoDB. Updated the root README with setup and troubleshooting. This fixes the reproduced failure. User environment details remain unconfirmed.

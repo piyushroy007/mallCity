@@ -87,6 +87,16 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 **Done when** — Verify a clean install, seed, both servers and build on a disposable setup.
 
+### MC-070 · Build shared contracts before API startup
+
+**Status** — Done
+
+**Problem** — After installation, the API can fail to resolve the shared JavaScript entry point.
+
+**Solution** — Chain the shared build before root API development, compilation and database scripts.
+
+**Verification** — Start with no shared dist output, run the root dev command against disposable MongoDB and check the health endpoint.
+
 ## High priority
 
 ### MC-001 · Separate NgRx feature states
@@ -237,6 +247,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-068 | Done | Production build and fixture-based Chromium checks passed. |
 | 2026-12-13 | MC-043 | In progress | Shared theme and homepage delivered. Other layouts and ad slots remain. |
 | 2026-12-13 | MC-069 | Done | Clean checkout verified. See memory for checks and maintenance rule. |
+| 2026-12-13 | MC-070 | Done | Reproduced the missing module and verified automatic compilation and API health. |
 
 ## Template for future tasks
 

@@ -59,10 +59,9 @@ Run commands from the repository root. Use Node.js and npm with workspace suppor
 
 ```bash
 npm ci
-npm --workspace=@mallcity/shared run build
 ```
 
-The API and its scripts load compiled JavaScript from `packages/shared/dist`. Repeat the shared build after changing shared code, then restart the API. Run `npm ci` again when the lockfile changes.
+The API and its scripts load compiled JavaScript from `packages/shared/dist`. The root commands `dev:api`, `build:api`, `seed:admin` and `sync:indexes` now build this package automatically. Restart the API after editing shared code. Run `npm ci` again when the lockfile changes.
 
 ### Local database and optional admin
 
@@ -96,22 +95,29 @@ npm run dev:web
 
 Stop each server with Ctrl+C.
 
+### API startup troubleshooting
+
+- **Cannot find module @mallcity/shared/dist/index.js** — Run `npm run dev:api` from the repository root on the updated branch. If compilation fails, run `npm run build:shared` to isolate the first TypeScript error. On older checkouts run `npm --workspace=@mallcity/shared run build` before starting the API.
+- **ECONNREFUSED on 27017** — Check that MongoDB is running and that `apps/api/.env` points to its actual address and port. The API waits for MongoDB before it listens.
+- **EADDRINUSE on 5000** — Check whether an existing API is already listening before starting a second instance.
+
 ### Production build
 
-After the shared build, run the following independently of the development servers. No running database is needed to compile.
+Run the following independently of the development servers. No running database is needed to compile.
 
 ```bash
 npm run build
 ```
 
-This runs `npm run build:api` followed by `npm run build:web`. It does not rebuild the shared workspace. Outputs are under `apps/api/dist/` and `apps/web/dist/mallcity-web/`. Check the web API URL before deployment. The current Angular build uses the development URL unless configured otherwise.
+This runs `npm run build:api` followed by `npm run build:web`. The API build compiles the shared workspace first. Outputs are under `apps/api/dist/` and `apps/web/dist/mallcity-web/`. Check the web API URL before deployment. The current Angular build uses the development URL unless configured otherwise.
 
 ### Additional Monorepo Commands
 
 | Command | Purpose |
 |---|---|
 | `npm run` | List root scripts. |
-| `npm run build:api` | Compile only the API. |
+| `npm run build:shared` | Compile shared JavaScript and declarations independently. |
+| `npm run build:api` | Compile shared contracts and the API. |
 | `npm run build:web` | Compile only the production web bundle. |
 | `npm --workspace=@mallcity/web run watch` | Recompile the development web bundle on changes. |
 | `npm run sync:indexes` | Reconcile database indexes with Mongoose schemas. Check the target first because this can drop indexes. |
