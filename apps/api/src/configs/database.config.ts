@@ -10,9 +10,13 @@ export const dbConnect = async (): Promise<void> => {
     }
 
     await mongoose.connect(config.mongoUri);
-    logger.info(`Database connection established successfully to ${config.mongoUri}`);
+    logger.info('Database connection established successfully');
   } catch (error) {
-    logger.error('Database connection error:', error);
+    if (error instanceof Error && error.message.includes('querySrv ENOTFOUND')) {
+      logger.error('MongoDB DNS lookup failed (querySrv ENOTFOUND). Check the Atlas cluster status and MONGO_URI in your shell or apps/api/.env. See README.md for troubleshooting.');
+    } else {
+      logger.error('Database connection error:', error);
+    }
     process.exit(1);
   }
 };

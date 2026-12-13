@@ -145,3 +145,7 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 ## 2026-12-13 — MC-070 · API startup
 
 Reproduced missing @mallcity/shared/dist/index.js with dependencies installed. The earlier smoke test used a manual shared build first. Root API scripts now invoke build:shared automatically. Verified dev:api rebuilt missing output and returned healthy on port 5000 against disposable MongoDB. Updated the root README with setup and troubleshooting. This fixes the reproduced failure. User environment details remain unconfirmed.
+
+### MC-070 follow-up — Atlas DNS
+
+The reported Windows failure was querySrv ENOTFOUND, separate from shared compilation. Two public resolvers returned NXDOMAIN for the supplied SRV record. Documented Atlas URI, local MongoDB and shell precedence checks. The user's external Atlas configuration remains unverified. Do not log database connection strings.

@@ -98,6 +98,7 @@ Stop each server with Ctrl+C.
 ### API startup troubleshooting
 
 - **Cannot find module @mallcity/shared/dist/index.js** — Run `npm run dev:api` from the repository root on the updated branch. If compilation fails, run `npm run build:shared` to isolate the first TypeScript error. On older checkouts run `npm --workspace=@mallcity/shared run build` before starting the API.
+- **querySrv ENOTFOUND** — Atlas DNS lookup failed before authentication. In Atlas check the project and cluster state, resume if paused and copy the current URI from **Connect → Drivers → Node.js**. Set `MONGO_URI` in `apps/api/.env`, preserve the database name and encode special characters in credentials. In Windows Command Prompt, `if defined MONGO_URI echo Shell override active` checks for an overriding variable without printing secrets. Use `set "MONGO_URI="` in the current terminal to use the file instead. Run `nslookup -type=SRV _mongodb._tcp.YOUR_CLUSTER_HOST` with the hostname only, then stop and restart `npm run dev:api`. For local development with MongoDB running locally, use `MONGO_URI=mongodb://127.0.0.1:27017/mallcity` instead. This selects a separate database.
 - **ECONNREFUSED on 27017** — Check that MongoDB is running and that `apps/api/.env` points to its actual address and port. The API waits for MongoDB before it listens.
 - **EADDRINUSE on 5000** — Check whether an existing API is already listening before starting a second instance.
 
