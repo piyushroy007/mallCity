@@ -95,4 +95,4 @@ npm run dev:web
 npm run build
 ```
 
-> **Operational Note**: For detailed environment variable configuration, prerequisites, and development workflows, refer to the root [README.md](README.md) as the single source of truth for repository onboarding.
+> **Operational Note**: For detailed environment variable configuration, prerequisites, and development workflows, refer to the root [README.md](../README.md) as the single source of truth for repository onboarding.

@@ -135,6 +135,16 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 
 **Done when** — One architecture guide remains, all nine documents sit directly in `doc/`, and the links resolve.
 
+### MC-013 · Consolidate the README
+
+**Status** — Done
+
+**Problem** — Project navigation and setup instructions lived in separate READMEs.
+
+**Proposed solution** — Keep both in the root README and update links from the guides.
+
+**Done when** — Git tracks one README and all local Markdown links resolve.
+
 ## History
 
 | Date | Task | Status | Notes |
@@ -142,6 +152,7 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 | 2026-12-13 | MC-001 through MC-010 | To do | Created the initial backlog from the architecture review of master at 61b31d2. |
 | 2026-12-13 | MC-011 | Done | Checked document count, relative links and Cursor paths. |
 | 2026-12-13 | MC-012 | Done | Verified the flat layout, file names and relative links. |
+| 2026-12-13 | MC-013 | Done | Verified the root README and local links. |
 
 ## Template for future tasks
 
