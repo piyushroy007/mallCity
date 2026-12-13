@@ -1,113 +1,44 @@
-# MallCity Style & UI/UX Guidelines
+# Customizing MallCity
 
-This document sets the mandatory style guidelines for MallCity. Any developer or AI agent working on frontend tasks **must** strictly adhere to these rules without deviating.
+Edit [the theme](../apps/web/src/_theme.scss) and save while running `npm run dev:web`. This file is the source of design values. Markdown documents them. The [global stylesheet](../apps/web/src/styles.scss) connects them to Angular Material, Bootstrap, the page and shared actions. No API or database changes are needed.
 
----
+## Try a different look
 
-## 1. Color Palette
+Change individual values in the first `:root` block for default and shared settings. Change `:root[data-theme='dark']` for dark-only values. Unspecified dark values inherit the shared settings. At narrower widths the media blocks at the end override some dimensions. Use the header moon or sun button to compare themes. Light is the first-visit default. The key `mallcity.theme` stores a local browser preference. The HTML head applies it before Angular paints.
 
-* **Primary Accent**: `rgb(48, 221, 149)` (Bright Mint / Emerald)
-  * Hex: `#30DD95`
-  * Variable: `$color-primary: #30dd95;`
-* **Secondary / Interactive Accent**: `#4F46E5` (Indigo)
-  * Variable: `$color-secondary: #4f46e5;`
-* **Backgrounds**:
-  * Dark Canvas: `#0f172a` (Slate 900)
-  * Dark Surface / Card: `rgba(30, 41, 59, 0.75)` (Slate 800 with 75% opacity)
-  * Light Accent Surface: `#ffffff`
-* **Text Colors**:
-  * Primary Text: `#f8fafc` (Slate 50)
-  * Muted / Secondary Text: `#94a3b8` (Slate 400)
-  * Error / Danger: `#ef4444` (Red 500)
-  * Success: `#22c55e` (Green 500)
+For example, try the following overrides at the end of the theme, then remove the example to return to the normal settings.
 
----
+```scss
+:root {
+  --color-primary: #155e75;
+  --color-secondary: #164e63;
+  --on-action: #ffffff;
+  --radius-card: 0.5rem;
+  --card-image: 14rem;
+  --card-min: 21rem;
+  --font-display: Georgia, serif;
+}
+:root[data-theme='dark'] {
+  --color-primary: #67e8f9;
+  --color-secondary: #a5f3fc;
+  --on-action: #083344;
+}
+```
 
-## 2. Typography
+## Editing map
 
-* **Font Family**: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;`
-* **Font Weights**:
-  * Regular: `400`
-  * Medium: `500`
-  * Semi-Bold: `600`
-  * Bold: `700`
-* **Heading Scale**:
-  * `h1`: 2.25rem (36px), Line-height: 1.25, Font-weight: 700
-  * `h2`: 1.875rem (30px), Line-height: 1.3, Font-weight: 700
-  * `h3`: 1.5rem (24px), Line-height: 1.35, Font-weight: 600
-  * `body`: 1rem (16px), Line-height: 1.5, Font-weight: 400
-  * `caption / small`: 0.875rem (14px), Line-height: 1.4
+| Change | Variables in _theme.scss |
+|---|---|
+| Backgrounds, foregrounds, borders | --bg-canvas, --bg-surface, --bg-soft, --text-primary, --text-muted, --border-glass, --stroke, --shade, --shadow |
+| Logo and actions | --mint, --on-mint, --color-primary, --color-secondary, --on-action, --highlight, --badge, --warning, --danger |
+| Type family, scale and weight | --font-body, --font-display, --base-size, --body-size, --label-size, --small-size, --card-title, --title-size, --hero-size, --regular, --medium, --bold |
+| Text rhythm | --line-height, --title-leading, --hero-leading, --tracking, --hero-tracking, --eyebrow-tracking |
+| Page density | --space (4px at default), --gap, --grid-gap, --section-gap, --page-fill, --page-width |
+| Header, buttons and icons | --nav-height, --logo-height, --logo-radius, --logo-size, --control-height, --icon-size, --radius-pill |
+| Cards and brand tiles | --card-min, --card-image, --card-padding, --radius-card, --radius-standard, --brand-height, --brand-min |
+| Hero and search | --hero-padding, --radius-hero, --hero-image-width, --hero-position, --hero-curve, --phone-photo, --stamp-size, --stamp-rotation, --search-width |
+| Grid and movement | --categories, --speed, --lift, --image-zoom. Respect reduced motion. |
 
----
+Increasing card minimum width reduces the number of cards per row. Page width and gaps also affect that count. Set [SCSS breakpoints](../apps/web/src/_breakpoints.scss) for phone and tablet. Keep full-width forms and single-column results on small screens. Test long brand names, keyboard navigation, wrapping and both modes at 360, 768 and 1440px.
 
-## 3. Spacing Scale (4px Base)
-
-All margins, paddings, and gaps **must** use multiples of 4px:
-* `$space-1`: `4px` (0.25rem)
-* `$space-2`: `8px` (0.5rem)
-* `$space-3`: `12px` (0.75rem)
-* `$space-4`: `16px` (1rem)
-* `$space-5`: `20px` (1.25rem)
-* `$space-6`: `24px` (1.5rem)
-* `$space-8`: `32px` (2rem)
-* `$space-10`: `40px` (2.5rem)
-* `$space-12`: `48px` (3rem)
-
----
-
-## 4. Geometry & Radii
-
-* **Standard Border Radius**: `8px` (`$radius-standard: 8px;`)
-* **Card / Container Radius**: `12px` (`$radius-card: 12px;`)
-* **Pill / Badge Radius**: `9999px` (Full circle for tabs, tags, and status chips)
-
----
-
-## 5. Visual Effects & Glassmorphism
-
-* **Glassmorphic Card Effect**:
-  ```scss
-  background: rgba(30, 41, 59, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  border-radius: 12px;
-  ```
-* **Card Hover States**:
-  * Smooth transition: `transition: all 0.25s ease-in-out;`
-  * Lift effect: `transform: translateY(-4px);`
-  * Subtle glow border: `border-color: rgba(48, 221, 149, 0.4);`
-
----
-
-## 6. UI Component Standards
-
-* **Buttons**:
-  * Primary Button: Angular Material `mat-raised-button` or `mat-flat-button` styled with `$color-primary` background and dark text for contrast.
-  * Secondary / Outline Button: `mat-stroked-button` with mint or indigo border.
-  * Icon Buttons: `mat-icon-button` with smooth hover ripple.
-* **Forms & Inputs**:
-  * Use Angular Material `mat-form-field` with `appearance="outline"`.
-  * Ensure explicit placeholder/label and accessible ARIA attributes.
-* **Dropdowns & Menus**:
-  * Use `<mat-select>` and `<mat-menu>` with rounded corners (`border-radius: 8px`).
-* **Interactive Filter Bars**:
-  * Floor filters must be rendered as horizontal pill tabs with distinct active states.
-  * Category filters must use a tune-icon button opening a Material menu.
-
----
-
-## 7. Responsive Layout Rules
-
-* Always utilize CSS Flexbox and CSS Grid.
-* Grid layout for Malls and Shops:
-  ```scss
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
-  ```
-* Mobile Breakpoints:
-  * Phone: `< 600px` (Single column, full-width buttons, collapsible header)
-  * Tablet: `600px - 960px` (2 columns)
-  * Desktop: `> 960px` (3 to 4 columns)
+Inter Variable and Material Icons ship locally. To add another font, load its licensed font files and reference the registered family. Angular Material uses the four Sass palette variables at the top of the theme. Change those alongside CSS colours when retheming built-in controls. Rebuild after Sass changes. Bootstrap utility classes and third-party component internals may need separate library configuration. Keep custom colour literals in the theme and verify text contrast of at least 4.5 to 1 for ordinary text.

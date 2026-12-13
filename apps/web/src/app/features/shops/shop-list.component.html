@@ -14,6 +14,7 @@
     </div>
   </div>
 
+  <button class="mc-action" *ngIf="brand" (click)="resetFilters()">Clear brand · {{brand}} ×</button>
   <!-- Compound Filter Bar -->
   <div class="filter-wrapper glass-panel">
     <div class="filter-container">

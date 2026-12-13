@@ -3,67 +3,67 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform var(--speed) ease, box-shadow var(--speed) ease, border-color var(--speed) ease;
 
   &:hover {
-    transform: translateY(-4px);
-    border-color: rgba(48, 221, 149, 0.4);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(var(--lift));
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow);
   }
 
   .image-wrapper {
     position: relative;
-    height: 190px;
+    height: var(--card-image);
     overflow: hidden;
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.35s ease;
+      transition: transform var(--speed) ease;
     }
 
     &:hover img {
-      transform: scale(1.05);
+      transform: scale(var(--image-zoom));
     }
 
     .badge-overlay {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(48, 221, 149, 0.6);
-      color: #30dd95;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 9999px;
-      backdrop-filter: blur(4px);
+      top: calc(3 * var(--space));
+      right: calc(3 * var(--space));
+      background: var(--bg-soft);
+      border: var(--border-width) solid var(--highlight);
+      color: var(--color-primary);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+      padding: calc(0.75 * var(--space)) calc(2 * var(--space));
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(calc(1 * var(--space)));
     }
   }
 
   .card-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: #f8fafc;
-    margin-top: 12px;
+    font-size: var(--card-title);
+    font-weight: var(--medium);
+    color: var(--text-primary);
+    margin-top: calc(3 * var(--space));
   }
 
   .card-subtitle {
-    color: #94a3b8;
-    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-size: var(--label-size);
   }
 
   .card-body {
     flex: 1 1 auto;
-    color: #cbd5e1;
-    font-size: 0.925rem;
+    color: var(--text-muted);
+    font-size: var(--label-size);
     line-height: 1.45;
-    padding-top: 8px;
+    padding-top: calc(2 * var(--space));
   }
 
   .card-actions {
-    padding: 12px 16px 16px;
+    padding: calc(3 * var(--space)) calc(4 * var(--space)) calc(4 * var(--space));
     display: flex;
     align-items: center;
     justify-content: space-between;

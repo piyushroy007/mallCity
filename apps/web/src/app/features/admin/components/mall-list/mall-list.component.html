@@ -33,7 +33,7 @@
     <table mat-table [dataSource]="dataSource" class="mall-table w-100">
       <!-- Thumbnail Column -->
       <ng-container matColumnDef="image">
-        <th mat-header-cell *matHeaderCellDef style="width: 70px;">Photo</th>
+        <th mat-header-cell *matHeaderCellDef style="width: var(--admin-photo-width);">Photo</th>
         <td mat-cell *matCellDef="let element">
           <img
             [src]="getImageUrl(element.mallImg)"

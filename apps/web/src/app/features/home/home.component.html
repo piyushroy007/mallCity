@@ -1,36 +1,103 @@
-<div class="home-hero">
-  <div class="hero-overlay"></div>
-  <div class="hero-content text-center">
-    <!-- Admin Quick Access Card -->
-    <div *ngIf="isAdmin" class="admin-quick-card glass-panel p-3 mb-4 mx-auto text-start" style="max-width: 520px; border: 1px solid rgba(48, 221, 149, 0.4);">
-      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-        <div>
-          <div class="fw-bold d-flex align-items-center gap-1" style="color: #30dd95;">
-            <mat-icon style="font-size: 20px; width: 20px; height: 20px;">admin_panel_settings</mat-icon>
-            <span>Administrator Session Active</span>
-          </div>
-          <small class="text-muted">Signed in as <strong>{{ adminName }}</strong></small>
+<section class="hero">
+  <div class="eyebrow">
+    <select
+      *ngIf="cities.length"
+      [ngModel]="city"
+      (ngModelChange)="choose($event)"
+      aria-label="Choose city"
+    >
+      <option *ngFor="let location of cities" [value]="location.name">
+        {{ location.name }} · {{ location.state }}
+      </option>
+    </select>
+    <span *ngIf="!cities.length">MallCity</span> / City guide
+  </div>
+  <h1>Find your next<br /><em>shopping stop.</em></h1>
+  <form (ngSubmit)="search(input)" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </svg>
+    <input
+      type="search"
+      aria-label="Search by city, mall or brand"
+      placeholder="City, mall or brand"
+      name="search"
+      [(ngModel)]="input"
+      list="options"
+    />
+    <datalist id="options">
+      <option *ngFor="let c of cities" [value]="c.name"></option>
+      <option *ngFor="let name of brands" [value]="name"></option>
+    </datalist>
+    <button class="mc-action" aria-label="Search"><span>Search</span> →</button>
+  </form>
+  <div class="quick">
+    Try
+    <button *ngFor="let label of ['Shoes', brands[0] || 'Nike', 'Dining']" (click)="search(label)">
+      {{ label }}
+    </button>
+  </div>
+  <img src="assets/images/bg1.jpg" alt="" />
+  <div class="stamp" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4 8h16l2 14H2zM8 11V6a4 4 0 0 1 8 0v5" /></svg>City<br />guide
+  </div>
+</section>
+<h2>Explore by category</h2>
+<div class="categories">
+  <button
+    *ngFor="let category of categories; index as i"
+    (click)="search(category.label)"
+    [attr.aria-pressed]="query === category.label"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[i]" /></svg>{{ category.label }}
+  </button>
+</div>
+<div id="matches" tabindex="-1">
+  <div class="heading">
+    <h2>{{ query ? 'Results for “' + query + '”' : 'Malls' }}{{ city ? ' in ' + city : '' }}</h2>
+    <button *ngIf="query" (click)="search('')">Clear search</button>
+    <a *ngIf="!query && city" routerLink="/malls" [queryParams]="{ city: city }">View all →</a>
+  </div>
+  <div aria-live="polite">
+    <p *ngIf="pending || (loading$ | async); else loaded">Loading directory…</p>
+    <ng-template #loaded>
+      <p *ngIf="failed || (error$ | async); else catalogReady">
+        Directory unavailable. <button (click)="failed ? choose(city) : reload()">Retry</button>
+      </p>
+      <ng-template #catalogReady>
+        <p *ngIf="!results.length">
+          {{ query ? 'No matching malls. Try another name or category.' : 'No malls listed yet.' }}
+        </p>
+        <div class="results">
+          <a
+            *ngFor="let mall of query ? results : (results | slice: 0 : 3)"
+            routerLink="/shops"
+            [queryParams]="{
+              mallId: mall.id || mall._id,
+              mallName: mall.name,
+              brand: selectedBrand || null,
+            }"
+          >
+            <img
+              [src]="mall.mallImg || 'assets/images/m1.jpg'"
+              alt=""
+              (error)="fallback($event)"
+            />
+            <strong>{{ mall.name }}</strong
+            ><span>{{ mall.address }}</span
+            ><b>{{ mall.noOffloor }} floors · Explore stores →</b>
+          </a>
         </div>
-        <button mat-flat-button color="primary" routerLink="/admin">
-          <mat-icon class="me-1">dashboard</mat-icon>
-          <span>Open Admin Panel</span>
-        </button>
-      </div>
-    </div>
-
-    <h1 class="hero-title">Unlock Shopping Malls Across The Globe</h1>
-    <p class="hero-subtitle">Select your city to explore premier malls, exclusive stores, and lifestyle destinations.</p>
-
-    <div class="search-box glass-panel">
-      <mat-form-field appearance="outline" class="w-100 city-select-field">
-        <mat-label>Select your city</mat-label>
-        <mat-select [(ngModel)]="selectedCity" (selectionChange)="onCitySelected($event.value)">
-          <mat-option *ngFor="let city of (cities$ | async)" [value]="city.name">
-            {{ city.name }} ({{ city.state }})
-          </mat-option>
-        </mat-select>
-        <mat-icon matPrefix class="me-2 text-muted">location_city</mat-icon>
-      </mat-form-field>
-    </div>
+      </ng-template>
+    </ng-template>
   </div>
 </div>
+<section id="brands">
+  <h2>{{ brands.length ? 'Brands in ' + city : 'Try a brand search' }}</h2>
+  <div class="brands">
+    <button *ngFor="let name of brands.length ? brands : suggestions" (click)="search(name)">
+      {{ name }}
+    </button>
+  </div>
+</section>

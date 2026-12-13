@@ -1,23 +1,23 @@
 .store-form-card {
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 
   .form-header {
     h3 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #f8fafc;
+      font-size: var(--card-title);
+      font-weight: var(--medium);
+      color: var(--text-primary);
     }
   }
 
   .image-upload-box {
-    border: 2px dashed rgba(255, 255, 255, 0.15);
-    border-radius: 12px;
-    background: rgba(15, 23, 42, 0.4);
+    border: calc(0.5 * var(--space)) dashed var(--border-glass);
+    border-radius: var(--radius-card);
+    background: var(--bg-soft);
     cursor: pointer;
-    transition: border-color 0.2s ease;
+    transition: border-color var(--speed) ease;
 
     &:hover {
-      border-color: #30dd95;
+      border-color: var(--color-primary);
     }
 
     .upload-label {
@@ -25,35 +25,35 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      color: #94a3b8;
+      gap: calc(1.5 * var(--space));
+      color: var(--text-muted);
 
       .upload-icon {
-        font-size: 32px;
-        width: 32px;
-        height: 32px;
-        color: #30dd95;
+        font-size: calc(8 * var(--space));
+        width: calc(8 * var(--space));
+        height: calc(8 * var(--space));
+        color: var(--color-primary);
       }
     }
 
     .preview-container {
-      max-height: 160px;
+      max-height: var(--admin-preview-height);
       overflow: hidden;
-      border-radius: 8px;
+      border-radius: var(--radius-standard);
 
       .img-preview {
-        max-height: 150px;
+        max-height: var(--admin-preview-height);
         width: auto;
         max-width: 100%;
         object-fit: cover;
-        border-radius: 6px;
+        border-radius: var(--radius-standard);
       }
     }
   }
 
   .submit-btn {
-    height: 44px;
-    font-size: 0.95rem;
-    font-weight: 600;
+    height: var(--control-height);
+    font-size: var(--label-size);
+    font-weight: var(--medium);
   }
 }

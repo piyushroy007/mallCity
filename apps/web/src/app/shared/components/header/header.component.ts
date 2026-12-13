@@ -14,6 +14,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
 
   headerTitle = 'MallCity';
+  dark = document.documentElement.dataset['theme'] === 'dark';
+
+  toggleTheme(): void {
+    this.dark = !this.dark;
+    const mode = this.dark ? 'dark' : 'light';
+    document.documentElement.dataset['theme'] = mode;
+    try {
+      localStorage.setItem('mallcity.theme', mode);
+    } catch {
+      /* Keep session theme. */
+    }
+  }
   user: UserDTO | null = null;
   isAdmin = false;
   private authSub?: Subscription;
@@ -22,7 +34,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.authSub = this.authService.currentUser$.subscribe((currentUser) => {
       this.user = currentUser;
       const role = currentUser?.role?.toLowerCase();
-      this.isAdmin = role === 'admin' || (typeof USER_ROLES !== 'undefined' && role === USER_ROLES?.ADMIN);
+      this.isAdmin =
+        role === 'admin' || (typeof USER_ROLES !== 'undefined' && role === USER_ROLES?.ADMIN);
     });
   }
 

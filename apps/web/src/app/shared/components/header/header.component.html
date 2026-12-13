@@ -1,60 +1,45 @@
-<mat-toolbar class="main-header glass-panel">
-  <div class="header-container">
-    <!-- Brand Logo / Title -->
-    <div class="brand-section" routerLink="/" style="cursor: pointer;">
-      <mat-icon class="brand-icon">storefront</mat-icon>
-      <span class="brand-title" appHighlightsColor>{{ headerTitle }}</span>
-    </div>
-
-    <!-- Navigation Actions -->
-    <div class="actions-section">
-      <!-- User Greeting -->
-      <div *ngIf="user" class="user-greeting d-none d-md-flex align-items-center">
-        <span class="greeting-text">Hello, <strong>{{ user.name }}</strong></span>
-        <span class="role-badge" [class.admin-badge]="isAdmin">{{ user.role | uppercase }}</span>
-      </div>
-
-      <!-- Home Button -->
-      <button mat-icon-button routerLink="/" title="Home" class="nav-btn">
-        <mat-icon>home</mat-icon>
-      </button>
-
-      <!-- Admin Console Button (Only visible for Admins!) -->
-      <button
-        *ngIf="isAdmin"
-        mat-flat-button
-        color="primary"
-        routerLink="/admin"
-        class="admin-nav-btn mx-2"
-        title="Admin Management Console"
+<header>
+  <a class="wordmark" routerLink="/"
+    ><svg viewBox="0 0 36 36" aria-hidden="true">
+      <path
+        d="M8 26V11L18 21L28 11V26"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linejoin="round"
+      /></svg
+    >{{ headerTitle }}</a
+  >
+  <nav>
+    <a routerLink="/">Discover</a><a routerLink="/malls">Malls</a
+    ><a routerLink="/" fragment="brands">Brands</a>
+  </nav>
+  <div>
+    <span *ngIf="user">{{ user.name }} · {{ user.role }}</span>
+    <a *ngIf="isAdmin" routerLink="/admin">Admin</a>
+    <button
+      class="mode"
+      aria-label="Dark mode"
+      [attr.aria-pressed]="dark"
+      [title]="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+      (click)="toggleTheme()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
       >
-        <mat-icon class="me-1">admin_panel_settings</mat-icon>
-        <span>Admin Panel</span>
-      </button>
-
-      <!-- Login Button (if guest) -->
-      <button
-        *ngIf="!user"
-        mat-stroked-button
-        color="primary"
-        routerLink="/login"
-        class="login-nav-btn mx-1"
-      >
-        <mat-icon class="me-1">login</mat-icon>
-        <span>Login</span>
-      </button>
-
-      <!-- Logout Button (if authenticated) -->
-      <button
-        *ngIf="user"
-        mat-icon-button
-        color="warn"
-        (click)="logout()"
-        title="Log Out"
-        class="logout-btn mx-1"
-      >
-        <mat-icon>logout</mat-icon>
-      </button>
-    </div>
+        <path *ngIf="!dark" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+        <path
+          *ngIf="dark"
+          d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M18.5 18.5 20 20M4 20l1.5-1.5M18.5 5.5 20 4"
+        />
+      </svg>
+    </button>
+    <a *ngIf="!user" class="mc-action" routerLink="/login">Sign in</a>
+    <button *ngIf="user" class="mc-action" (click)="logout()">Log out</button>
   </div>
-</mat-toolbar>
+</header>

@@ -1,18 +1,18 @@
 .city-form-card {
-  padding: 28px;
-  border-radius: 12px;
+  padding: calc(7 * var(--space));
+  border-radius: var(--radius-card);
 
   .form-header {
     h3 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #f8fafc;
+      font-size: var(--card-title);
+      font-weight: var(--bold);
+      color: var(--text-primary);
     }
   }
 
   .submit-btn {
-    height: 44px;
-    font-size: 0.95rem;
-    font-weight: 600;
+    height: var(--control-height);
+    font-size: var(--label-size);
+    font-weight: var(--medium);
   }
 }

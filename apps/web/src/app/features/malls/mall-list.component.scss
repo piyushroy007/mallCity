@@ -1,62 +1,62 @@
 .mall-list-page {
-  padding-bottom: 60px;
+  padding-bottom: calc(15 * var(--space));
 
   .mall-hero {
-    margin: 24px auto;
-    max-width: 1400px;
-    padding: 36px 32px;
-    background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+    margin: calc(6 * var(--space)) auto;
+    max-width: var(--page-width);
+    padding: calc(9 * var(--space)) calc(8 * var(--space));
+    background: var(--bg-soft);
 
     .hero-inner {
       h1 {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #f8fafc;
-        margin-bottom: 8px;
+        font-size: var(--title-size);
+        font-weight: var(--bold);
+        color: var(--text-primary);
+        margin-bottom: calc(2 * var(--space));
 
         .highlight-city {
-          color: #30dd95;
+          color: var(--color-primary);
         }
       }
 
       p {
-        color: #94a3b8;
-        font-size: 1.05rem;
+        color: var(--text-muted);
+        font-size: var(--body-size);
         margin: 0;
       }
     }
   }
 
   .content-container {
-    max-width: 1400px;
+    max-width: var(--page-width);
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 calc(4 * var(--space));
   }
 
   .mall-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr));
+    gap: var(--grid-gap);
   }
 
   .empty-state {
-    padding: 60px 20px;
-    max-width: 500px;
-    margin: 40px auto;
+    padding: calc(15 * var(--space)) calc(5 * var(--space));
+    max-width: var(--empty-width);
+    margin: calc(10 * var(--space)) auto;
 
     .empty-icon {
-      font-size: 64px;
-      width: 64px;
-      height: 64px;
-      color: #64748b;
-      margin-bottom: 16px;
+      font-size: var(--icon-empty);
+      width: var(--icon-empty);
+      height: var(--icon-empty);
+      color: var(--text-muted);
+      margin-bottom: calc(4 * var(--space));
     }
   }
 
   .view-details-btn {
     display: flex;
     align-items: center;
-    font-size: 0.875rem;
+    font-size: var(--label-size);
   }
 
   .action-icons {

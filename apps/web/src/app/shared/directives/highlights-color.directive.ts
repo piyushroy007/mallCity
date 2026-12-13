@@ -4,7 +4,7 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
   selector: '[appHighlightsColor]',
 })
 export class HighlightsColorDirective {
-  @Input() appHighlightsColor: string = '#30dd95';
+  @Input() appHighlightsColor: string = 'var(--color-primary)';
   private originalColor: string = '';
 
   constructor(private el: ElementRef) {
@@ -21,6 +21,6 @@ export class HighlightsColorDirective {
 
   private highlight(color: string) {
     this.el.nativeElement.style.color = color;
-    this.el.nativeElement.style.transition = 'color 0.2s ease-in-out';
+    this.el.nativeElement.style.transition = 'color var(--speed) ease-in-out';
   }
 }

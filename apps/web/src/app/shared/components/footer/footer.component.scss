@@ -1,18 +1,18 @@
 .app-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #090e1a;
-  padding: 24px 20px;
-  color: #64748b;
-  font-size: 0.875rem;
+  border-top: var(--stroke);
+  background: var(--bg-soft);
+  padding: calc(6 * var(--space)) calc(5 * var(--space));
+  color: var(--text-muted);
+  font-size: var(--label-size);
 
   .footer-content {
-    max-width: 1400px;
+    max-width: var(--page-width);
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: calc(4 * var(--space));
 
     p {
       margin: 0;
@@ -20,15 +20,15 @@
 
     .footer-links {
       display: flex;
-      gap: 20px;
+      gap: calc(5 * var(--space));
 
       a {
-        color: #94a3b8;
+        color: var(--text-muted);
         text-decoration: none;
-        transition: color 0.2s ease;
+        transition: color var(--speed) ease;
 
         &:hover {
-          color: #30dd95;
+          color: var(--color-primary);
         }
       }
     }

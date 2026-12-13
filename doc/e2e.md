@@ -1,6 +1,6 @@
 # End-to-end acceptance plan
 
-Each E2E ID maps to the same [requirement ID](requirements.md). **All cases are specified and not run.** No automated coverage is claimed. Future cases stay deferred until promoted. Change the case and automated spec with the feature. Record run date, commit, device, evidence and pass/fail/blocked outcome in the delivery task. Keep historical checkpoints in [memory](memory.md).
+Each E2E ID maps to the same [requirement ID](requirements.md). Full scenarios remain pending unless recorded below. A browser smoke test covers part of P20, P23, Q01 and Q02. Future cases stay deferred until promoted. Change the case and automated spec with the feature. Record run date, commit, device, evidence and pass/fail/blocked outcome in the delivery task. Keep historical checkpoints in [memory](memory.md).
 
 ## Harness and fixtures
 
@@ -110,3 +110,10 @@ Run guest discovery, admin authorization, edit/archive/restore and import smoke 
 **A20** — For mall A prepare six rows with distinct outcomes. One new, one changed, one unchanged, one duplicate of an earlier key, one foreign mall and one invalid level with bad hours. Check exact preview and error rows, cancel and verify zero writes. Remove the duplicate and foreign rows, fix the invalid new row and preview again. Confirm two inserts, one update and one unchanged. Repeat confirmation and reimport with no extra rows. Verify mall B unchanged. Repeat with both file types, leading zeros and quoted commas. Reject stale previews, forbidden roles, formulas and unsupported formats. Simulate interrupted commit, verify rollback, retry and compare public totals and audit entries.
 
 **Q04** — Fetch populated city, mall, store, category and brand HTML with JavaScript disabled. Verify title, description, social tags, heading, visible business facts, canonical, breadcrumbs and valid JSON-LD. Follow aliases and legacy links to the correct destination. Check sitemap includes each public canonical once. Archive a shop, refresh sitemap and verify unavailable status and no private URLs. Check shared filter state survives while avoiding duplicate indexing.
+
+
+## Homepage smoke test
+
+Run the web app with `npm run dev:web`. In another terminal at the repository root, with Playwright available to Node and its Chromium installed, run `node apps/web/e2e/home.cjs`. For an isolated install use `npm install --prefix /tmp/mallcity-test playwright`, then `/tmp/mallcity-test/node_modules/.bin/playwright install chromium` and `NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/home.cjs`. Optional MALLCITY_URL and CHROMIUM_PATH override the origin and browser executable.
+
+The [smoke test](../apps/web/e2e/home.cjs) intercepts the catalog API. It checks both palettes and overflow at three widths, reload persistence, deduplicated brand buttons below malls, two matching malls, outlet filtering and city isolation. With an empty catalog, manually check that only suggested searches appear and no outlet is claimed. Also verify focus, contrast, keyboard access and overlays on the existing admin and login pages. Real database coverage remains pending.

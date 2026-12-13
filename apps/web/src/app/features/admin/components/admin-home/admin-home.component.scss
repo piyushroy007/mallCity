@@ -1,44 +1,44 @@
 .admin-dashboard {
-  max-width: 1400px;
+  max-width: var(--page-width);
   margin: 0 auto;
 
   .dashboard-header {
-    border-radius: 12px;
+    border-radius: var(--radius-card);
 
     .admin-shield {
-      color: #30dd95;
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
+      color: var(--color-primary);
+      font-size: calc(8 * var(--space));
+      width: calc(8 * var(--space));
+      height: calc(8 * var(--space));
     }
 
     h2 {
-      font-size: 1.85rem;
-      font-weight: 700;
-      color: #f8fafc;
+      font-size: var(--title-size);
+      font-weight: var(--bold);
+      color: var(--text-primary);
     }
 
     .badge-tag {
       display: flex;
       align-items: center;
-      background: rgba(48, 221, 149, 0.15);
-      border: 1px solid rgba(48, 221, 149, 0.4);
-      color: #30dd95;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      font-size: 0.825rem;
-      font-weight: 600;
+      background: var(--highlight);
+      border: var(--border-width) solid var(--highlight);
+      color: var(--color-primary);
+      padding: calc(1.5 * var(--space)) calc(3.5 * var(--space));
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
 
       mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
+        font-size: var(--icon-small);
+        width: var(--icon-small);
+        height: var(--icon-small);
       }
     }
   }
 
   .admin-tabs {
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     overflow: hidden;
   }
 }

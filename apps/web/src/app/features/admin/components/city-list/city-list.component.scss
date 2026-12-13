@@ -1,16 +1,16 @@
 .city-list-wrapper {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 
   .panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: calc(4 * var(--space)) calc(5 * var(--space));
+    border-bottom: var(--stroke);
 
     h4 {
       margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #f8fafc;
+      font-size: var(--card-title);
+      font-weight: var(--medium);
+      color: var(--text-primary);
     }
   }
 
@@ -18,24 +18,24 @@
     background: transparent;
 
     th {
-      color: #94a3b8;
-      font-weight: 600;
-      border-bottom-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-weight: var(--medium);
+      border-bottom-color: var(--border-glass);
     }
 
     td {
-      color: #cbd5e1;
-      border-bottom-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border-bottom-color: var(--border-glass);
     }
 
     .edit-btn {
-      border-radius: 6px;
-      font-size: 0.8rem;
+      border-radius: var(--radius-standard);
+      font-size: var(--small-size);
     }
   }
 
   mat-paginator {
     background: transparent;
-    color: #94a3b8;
+    color: var(--text-muted);
   }
 }

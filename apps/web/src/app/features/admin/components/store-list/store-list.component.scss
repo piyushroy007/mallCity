@@ -1,18 +1,18 @@
 .store-list-wrapper {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 
   .panel-header {
-    padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: calc(4 * var(--space)) calc(5 * var(--space));
+    border-bottom: var(--stroke);
 
     h4 {
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: #f8fafc;
+      font-size: var(--card-title);
+      font-weight: var(--medium);
+      color: var(--text-primary);
 
       .header-icon {
-        color: #30dd95;
+        color: var(--color-primary);
       }
     }
 
@@ -20,44 +20,44 @@
       position: relative;
       display: flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 0 8px;
-      min-width: 240px;
+      background: var(--bg-soft);
+      border: var(--stroke);
+      border-radius: var(--radius-standard);
+      padding: 0 calc(2 * var(--space));
+      min-width: var(--admin-search-width);
 
       .search-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        color: #94a3b8;
-        margin-right: 6px;
+        font-size: var(--icon-small);
+        width: var(--icon-small);
+        height: var(--icon-small);
+        color: var(--text-muted);
+        margin-right: calc(1.5 * var(--space));
       }
 
       .admin-search-input {
         background: transparent;
         border: none;
         outline: none;
-        color: #f8fafc;
-        font-size: 0.85rem;
-        padding: 6px 0;
+        color: var(--text-primary);
+        font-size: var(--label-size);
+        padding: calc(1.5 * var(--space)) 0;
         width: 100%;
 
         &::placeholder {
-          color: #64748b;
+          color: var(--text-muted);
         }
       }
 
       .clear-btn {
-        width: 24px;
-        height: 24px;
-        line-height: 24px;
-        color: #94a3b8;
+        width: calc(6 * var(--space));
+        height: calc(6 * var(--space));
+        line-height: calc(6 * var(--space));
+        color: var(--text-muted);
 
         mat-icon {
-          font-size: 16px;
-          width: 16px;
-          height: 16px;
+          font-size: calc(4 * var(--space));
+          width: calc(4 * var(--space));
+          height: calc(4 * var(--space));
         }
       }
     }
@@ -71,34 +71,34 @@
     background: transparent;
 
     th {
-      color: #94a3b8;
-      font-weight: 600;
-      font-size: 0.85rem;
-      border-bottom-color: rgba(255, 255, 255, 0.08);
-      padding: 12px 14px;
+      color: var(--text-muted);
+      font-weight: var(--medium);
+      font-size: var(--label-size);
+      border-bottom-color: var(--border-glass);
+      padding: calc(3 * var(--space)) calc(3.5 * var(--space));
     }
 
     td {
-      color: #cbd5e1;
-      border-bottom-color: rgba(255, 255, 255, 0.05);
-      padding: 12px 14px;
+      color: var(--text-muted);
+      border-bottom-color: var(--border-glass);
+      padding: calc(3 * var(--space)) calc(3.5 * var(--space));
       vertical-align: middle;
     }
 
     .table-row {
-      transition: background-color 0.2s ease;
+      transition: background-color var(--speed) ease;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.03);
+        background: var(--border-glass);
       }
     }
 
     .store-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
+      width: var(--control-height);
+      height: var(--control-height);
+      border-radius: var(--radius-standard);
       object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: var(--stroke);
     }
 
     .store-info {
@@ -106,64 +106,64 @@
       flex-direction: column;
 
       .store-title {
-        font-weight: 600;
-        color: #f1f5f9;
-        font-size: 0.95rem;
+        font-weight: var(--medium);
+        color: var(--text-primary);
+        font-size: var(--label-size);
       }
 
       .store-desc {
-        font-size: 0.78rem;
-        color: #94a3b8;
+        font-size: var(--small-size);
+        color: var(--text-muted);
       }
     }
 
     .mall-name-text {
       font-weight: 500;
-      color: #e2e8f0;
-      font-size: 0.88rem;
+      color: var(--text-primary);
+      font-size: var(--label-size);
     }
 
     .city-badge {
       display: inline-block;
-      padding: 2px 8px;
-      background: rgba(79, 70, 229, 0.15);
-      border: 1px solid rgba(79, 70, 229, 0.35);
-      color: #a5b4fc;
-      border-radius: 9999px;
-      font-size: 0.75rem;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      background: var(--highlight);
+      border: var(--border-width) solid var(--highlight);
+      color: var(--color-primary);
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
       font-weight: 500;
     }
 
     .floor-badge {
       display: inline-block;
-      padding: 2px 8px;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      background: var(--bg-soft);
+      border: var(--border-width) solid var(--bg-soft);
+      color: var(--warning);
+      border-radius: var(--radius-standard);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
     }
 
     .category-chip {
       display: inline-block;
-      padding: 2px 8px;
-      background: rgba(48, 221, 149, 0.12);
-      border: 1px solid rgba(48, 221, 149, 0.3);
-      color: #30dd95;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      background: var(--highlight);
+      border: var(--border-width) solid var(--highlight);
+      color: var(--color-primary);
+      border-radius: var(--radius-standard);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
     }
 
     .contact-text {
-      font-size: 0.85rem;
-      color: #94a3b8;
+      font-size: var(--label-size);
+      color: var(--text-muted);
     }
   }
 
   mat-paginator {
     background: transparent;
-    color: #94a3b8;
+    color: var(--text-muted);
   }
 }

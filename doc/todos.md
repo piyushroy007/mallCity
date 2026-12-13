@@ -11,7 +11,7 @@ Use this file for ongoing work across the repository. Follow the delivery sequen
 
 ## Product delivery sequence
 
-1. Planning complete. Prepare MC-060 samples and review MC-015. Wait for design approval before implementing the redesign.
+1. Planning complete. MC-060 approved. Review MC-015 for schema work. Continue the responsive rollout after the homepage.
 2. Foundation — MC-016–023 and MC-061. Integrate MC-002–004, MC-006 and MC-010. No production backfill required. Rehearse changes on isolated fixtures.
 3. Admin — MC-024–033, MC-062–063 and MC-065. Verify one complete mall before scaling.
 4. Public directory — MC-034–044 and MC-059. Integrate MC-001, MC-005 and MC-008 with MC-067. Keep MC-009 current.
@@ -50,7 +50,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-040 | Brand search | P20 | To do |
 | MC-041 | Opening status | P16–17 | To do |
 | MC-042 | Directions | P18 | To do |
-| MC-043 | Approved responsive layout and ad slots | Q01–03 | To do |
+| MC-043 | Approved responsive layout and ad slots | Q01–03 | In progress |
 | MC-044 | SEO | Q04 | To do |
 | MC-045 | Favorites | F02 | Deferred |
 | MC-046 | Nearby malls | F01 | Deferred |
@@ -67,7 +67,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-057 | International rollout | F13 | Deferred |
 | MC-058 | Maps and live refresh | F14 | Deferred |
 | MC-059 | Shopping intent search | P21 | To do |
-| MC-060 | UI samples and approval | Q01–03 | In progress |
+| MC-060 | UI samples and approval | Q01–03 | Done |
 | MC-061 | Playwright and CI | Q07 | To do |
 | MC-062 | Dashboard, hours and draft workflow | A19, A24–25 | To do |
 | MC-063 | Gurgaon verification and onboarding | P25 | To do |
@@ -75,6 +75,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-065 | Dining and cuisine | P22 | To do |
 | MC-066 | Sessions and authorization | P26, A01–02, Q09 | To do |
 | MC-067 | Server pagination adoption | A16, Q08 | To do |
+| MC-068 | Customizable homepage, header mode and city brand shortcuts | P20, P23, Q01–02 | Done |
 
 ## High priority
 
@@ -222,6 +223,9 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-013 | Done | Verified the root README and local links. |
 | 2026-12-13 | MC-014 | Done | Recorded scope, expansion, model, API and regression plan. Checked links and case IDs. |
 | 2026-12-13 | MC-060 | In progress | [Design sample](mc060.html) ready for review. Approval pending. |
+| 2026-12-13 | MC-060 | Done | User approved Concept 1. |
+| 2026-12-13 | MC-068 | Done | Production build and fixture-based Chromium checks passed. |
+| 2026-12-13 | MC-043 | In progress | Shared theme and homepage delivered. Other layouts and ad slots remain. |
 
 ## Template for future tasks
 

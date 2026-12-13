@@ -27,7 +27,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 |---|---|---|---|---|
 | P01 | Home and public browsing | V1 | Landing page and public catalog routes | Implemented |
 | P02 | City selection | V1 | API-backed dropdown shows state | Implemented |
-| P03 | Type a city | V1 | Dropdown uses city names | Missing |
+| P03 | Type a city | V1 | Type a city or select it, with Gurgaon and Bangalore aliases. Duplicate names still need region IDs | Partially implemented |
 | P04 | Malls by city | V1 | City query filters collection | Implemented |
 | P05 | Mall image and description | V1 | Mall fields and cards | Implemented |
 | P06 | Mall address | V1 | Mall card shows saved address | Implemented |
@@ -44,10 +44,10 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P17 | Open now | V1 | No time-based status | Missing |
 | P18 | Directions | V1 | No destination action | Missing |
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
-| P20 | City-wide brand search | V1 | No cross-mall search | Missing |
+| P20 | City-wide brand search | V1 | Homepage uses city shop names to list matching malls and filter the directory. Dedicated brand IDs pending | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
-| P23 | Home discovery | V1 | City selector only for discovery | Missing |
+| P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
 | P25 | Verification date | V1 | No verified timestamp | Missing |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |
@@ -87,13 +87,13 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 
 | ID | Feature | Scope | Current evidence or gap | Status |
 |---|---|---|---|---|
-| Q01 | Responsive redesign | V1 | Existing green UI, new samples pending | Partially implemented |
-| Q02 | Theme variables | V1 | Existing style guides | Partially implemented |
+| Q01 | Responsive redesign | V1 | Approved homepage and header in Angular. Remaining layouts pending | Partially implemented |
+| Q02 | Theme variables | V1 | Shared CSS variables, Material palettes and persisted dark mode. Further library checks pending | Partially implemented |
 | Q03 | Advertisement-ready layout | V1 | No slot controls | Missing |
 | Q04 | SEO and stable URLs | V1 | Existing SPA uses query links | Missing |
 | Q05 | Resilience and accessibility | V1 | Some fallback and empty states | Partially implemented |
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
-| Q07 | Automated E2E coverage | V1 | No tracked browser suite identified | Missing |
+| Q07 | Automated E2E coverage | V1 | Homepage browser smoke script. Full automation pending | Partially implemented |
 | Q08 | Server pagination | V1 | Catalog returns full lists | Missing |
 | Q09 | Validation and sessions | V1 | City validation and bearer auth exist | Partially implemented |
 
@@ -181,7 +181,7 @@ Admin chooses a single mall, downloads its Excel template, fills it offline and 
 
 ## 7. Visual design and device support
 
-**Approval pending.** First show original samples for home, results, mall, outlet and admin at phone, tablet and desktop sizes. Include empty, error, disabled-ad and sample-ad states. Record feedback and explicit approval in memory before implementing the redesign. Keep the green identity. Centralize every colour in theme variables including typography, backgrounds, surfaces, borders, shadows, overlays, gradients, icons, focus, hover, disabled, success, warning, error, charts and Material overrides. No component-local literal colours. A palette change should need one theme edit.
+**Concept 1 approved.** The homepage and shared header are the first implementation. Keep the brand list below the mall cards. The header must switch light and dark modes and remember the preference. Keep the green identity. Centralize every colour in theme variables including typography, backgrounds, surfaces, borders, shadows, overlays, gradients, icons, focus, hover, disabled, success, warning, error, charts and Material overrides. No component-local literal colours. A palette change should need one theme edit.
 
 | Device | Reading order and layout |
 |---|---|

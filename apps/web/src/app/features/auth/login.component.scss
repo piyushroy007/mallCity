@@ -1,36 +1,36 @@
 .auth-page {
-  min-height: calc(100vh - 140px);
+  min-height: calc(100vh - var(--shell-offset));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  background: radial-gradient(circle at center, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.95) 100%);
+  padding: calc(10 * var(--space)) calc(5 * var(--space));
+  background: var(--bg-soft);
 
   .auth-card {
-    max-width: 460px;
+    max-width: var(--auth-width);
     width: 100%;
-    padding: 36px 32px;
+    padding: calc(9 * var(--space)) calc(8 * var(--space));
 
     .auth-header {
-      margin-bottom: 28px;
+      margin-bottom: calc(7 * var(--space));
 
       h2 {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #f8fafc;
-        margin-bottom: 6px;
+        font-size: var(--title-size);
+        font-weight: var(--bold);
+        color: var(--text-primary);
+        margin-bottom: calc(1.5 * var(--space));
       }
     }
 
     .submit-btn {
-      height: 44px;
-      font-size: 1rem;
-      font-weight: 600;
+      height: var(--control-height);
+      font-size: var(--body-size);
+      font-weight: var(--medium);
     }
 
     .toggle-btn {
-      color: #30dd95;
-      font-size: 0.875rem;
+      color: var(--color-primary);
+      font-size: var(--label-size);
     }
   }
 }

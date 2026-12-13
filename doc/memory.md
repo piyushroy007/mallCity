@@ -129,3 +129,9 @@ For each checkpoint append date, phase and status, decision and rationale, affec
 In progress, awaiting approval. Open [mc060.html](mc060.html) locally from a checkout. The standalone sample uses relative repository images and fictional Gurgaon listings. The review toolbar switches between five screens, viewport widths and states. No application integration, real contacts, ads, account access or writes.
 
 Checked Chromium at 360, 390, 768 and 1440 px for horizontal overflow on all five screens. Tested empty and error views, public sample banners, Shoes across four outlets and L3 narrowing to Adidas, and Sports shoes narrowing to Nike and Adidas. These are prototype checks only. Next record feedback and explicit approval before implementing any redesign.
+
+## 2026-12-13 — Concept 1 approved, homepage delivered
+
+MC-060 completed on explicit approval. MC-068 implemented the responsive Angular home, persistent header mode, local fonts and [central theme](style.md). City-specific brand discovery uses shop names until Brand IDs arrive. Empty catalogs show search suggestions. The original preview remains separate. MC-043 continues for other layouts and ad slots.
+
+Production build passed with one Bootstrap critical CSS selector warning. Chromium with fixture APIs passed at 360, 768 and 1440px including theme persistence and city-specific brand navigation. Live catalog, other browsers and authenticated admin screens still need verification. Keep future changes aligned with the [smoke test](e2e.md).

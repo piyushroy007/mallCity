@@ -16,6 +16,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private store = inject(Store);
 
+  brand = '';
   mallId: string = '';
   mallName: string = 'Selected Mall';
 
@@ -25,14 +26,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
   floors: string[] = ['ALL', 'ground', '1st floor', '2nd floor', '3rd floor'];
   selectedFloor: string = 'ALL';
 
-  categories: string[] = [
-    'ALL',
-    'Clothes',
-    'Restaurant',
-    'Kids Zone',
-    'Saloon',
-    'Electronics',
-  ];
+  categories: string[] = ['ALL', 'Clothes', 'Restaurant', 'Kids Zone', 'Saloon', 'Electronics'];
   selectedCategory: string = 'ALL';
 
   loading$: Observable<boolean> = this.store.select(selectLoading);
@@ -41,6 +35,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       this.mallId = params['mallId'] || '';
+      this.brand = params['brand'] || '';
       this.mallName = params['mallName'] || 'Mall Stores';
 
       this.store.dispatch(getShopList({ filters: { mallId: this.mallId } }));
@@ -63,6 +58,15 @@ export class ShopListComponent implements OnInit, OnDestroy {
   }
 
   resetFilters(): void {
+    this.brand = '';
+    if (this.route.snapshot.queryParamMap.has('brand')) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { brand: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
     this.selectedFloor = 'ALL';
     this.selectedCategory = 'ALL';
     this.applyFilter();
@@ -78,7 +82,11 @@ export class ShopListComponent implements OnInit, OnDestroy {
         this.selectedCategory === 'ALL' ||
         shop.shopType.toLowerCase() === this.selectedCategory.toLowerCase();
 
-      return matchesFloor && matchesCategory;
+      return (
+        matchesFloor &&
+        matchesCategory &&
+        (!this.brand || shop.name.trim().toLowerCase() === this.brand.toLowerCase())
+      );
     });
   }
 
