@@ -102,7 +102,13 @@ export class StoresComponent implements OnInit, OnDestroy {
     }
 
     const val = this.shopForm.value;
-    const mallObj = this.allMalls.find((m) => m.name === val.mallName);
+    const mallObj =
+      this.filteredMalls.find((m) => m.name === val.mallName) ||
+      this.allMalls.find(
+        (m) =>
+          m.name === val.mallName &&
+          m.city.trim().toLowerCase() === String(val.city || '').trim().toLowerCase(),
+      );
 
     const formData = new FormData();
     formData.append('name', val.name);

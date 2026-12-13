@@ -95,6 +95,9 @@ export class MallsComponent implements OnInit, OnDestroy {
 
     const formData = new FormData();
     formData.append('name', val.mallName);
+    if (cityObj?.id || cityObj?._id) {
+      formData.append('cityId', cityObj.id || cityObj._id || '');
+    }
     formData.append('city', val.selectedCity);
     formData.append('cityCode', String(cityObj?.cityCode || 0));
     formData.append('noOffloor', String(val.floorNumber));

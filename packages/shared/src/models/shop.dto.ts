@@ -2,8 +2,11 @@ export interface ShopDTO {
   id?: string;
   _id?: string;
   name: string;
+  /** Retained display city name synchronized from parent Mall/City during transition. */
   city: string;
+  /** Retained display mall name synchronized from the parent Mall during transition. */
   mallName: string;
+  /** Canonical Mall reference ID (string representation of Mall._id). */
   mallId?: string;
   description: string;
   shopType: string;
@@ -18,8 +21,8 @@ export interface ShopDTO {
 
 export interface CreateShopDTO {
   name: string;
-  city: string;
-  mallName: string;
+  city?: string;
+  mallName?: string;
   mallId?: string;
   description: string;
   shopType: string;

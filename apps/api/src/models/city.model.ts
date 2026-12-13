@@ -37,4 +37,6 @@ const citySchema = new Schema<CityDocument>(
   }
 );
 
+citySchema.index({ name: 1, state: 1 });
+
 export const CityModel = model<CityDocument>('City', citySchema);

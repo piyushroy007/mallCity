@@ -115,8 +115,23 @@ This runs `npm run build:api` followed by `npm run build:web`. It does not rebui
 | `npm run build:web` | Compile only the production web bundle. |
 | `npm --workspace=@mallcity/web run watch` | Recompile the development web bundle on changes. |
 | `npm run sync:indexes` | Reconcile database indexes with Mongoose schemas. Check the target first because this can drop indexes. |
+| `npm run migrate:relationships` | Dry-run canonical `cityId`/`mallId` relationship audit (requires MongoDB; add `-- --apply`, `-- --rollback <file>`, or `-- --explain`). |
+| `npm run test:api` | Compile and run backend relationship and migration rehearsal tests (`apps/api/tests`). |
 | `npm run format` | Rewrite matching source and Markdown files with Prettier. |
 | `npm run lint` | Placeholder only. It currently prints a message. |
+
+### Database relationship migration and index check
+
+After building `@mallcity/shared` and starting MongoDB (targeting the database configured in `apps/api/.env`), run commands from the repository root. Dry-run makes no writes and reports ambiguous or unresolved records:
+
+```bash
+npm run migrate:relationships -- --dry-run
+npm run migrate:relationships -- --apply --backup relationship-rollback.json
+npm run migrate:relationships -- --rollback relationship-rollback.json
+npm run migrate:relationships -- --dry-run --explain
+```
+
+Run `npm run sync:indexes` after verifying a clean dry-run so Mongoose creates canonical compound indexes before checking query plans with `--explain`. Keep rollback manifests out of Git.
 
 To run the compiled API with the expected working directory, use a subshell from the root. The current API workspace start script points at a different output path.
 

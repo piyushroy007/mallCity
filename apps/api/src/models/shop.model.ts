@@ -1,7 +1,9 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 import { ShopDTO } from '@mallcity/shared';
 
-export interface ShopDocument extends Document, Omit<ShopDTO, 'id' | '_id'> {}
+export interface ShopDocument extends Document, Omit<ShopDTO, 'id' | '_id' | 'mallId'> {
+  mallId?: Types.ObjectId;
+}
 
 const shopSchema = new Schema<ShopDocument>(
   {
@@ -21,8 +23,8 @@ const shopSchema = new Schema<ShopDocument>(
       trim: true,
     },
     mallId: {
-      type: String,
-      index: true,
+      type: Schema.Types.ObjectId,
+      ref: 'Mall',
     },
     description: {
       type: String,
@@ -61,6 +63,9 @@ const shopSchema = new Schema<ShopDocument>(
       virtuals: true,
       transform: (doc, ret: any) => {
         ret.id = ret._id ? ret._id.toString() : '';
+        if (ret.mallId) {
+          ret.mallId = ret.mallId.toString();
+        }
         delete ret._id;
         delete ret.__v;
         return ret;
@@ -69,5 +74,10 @@ const shopSchema = new Schema<ShopDocument>(
     toObject: { virtuals: true },
   }
 );
+
+shopSchema.index({ mallId: 1, name: 1 });
+shopSchema.index({ mallId: 1, floorNo: 1, name: 1 });
+shopSchema.index({ mallId: 1, shopType: 1, name: 1 });
+shopSchema.index({ city: 1, name: 1 });
 
 export const ShopModel = model<ShopDocument>('Shop', shopSchema);

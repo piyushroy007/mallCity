@@ -1,0 +1,467 @@
+import httpStatus from 'http-status';
+import { Types } from 'mongoose';
+import { CityDocument, CityModel } from '../models/city.model';
+import { MallDocument, MallModel } from '../models/mall.model';
+import { ShopModel } from '../models/shop.model';
+import { ApiError } from '../utils/ApiError';
+
+export interface CityRefInput {
+  cityId?: string;
+  cityCode?: number | string;
+  city?: string;
+}
+
+export interface MallRefInput extends CityRefInput {
+  mallId?: string;
+  mallName?: string;
+}
+
+export interface CityUpdateInput {
+  name?: string;
+  cityCode?: number;
+  state?: string;
+}
+
+export interface MallUpdateInput {
+  name?: string;
+  cityId?: string;
+  city?: string;
+  cityCode?: number;
+  description?: string;
+  noOffloor?: number;
+  address?: string;
+  mallImg?: string;
+}
+
+/** Escape regex metacharacters before building case-insensitive MongoDB patterns. */
+export function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Build an exact case-insensitive regex for a trimmed label. */
+export function exactCaseInsensitiveRegex(value: string): RegExp {
+  return new RegExp(`^${escapeRegex(value.trim())}$`, 'i');
+}
+
+/** Convert a valid 24-character hex string or ObjectId into a Types.ObjectId. */
+export function toObjectId(value: unknown): Types.ObjectId | null {
+  if (value instanceof Types.ObjectId) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^[0-9a-fA-F]{24}$/.test(trimmed)) {
+      return new Types.ObjectId(trimmed);
+    }
+  }
+  return null;
+}
+
+function parseOptionalCityCode(value: number | string | undefined): number | undefined {
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+/**
+ * Resolve a canonical City document from cityId, cityCode, and/or city name.
+ * Rejects malformed IDs, missing parents, and conflicting or ambiguous references.
+ */
+export async function resolveCityReference(input: CityRefInput): Promise<CityDocument> {
+  const cityId = typeof input.cityId === 'string' ? input.cityId.trim() : '';
+  const cityName = typeof input.city === 'string' ? input.city.trim() : '';
+  const cityCode = parseOptionalCityCode(input.cityCode);
+
+  if (cityId) {
+    const objectId = toObjectId(cityId);
+    if (!objectId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid cityId format');
+    }
+    const cityDoc = await CityModel.findById(objectId);
+    if (!cityDoc) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Referenced city not found');
+    }
+    if (cityCode !== undefined && cityDoc.cityCode !== cityCode) {
+      throw new ApiError(httpStatus.CONFLICT, 'cityCode does not match referenced cityId');
+    }
+    if (cityName && cityDoc.name.trim().toLowerCase() !== cityName.toLowerCase()) {
+      throw new ApiError(httpStatus.CONFLICT, 'city name does not match referenced cityId');
+    }
+    return cityDoc;
+  }
+
+  if (cityCode === undefined && !cityName) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Provide cityId, cityCode, or city name');
+  }
+
+  const byCode = cityCode !== undefined ? await CityModel.findOne({ cityCode }) : null;
+  const byName = cityName ? await CityModel.find({ name: exactCaseInsensitiveRegex(cityName) }) : [];
+
+  if (byCode) {
+    if (cityName && byCode.name.trim().toLowerCase() !== cityName.toLowerCase()) {
+      throw new ApiError(httpStatus.CONFLICT, 'cityCode and city name refer to different cities');
+    }
+    return byCode;
+  }
+
+  if (cityCode !== undefined && byName.length > 0) {
+    throw new ApiError(httpStatus.CONFLICT, 'cityCode does not match any existing city for that name');
+  }
+
+  if (byName.length > 1) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      `Multiple cities match "${cityName}"; specify cityId or cityCode`,
+    );
+  }
+
+  if (byName.length === 1) {
+    return byName[0];
+  }
+
+  throw new ApiError(httpStatus.NOT_FOUND, 'Referenced city not found');
+}
+
+/**
+ * Resolve a canonical Mall document from mallId or (mallName + optional city qualifier).
+ * Returns the Mall and its canonical City display name.
+ */
+export async function resolveMallReference(
+  input: MallRefInput,
+): Promise<{ mall: MallDocument; cityName: string }> {
+  const mallId = typeof input.mallId === 'string' ? input.mallId.trim() : '';
+  const mallName = typeof input.mallName === 'string' ? input.mallName.trim() : '';
+  const hasCityQualifier = Boolean(
+    (typeof input.cityId === 'string' && input.cityId.trim()) ||
+      parseOptionalCityCode(input.cityCode) !== undefined ||
+      (typeof input.city === 'string' && input.city.trim()),
+  );
+
+  if (mallId) {
+    const objectId = toObjectId(mallId);
+    if (!objectId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid mallId format');
+    }
+    const mall = await MallModel.findById(objectId);
+    if (!mall) {
+      throw new ApiError(httpStatus.NOT_FOUND, 'Referenced mall not found');
+    }
+
+    const parentCity = mall.cityId ? await CityModel.findById(mall.cityId) : null;
+    const canonicalCityName = parentCity?.name ?? mall.city;
+
+    if (mallName && mall.name.trim().toLowerCase() !== mallName.toLowerCase()) {
+      throw new ApiError(httpStatus.CONFLICT, 'mallName does not match referenced mallId');
+    }
+    if (hasCityQualifier) {
+      const qualifiedCity = await resolveCityReference(input);
+      if (mall.cityId ? !mall.cityId.equals(qualifiedCity._id) : canonicalCityName.toLowerCase() !== qualifiedCity.name.toLowerCase()) {
+        throw new ApiError(httpStatus.CONFLICT, 'city does not match referenced mallId');
+      }
+    }
+
+    return { mall, cityName: canonicalCityName };
+  }
+
+  if (!mallName) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Provide mallId or mallName');
+  }
+
+  let cityDoc: CityDocument | null = null;
+  if (hasCityQualifier) {
+    cityDoc = await resolveCityReference(input);
+  }
+
+  const mallQuery: Record<string, unknown> = {
+    name: exactCaseInsensitiveRegex(mallName),
+  };
+  if (cityDoc) {
+    mallQuery.$or = [
+      { cityId: cityDoc._id },
+      { cityId: { $exists: false }, city: exactCaseInsensitiveRegex(cityDoc.name) },
+    ];
+  }
+
+  const matches = await MallModel.find(mallQuery);
+  if (matches.length > 1) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      `Multiple malls match "${mallName}"; specify mallId or city`,
+    );
+  }
+  if (matches.length === 0) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Referenced mall not found');
+  }
+
+  const mall = matches[0];
+  if (!cityDoc && mall.cityId) {
+    cityDoc = await CityModel.findById(mall.cityId);
+  }
+
+  return { mall, cityName: cityDoc?.name ?? mall.city };
+}
+
+/**
+ * Update a City and propagate retained display fields (city, cityCode) to child malls and shops.
+ */
+export async function updateCityAndSyncChildren(
+  cityId: string,
+  updateData: CityUpdateInput,
+): Promise<{ city: CityDocument; syncedMallsCount: number; syncedShopsCount: number }> {
+  const objectId = toObjectId(cityId);
+  if (!objectId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid cityId format');
+  }
+
+  const existing = await CityModel.findById(objectId);
+  if (!existing) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'City not found');
+  }
+
+  if (updateData.cityCode !== undefined) {
+    const codeConflict = await CityModel.findOne({
+      _id: { $ne: objectId },
+      cityCode: updateData.cityCode,
+    });
+    if (codeConflict) {
+      throw new ApiError(httpStatus.CONFLICT, `City code ${updateData.cityCode} is already in use`);
+    }
+  }
+
+  const nextName = (updateData.name ?? existing.name).trim();
+  const nextState = (updateData.state ?? existing.state).trim();
+  const nameStateConflict = await CityModel.findOne({
+    _id: { $ne: objectId },
+    name: exactCaseInsensitiveRegex(nextName),
+    state: exactCaseInsensitiveRegex(nextState),
+  });
+  if (nameStateConflict) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      `City "${nextName}" in "${nextState}" already exists`,
+    );
+  }
+
+  const updated = await CityModel.findByIdAndUpdate(objectId, updateData, {
+    new: true,
+    runValidators: true,
+  });
+  if (!updated) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'City not found');
+  }
+
+  const mallSyncResult = await MallModel.updateMany(
+    { cityId: updated._id },
+    { $set: { city: updated.name, cityCode: updated.cityCode } },
+  );
+
+  const childMalls = await MallModel.find({ cityId: updated._id }).select('_id').lean();
+  let syncedShopsCount = 0;
+  if (childMalls.length > 0) {
+    const mallObjectIds = childMalls.map((mall) => mall._id);
+    const mallStringIds = mallObjectIds.map((id) => id.toString());
+    const shopSyncResult = await ShopModel.updateMany(
+      { mallId: { $in: [...mallObjectIds, ...mallStringIds] } },
+      { $set: { city: updated.name } },
+    );
+    syncedShopsCount = shopSyncResult.modifiedCount ?? 0;
+  }
+
+  return {
+    city: updated,
+    syncedMallsCount: mallSyncResult.modifiedCount ?? 0,
+    syncedShopsCount,
+  };
+}
+
+/**
+ * Update a Mall (including optional City reassignment) and propagate display fields to child shops.
+ */
+export async function updateMallAndSyncChildren(
+  mallId: string,
+  updateData: MallUpdateInput,
+): Promise<{ mall: MallDocument; syncedShopsCount: number }> {
+  const objectId = toObjectId(mallId);
+  if (!objectId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid mallId format');
+  }
+
+  const existing = await MallModel.findById(objectId);
+  if (!existing) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
+  }
+
+  const patch: Record<string, unknown> = { ...updateData };
+  if (updateData.cityId || updateData.cityCode !== undefined || updateData.city) {
+    const targetCity = await resolveCityReference({
+      cityId: updateData.cityId,
+      cityCode: updateData.cityCode,
+      city: updateData.city,
+    });
+    patch.cityId = targetCity._id;
+    patch.city = targetCity.name;
+    patch.cityCode = targetCity.cityCode;
+  }
+
+  const updated = await MallModel.findByIdAndUpdate(objectId, patch, {
+    new: true,
+    runValidators: true,
+  });
+  if (!updated) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
+  }
+
+  const shopSyncResult = await ShopModel.updateMany(
+    { mallId: { $in: [updated._id, updated._id.toString()] } },
+    { $set: { mallName: updated.name, city: updated.city } },
+  );
+
+  return {
+    mall: updated,
+    syncedShopsCount: shopSyncResult.modifiedCount ?? 0,
+  };
+}
+
+/**
+ * Build a transition-safe Mongoose filter for listing Malls by cityId, cityCode, or city name.
+ */
+export async function buildMallFilter(query: {
+  city?: string;
+  cityId?: string;
+  cityCode?: number | string;
+}): Promise<Record<string, unknown>> {
+  const clauses: Record<string, unknown>[] = [];
+
+  if (query.cityId) {
+    const objectId = toObjectId(query.cityId);
+    if (!objectId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid cityId format');
+    }
+    clauses.push({ cityId: objectId });
+  }
+
+  const parsedCode = parseOptionalCityCode(query.cityCode);
+  if (parsedCode !== undefined) {
+    const cityByCode = await CityModel.findOne({ cityCode: parsedCode }).select('_id').lean();
+    if (cityByCode) {
+      clauses.push({
+        $or: [
+          { cityId: cityByCode._id },
+          { cityId: { $exists: false }, cityCode: parsedCode },
+        ],
+      });
+    } else {
+      clauses.push({ cityCode: parsedCode });
+    }
+  }
+
+  if (query.city && query.city.trim()) {
+    const cityRegex = exactCaseInsensitiveRegex(query.city);
+    const matchingCities = await CityModel.find({ name: cityRegex }).select('_id').lean();
+    if (matchingCities.length > 0) {
+      clauses.push({
+        $or: [
+          { cityId: { $in: matchingCities.map((c) => c._id) } },
+          { cityId: { $exists: false }, city: cityRegex },
+        ],
+      });
+    } else {
+      clauses.push({ city: cityRegex });
+    }
+  }
+
+  if (clauses.length === 0) return {};
+  return clauses.length === 1 ? clauses[0] : { $and: clauses };
+}
+
+/**
+ * Build a transition-safe Mongoose filter for listing Shops using canonical Mall/City refs
+ * while supporting legacy unmigrated records during rollout.
+ */
+export async function buildShopFilter(query: {
+  mallId?: string;
+  mallName?: string;
+  cityId?: string;
+  city?: string;
+  floorNo?: string;
+  shopType?: string;
+}): Promise<Record<string, unknown>> {
+  const clauses: Record<string, unknown>[] = [];
+
+  if (query.mallId && query.mallId.trim()) {
+    const objectId = toObjectId(query.mallId);
+    if (!objectId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid mallId format');
+    }
+    // Support both migrated ObjectId and pre-backfill string mallId records via index scan.
+    clauses.push({ mallId: { $in: [objectId, objectId.toString()] } });
+  }
+
+  if (query.cityId && query.cityId.trim()) {
+    const cityObjectId = toObjectId(query.cityId);
+    if (!cityObjectId) {
+      throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid cityId format');
+    }
+    const malls = await MallModel.find({ cityId: cityObjectId }).select('_id').lean();
+    const mallRefs = malls.flatMap((m) => [m._id, m._id.toString()]);
+    clauses.push({ mallId: { $in: mallRefs } });
+  }
+
+  if (query.city && query.city.trim()) {
+    const cityRegex = exactCaseInsensitiveRegex(query.city);
+    const matchingCities = await CityModel.find({ name: cityRegex }).select('_id').lean();
+    const mallMatchFilter =
+      matchingCities.length > 0
+        ? {
+            $or: [
+              { cityId: { $in: matchingCities.map((c) => c._id) } },
+              { cityId: { $exists: false }, city: cityRegex },
+            ],
+          }
+        : { city: cityRegex };
+
+    const cityMalls = await MallModel.find(mallMatchFilter).select('_id').lean();
+    const mallRefs = cityMalls.flatMap((m) => [m._id, m._id.toString()]);
+    if (mallRefs.length > 0) {
+      clauses.push({
+        $or: [
+          { mallId: { $in: mallRefs } },
+          { mallId: { $exists: false }, city: cityRegex },
+        ],
+      });
+    } else if (matchingCities.length > 0) {
+      clauses.push({ mallId: { $exists: false }, city: cityRegex });
+    } else {
+      clauses.push({ city: cityRegex });
+    }
+  }
+
+  if (query.mallName && query.mallName.trim()) {
+    const mallRegex = exactCaseInsensitiveRegex(query.mallName);
+    const matchingMalls = await MallModel.find({ name: mallRegex }).select('_id').lean();
+    if (matchingMalls.length > 0) {
+      const mallRefs = matchingMalls.flatMap((m) => [m._id, m._id.toString()]);
+      clauses.push({
+        $or: [
+          { mallId: { $in: mallRefs } },
+          { mallId: { $exists: false }, mallName: mallRegex },
+        ],
+      });
+    } else {
+      clauses.push({ mallName: mallRegex });
+    }
+  }
+
+  if (query.floorNo && query.floorNo !== 'ALL') {
+    clauses.push({ floorNo: new RegExp(escapeRegex(String(query.floorNo)), 'i') });
+  }
+
+  if (query.shopType && query.shopType !== 'ALL') {
+    clauses.push({ shopType: new RegExp(escapeRegex(String(query.shopType)), 'i') });
+  }
+
+  if (clauses.length === 0) return {};
+  return clauses.length === 1 ? clauses[0] : { $and: clauses };
+}

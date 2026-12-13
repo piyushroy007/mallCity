@@ -7,6 +7,10 @@ import { logger } from '../configs/logger';
 import path from 'path';
 import fs from 'fs';
 import { CheckCityResponseDTO } from '@mallcity/shared';
+import {
+  exactCaseInsensitiveRegex,
+  updateCityAndSyncChildren,
+} from '../services/catalog-relationship.service';
 
 // Load Indian cities dataset safely
 let citiesData: { cities: any[] } = { cities: [] };
@@ -61,7 +65,7 @@ export const createCity = catchAsync(async (req: Request, res: Response): Promis
   const { name, cityCode, state } = req.body;
 
   const existingCity = await CityModel.findOne({
-    $or: [{ cityCode }, { name: { $regex: new RegExp(`^${name}$`, 'i') } }],
+    $or: [{ cityCode }, { name: exactCaseInsensitiveRegex(name) }],
   });
 
   if (existingCity) {
@@ -80,15 +84,14 @@ export const createCity = catchAsync(async (req: Request, res: Response): Promis
 
 export const updateCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const { cityId } = req.params;
-  const updateData = req.body;
+  const { city: updatedCity, syncedMallsCount, syncedShopsCount } = await updateCityAndSyncChildren(
+    cityId,
+    req.body,
+  );
 
-  const updatedCity = await CityModel.findByIdAndUpdate(cityId, updateData, { new: true, runValidators: true });
-
-  if (!updatedCity) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'City not found');
-  }
-
-  logger.info(`City updated: ${updatedCity.name} (${updatedCity.id})`);
+  logger.info(
+    `City updated: ${updatedCity.name} (${updatedCity.id}); synced ${syncedMallsCount} malls and ${syncedShopsCount} shops`,
+  );
   res.status(httpStatus.OK).json({
     msg: 'City Updated',
     data: updatedCity,

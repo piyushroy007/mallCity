@@ -9,6 +9,8 @@
     "start": "node dist/server.js",
     "seed:admin": "ts-node src/scripts/seed-admin.ts",
     "sync:indexes": "ts-node src/scripts/sync-indexes.ts",
+    "migrate:relationships": "ts-node src/scripts/migrate-relationships.ts",
+    "test": "tsc -p tsconfig.test.json && node --test dist/test/apps/api/tests",
     "lint": "echo \"Linting backend...\""
   },
   "dependencies": {

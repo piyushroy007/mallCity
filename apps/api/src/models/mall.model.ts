@@ -1,7 +1,9 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 import { MallDTO } from '@mallcity/shared';
 
-export interface MallDocument extends Document, Omit<MallDTO, 'id' | '_id'> {}
+export interface MallDocument extends Document, Omit<MallDTO, 'id' | '_id' | 'cityId'> {
+  cityId?: Types.ObjectId;
+}
 
 const mallSchema = new Schema<MallDocument>(
   {
@@ -9,6 +11,10 @@ const mallSchema = new Schema<MallDocument>(
       type: String,
       required: [true, 'Mall name is required'],
       trim: true,
+    },
+    cityId: {
+      type: Schema.Types.ObjectId,
+      ref: 'City',
     },
     city: {
       type: String,
@@ -44,6 +50,9 @@ const mallSchema = new Schema<MallDocument>(
       virtuals: true,
       transform: (doc, ret: any) => {
         ret.id = ret._id ? ret._id.toString() : '';
+        if (ret.cityId) {
+          ret.cityId = ret.cityId.toString();
+        }
         delete ret._id;
         delete ret.__v;
         return ret;
@@ -52,5 +61,8 @@ const mallSchema = new Schema<MallDocument>(
     toObject: { virtuals: true },
   }
 );
+
+mallSchema.index({ cityId: 1, name: 1 });
+mallSchema.index({ city: 1, name: 1 });
 
 export const MallModel = model<MallDocument>('Mall', mallSchema);
