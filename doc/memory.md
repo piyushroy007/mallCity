@@ -135,3 +135,9 @@ Checked Chromium at 360, 390, 768 and 1440 px for horizontal overflow on all fiv
 MC-060 completed on explicit approval. MC-068 implemented the responsive Angular home, persistent header mode, local fonts and [central theme](style.md). City-specific brand discovery uses shop names until Brand IDs arrive. Empty catalogs show search suggestions. The original preview remains separate. MC-043 continues for other layouts and ad slots.
 
 Production build passed with one Bootstrap critical CSS selector warning. Chromium with fixture APIs passed at 360, 768 and 1440px including theme persistence and city-specific brand navigation. Live catalog, other browsers and authenticated admin screens still need verification. Keep future changes aligned with the [smoke test](e2e.md).
+
+## 2026-12-13 — MC-069 · Quick start verified
+
+**Standing maintenance rule from the project owner** — Keep the root [README](../README.md) current with every necessary command. Whenever a change introduces, renames or removes a setup, configuration, development, build, seed, migration, maintenance, test or deployment step, update the README in the same change. Include prerequisites, working directory, order, separate terminals, defaults and side effects. Check commands against workspace scripts and run safe checks. Link other guides to the README instead of duplicating commands.
+
+A clean source snapshot passed npm ci, the shared workspace build, admin seeding on disposable MongoDB, API health and admin login (HTTP 200), Angular dev startup, the homepage Chromium smoke test and npm run build. Angular reported a Bootstrap critical CSS selector warning. The API workspace start script expects dist/server.js but TypeScript emits dist/apps/api/src/server.js. Verified the actual compiled entry point with a separate health check.

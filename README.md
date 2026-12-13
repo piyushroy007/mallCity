@@ -53,63 +53,88 @@ mallCity/
 
 ## Quick Start Commands
 
-Run these commands from the root directory of the monorepo:
+Run commands from the repository root. Use Node.js and npm with workspace support, plus a running MongoDB instance. The clean checkout was tested with Node 24.22.3, npm 11.19.1 and MongoDB 8.0.12 on Linux.
+
+### First checkout
 
 ```bash
-# 1. Start Backend Dev Server (Port 5000)
-npm run dev:api
+npm ci
+npm --workspace=@mallcity/shared run build
+```
 
-# 2. Seed Default Administrator Account (admin@mallcity.com / Admin@123456)
+The API and its scripts load compiled JavaScript from `packages/shared/dist`. Repeat the shared build after changing shared code, then restart the API. Run `npm ci` again when the lockfile changes.
+
+### Local database and optional admin
+
+Start MongoDB before running the API or seeder. The default connection is `mongodb://localhost:27017/mallcity`. To change it, copy [apps/api/.env.example](apps/api/.env.example) to `apps/api/.env` if you do not already have one. The workspace commands read this file from the API directory. You can also set variables in your shell.
+
+- Set `MONGO_URI` to the intended development database. Use `127.0.0.1` if your local MongoDB only listens on IPv4.
+- Configure `JWT_SECRET`, `JWT_EXPIRES_IN`, `ADMIN_NAME`, `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` as needed. Use private, unique values outside isolated local testing. Keep the file out of Git.
+- Defaults are `NODE_ENV=development`, `PORT=5000` and `CLIENT_ORIGIN=http://localhost:4200`. If you change the API port, also update [the web API URL](apps/web/src/environments/environment.ts).
+
+Public browsing needs no admin account. For local admin access, first check the database and credentials, then run once:
+
+```bash
 npm run seed:admin
+```
 
-# 3. Start Frontend Dev Server (Port 4200)
+The seeder connects directly to MongoDB. It creates the administrator or **resets the password and grants admin privileges** to an existing account matching the configured email or username. The isolated development defaults are `admin@mallcity.com` and `Admin@123456`. Seeding does not add malls or shops.
+
+### Daily development
+
+Start the API in terminal 1 and leave it running.
+
+```bash
+npm run dev:api
+```
+
+Check [API health](http://localhost:5000/api/v1/health) for `"status":"ok"`. In terminal 2 start Angular and open [MallCity](http://localhost:4200).
+
+```bash
 npm run dev:web
+```
 
-# 4. Compile Entire Monorepo for Production
+Stop each server with Ctrl+C.
+
+### Production build
+
+After the shared build, run the following independently of the development servers. No running database is needed to compile.
+
+```bash
 npm run build
 ```
 
----
+This runs `npm run build:api` followed by `npm run build:web`. It does not rebuild the shared workspace. Outputs are under `apps/api/dist/` and `apps/web/dist/mallcity-web/`. Check the web API URL before deployment. The current Angular build uses the development URL unless configured otherwise.
 
-## Additional Monorepo Commands
+### Additional Monorepo Commands
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev:api` | Starts the Express backend in development mode with `ts-node-dev` on port `5000`. |
-| `npm run dev:web` | Starts the Angular frontend development server on port `4200`. |
-| `npm run seed:admin` | Seeds the default administrator credentials into the database. |
-| `npm run sync:indexes` | Synchronizes and builds all Mongoose database indexes safely. |
-| `npm run build` | Compiles the shared package, backend (`dist/`), and frontend for production (`dist/web`). |
-| `npm run format` | Runs Prettier across the entire codebase. |
+| Command | Purpose |
+|---|---|
+| `npm run` | List root scripts. |
+| `npm run build:api` | Compile only the API. |
+| `npm run build:web` | Compile only the production web bundle. |
+| `npm --workspace=@mallcity/web run watch` | Recompile the development web bundle on changes. |
+| `npm run sync:indexes` | Reconcile database indexes with Mongoose schemas. Check the target first because this can drop indexes. |
+| `npm run format` | Rewrite matching source and Markdown files with Prettier. |
+| `npm run lint` | Placeholder only. It currently prints a message. |
 
----
+To run the compiled API with the expected working directory, use a subshell from the root. The current API workspace start script points at a different output path.
 
-## Default Credentials
-
-The admin seed command creates the default administrative user for testing back-office operations:
-
-* **Email**: `admin@mallcity.com`
-* **Password**: `Admin@123456`
-* **Role**: `admin`
-
----
-
-## Environment Configuration
-
-The backend runs with sensible defaults out of the box. To override them, create a `.env` file in the root or in `apps/api/.env`:
-
-```env
-PORT=5000
-NODE_ENV=development
-CLIENT_ORIGIN=http://localhost:4200
-MONGO_URI=mongodb://localhost:27017/mallcity
-JWT_SECRET=supersecret_jwt_key_mallcity_2026
-JWT_EXPIRES_IN=1h
-ADMIN_NAME="Super Admin"
-ADMIN_USERNAME=admin
-ADMIN_EMAIL=admin@mallcity.com
-ADMIN_PASSWORD=Admin@123456
+```bash
+(cd apps/api && node dist/apps/api/src/server.js)
 ```
+
+### Homepage browser smoke test
+
+With the web dev server running, use a separate terminal. This Bash example installs Playwright outside the repository. The test supplies its own catalog responses.
+
+```bash
+npm install --prefix /tmp/mallcity-test playwright
+/tmp/mallcity-test/node_modules/.bin/playwright install chromium
+NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/home.cjs
+```
+
+See [E2E notes](doc/e2e.md) for existing Chromium and custom server options.
 
 ---
 

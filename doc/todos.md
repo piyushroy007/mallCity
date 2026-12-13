@@ -77,6 +77,16 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-067 | Server pagination adoption | A16, Q08 | To do |
 | MC-068 | Customizable homepage, header mode and city brand shortcuts | P20, P23, Q01–02 | Done |
 
+### MC-069 · Verify developer commands
+
+**Status** — Done
+
+**Problem** — Fresh installs lacked shared compilation instructions and two command lists could drift.
+
+**Proposed solution** — Maintain the root README as the command reference and record the update rule in memory.
+
+**Done when** — Verify a clean install, seed, both servers and build on a disposable setup.
+
 ## High priority
 
 ### MC-001 · Separate NgRx feature states
@@ -226,6 +236,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-060 | Done | User approved Concept 1. |
 | 2026-12-13 | MC-068 | Done | Production build and fixture-based Chromium checks passed. |
 | 2026-12-13 | MC-043 | In progress | Shared theme and homepage delivered. Other layouts and ad slots remain. |
+| 2026-12-13 | MC-069 | Done | Clean checkout verified. See memory for checks and maintenance rule. |
 
 ## Template for future tasks
 

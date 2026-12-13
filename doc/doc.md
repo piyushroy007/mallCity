@@ -77,22 +77,6 @@ This document details the architectural decisions taken for the MallCity project
 
 ---
 
-## Operational Runbook & Quick Start Commands
+## Operational runbook
 
-While this document primarily tracks Architectural Decision Records (ADRs), the day-to-day commands to start and build the unified monorepo are documented below for convenience:
-
-```bash
-# 1. Start Backend Dev Server (Port 5000)
-npm run dev:api
-
-# 2. Seed Default Administrator Account (admin@mallcity.com / Admin@123456)
-npm run seed:admin
-
-# 3. Start Frontend Dev Server (Port 4200)
-npm run dev:web
-
-# 4. Compile Entire Monorepo for Production
-npm run build
-```
-
-> **Operational Note**: For detailed environment variable configuration, prerequisites, and development workflows, refer to the root [README.md](../README.md) as the single source of truth for repository onboarding.
+Use the [root README](../README.md) for setup, workspace commands, database preparation, local development, testing and builds. Keep command changes there so onboarding instructions stay consistent.
