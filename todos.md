@@ -1,0 +1,138 @@
+# MallCity task tracker
+
+Use this file for ongoing work across the repository. Start with MC-001 and work through the initial tasks in order. Reorder the queue when priorities change. Keep IDs stable.
+
+## Workflow
+
+- Change **To do** to **In progress** when implementation starts. Keep one task active at a time.
+- For **Blocked**, record the obstacle and the next action in the history. Resume when resolved.
+- Mark **Done** after checking the completion criteria. Record the test result and a commit or PR link when available. Keep completed entries.
+- Update this file alongside each change. For new work, copy the template below and assign the next unused ID.
+
+## High priority
+
+### MC-001 · Separate NgRx feature states
+
+**Status** — To do
+
+**Problem** — City, mall and shop requests share one loading flag and error field in `apps/web/src/app/shared/store`. One response can clear another request's loading indicator.
+
+**Proposed solution** — Move actions, reducers, effects and selectors into separate city, mall and shop folders. Register each slice once. Migrate public and admin selectors one resource at a time.
+
+**Done when** — Tests show overlapping requests and failures stay isolated. City selection, mall browsing and shop filtering still work.
+
+### MC-002 · Extract API services
+
+**Status** — To do
+
+**Problem** — Controllers build database filters and call Mongoose directly, tying catalog rules to Express.
+
+**Proposed solution** — Extract typed functions under `apps/api/src/services`, starting with mall listing and creation. Follow with shops and cities. Keep HTTP parsing and response formatting in controllers.
+
+**Done when** — Service tests cover filtering and creation without Express. API tests confirm existing response bodies and status codes.
+
+### MC-003 · Standardize request validation
+
+**Status** — To do
+
+**Problem** — City writes use validation middleware, while mall and shop creation pass request fields directly to models.
+
+**Proposed solution** — Inventory body, query, file and path inputs across catalog, auth and log routes. Extend the existing validator pattern with explicit allowed fields and consistent errors. Clean up uploaded files if validation fails.
+
+**Done when** — Valid requests still work. Invalid inputs return consistent 4xx responses without database writes or leftover files.
+
+### MC-004 · Review JWT storage and session lifecycle
+
+**Status** — To do
+
+**Problem** — AuthService persists bearer tokens in localStorage, where page scripts can read them. Session behavior needs a documented policy.
+
+**Proposed solution** — Trace login, reload, expiry and logout. Compare the current approach with secure HttpOnly cookies and in-memory access tokens. Document deployment constraints, CSRF protection, revocation and migration tradeoffs in `doc.md`.
+
+**Done when** — The decision includes lifecycle tests for reload, expiry, logout and admin access. Track any required implementation changes as linked follow-up tasks.
+
+## Medium priority
+
+### MC-005 · Lazy-load Angular routes
+
+**Status** — To do
+
+**Problem** — `app-routing.module.ts` imports every feature up front, including the admin console.
+
+**Proposed solution** — Keep home eager. Move admin first, then auth and catalog screens into lazy feature modules. Preserve guards, query parameters, redirects and shared NgRx registrations.
+
+**Done when** — A production build emits separate chunks. The home page skips admin code and direct links, redirects and protected routes work.
+
+### MC-006 · Standardize database relationships
+
+**Status** — To do
+
+**Problem** — Names, city codes and IDs coexist across records. Renames can leave stale relationships.
+
+**Proposed solution** — Choose canonical city and mall keys, align DTOs and indexes, and document any retained display fields. Dry-run an idempotent backfill, report ambiguous matches and prepare rollback before switching reads.
+
+**Done when** — A migration rehearsal preserves record counts, flags unresolved links and verifies that renaming a city or mall preserves its children.
+
+### MC-007 · Move images to object storage
+
+**Status** — To do
+
+**Problem** — Local `/uploads` files may disappear during redeployment or be unavailable on other API instances.
+
+**Proposed solution** — Introduce a storage interface with local development and cloud adapters. Select a provider based on cost and deployment needs. Copy existing images, verify them and retain legacy URLs during migration.
+
+**Done when** — Old and new images load across instances after restart. Failed writes leave no orphaned objects and rollback is tested.
+
+### MC-008 · Paginate growing lists on the server
+
+**Status** — To do
+
+**Problem** — Mall and shop endpoints return every match. Client-side pagination still transfers the full dataset.
+
+**Proposed solution** — Add validated, bounded page sizes and stable sorting by name and ID. Apply filters before paging. Introduce a shared paged response with totals, preserving existing array responses during rollout. Migrate admin lists first, then public views.
+
+**Done when** — Tests cover duplicate names, empty and final pages, filter changes and legacy clients. Changing a filter resets the UI to page one.
+
+### MC-009 · Synchronize architecture documentation
+
+**Status** — To do
+
+**Problem** — [architecture.md](architecture.md) references `app.routes.ts` and `app/store`. The current paths are `app-routing.module.ts` and `app/shared/store`.
+
+**Proposed solution** — Check the directory map, route table, state flow, authentication and storage against the source. Update affected sections alongside future changes.
+
+**Done when** — Referenced paths resolve and a reader can trace a city selection through Angular, Express and MongoDB using the documented files.
+
+## Low priority
+
+### MC-010 · Reduce TypeScript any usage
+
+**Status** — To do
+
+**Problem** — Untyped controller filters and responses such as `Observable<any>` in MallService hide contract mismatches.
+
+**Proposed solution** — Inventory explicit any usage. Start with shared response DTOs and typed Mongoose filters. Narrow unknown input at runtime and replace remaining cases incrementally.
+
+**Done when** — Both workspaces build, the before and after counts are recorded, and remaining exceptions have documented reasons.
+
+## History
+
+| Date | Task | Status | Notes |
+| --- | --- | --- | --- |
+| 2026-12-13 | MC-001 through MC-010 | To do | Created the initial backlog from the architecture review of master at 61b31d2. |
+
+## Template for future tasks
+
+Copy this block into the appropriate priority section.
+
+```markdown
+### MC-NNN · Task title
+
+**Status** — To do
+
+**Problem** — Describe the current behavior and its impact.
+
+**Proposed solution** — Outline the change and any dependencies.
+
+**Done when** — List observable outcomes and how to verify them.
+```
