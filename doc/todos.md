@@ -67,7 +67,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-057 | International rollout | F13 | Deferred |
 | MC-058 | Maps and live refresh | F14 | Deferred |
 | MC-059 | Shopping intent search | P21 | To do |
-| MC-060 | UI samples and approval | Q01–03 | To do |
+| MC-060 | UI samples and approval | Q01–03 | In progress |
 | MC-061 | Playwright and CI | Q07 | To do |
 | MC-062 | Dashboard, hours and draft workflow | A19, A24–25 | To do |
 | MC-063 | Gurgaon verification and onboarding | P25 | To do |
@@ -221,6 +221,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-012 | Done | Verified the flat layout, file names and relative links. |
 | 2026-12-13 | MC-013 | Done | Verified the root README and local links. |
 | 2026-12-13 | MC-014 | Done | Recorded scope, expansion, model, API and regression plan. Checked links and case IDs. |
+| 2026-12-13 | MC-060 | In progress | [Design sample](mc060.html) ready for review. Approval pending. |
 
 ## Template for future tasks
 

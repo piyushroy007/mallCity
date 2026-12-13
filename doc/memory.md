@@ -123,3 +123,9 @@ Branch `feature/architecture-improvements`. Source baseline e73945a. Historical 
 Agreed India first, Gurgaon and Gurugram aliases, worldwide-compatible model, guest access, brands separate from outlets, multiple floors, per-offering audiences, dining and cuisine, cinema, entertainment, mall hours with shop overrides and city-wide shopping intent. Preserve green identity with centralized colour variables and disabled ad placements. Defer new venue types, parking, metro and facilities, paid placements, manager roles, reviews and offers. Visual approval remains pending.
 
 For each checkpoint append date, phase and status, decision and rationale, affected IDs, changes, verification and evidence, blockers and next step. Keep prior entries. Update [tasks](todos.md) and feature cases together.
+
+## 2026-12-13 — MC-060 design review
+
+In progress, awaiting approval. Open [mc060.html](mc060.html) locally from a checkout. The standalone sample uses relative repository images and fictional Gurgaon listings. The review toolbar switches between five screens, viewport widths and states. No application integration, real contacts, ads, account access or writes.
+
+Checked Chromium at 360, 390, 768 and 1440 px for horizontal overflow on all five screens. Tested empty and error views, public sample banners, Shoes across four outlets and L3 narrowing to Adidas, and Sports shoes narrowing to Nike and Adidas. These are prototype checks only. Next record feedback and explicit approval before implementing any redesign.
