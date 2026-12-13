@@ -125,12 +125,23 @@ Use this file for ongoing work across the repository. Start with MC-001 and work
 
 **Done when** — All ten source documents are under `doc/` and relative links resolve.
 
+### MC-012 · Flatten the documentation folder
+
+**Status** — Done
+
+**Problem** — Two architecture guides mixed the current layout with proposed changes.
+
+**Proposed solution** — Merge the guides, move the design system and rules into `doc/`, and remove the Cursor shortcuts.
+
+**Done when** — One architecture guide remains, all nine documents sit directly in `doc/`, and the links resolve.
+
 ## History
 
 | Date | Task | Status | Notes |
 | --- | --- | --- | --- |
 | 2026-12-13 | MC-001 through MC-010 | To do | Created the initial backlog from the architecture review of master at 61b31d2. |
 | 2026-12-13 | MC-011 | Done | Checked document count, relative links and Cursor paths. |
+| 2026-12-13 | MC-012 | Done | Verified the flat layout, file names and relative links. |
 
 ## Template for future tasks
 

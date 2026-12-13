@@ -41,7 +41,7 @@ mallCity/
 │       └── src/
 │           ├── dtos/        # CityDTO, MallDTO, ShopDTO, UserDTO, AuthDTO
 │           └── index.ts
-├── doc/                     # Guides, decisions, task tracker and Cursor notes
+├── doc/                     # Guides, decisions, task tracker and standards
 └── package.json             # Root npm workspace orchestration
 ```
 
@@ -120,4 +120,5 @@ To maintain architectural integrity, all design choices and milestones are recor
 * [linting.md](linting.md) — Code formatting, lint rules, and build validation standards.
 
 * [Task tracker](todos.md) — Priorities, solutions and verification history.
-* Cursor references — [Architecture](cursor/ARCHITECTURE.md), [design](cursor/DESIGN_SYSTEM.md) and [rules](cursor/RULES.md).
+* [Design system](design_system.md) — Core visual defaults.
+* [Development rules](rules.md) — Angular, Sass and TypeScript conventions.

@@ -1,1 +1,0 @@
-../doc/cursor/DESIGN_SYSTEM.md

@@ -1,1 +1,0 @@
-../doc/cursor/ARCHITECTURE.md
