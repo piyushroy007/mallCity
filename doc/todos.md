@@ -11,8 +11,8 @@ Use this file for ongoing work across the repository. Follow the delivery sequen
 
 ## Product delivery sequence
 
-1. Planning complete. MC-060 approved. Review MC-015 for schema work. Continue the responsive rollout after the homepage.
-2. Foundation — MC-016–023 and MC-061. Integrate MC-002–004, MC-006 and MC-010. No production backfill required. Rehearse changes on isolated fixtures.
+1. Planning and relationship review complete (MC-060, MC-015, MC-006). Proceed to schema foundation starting with MC-016.
+2. Foundation — MC-016–023 and MC-061. Integrate MC-002–004 and MC-010. No production backfill required. Rehearse changes on isolated fixtures.
 3. Admin — MC-024–033, MC-062–063 and MC-065. Verify one complete mall before scaling.
 4. Public directory — MC-034–044 and MC-059. Integrate MC-001, MC-005 and MC-008 with MC-067. Keep MC-009 current.
 5. Release — MC-007, MC-064, MC-066 and regression suite. Schedule MC-045–058 separately after pilot review.
@@ -22,7 +22,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | ID | Deliverable | Requirement or dependency | Status |
 |---|---|---|---|
 | MC-014 | Product scope and test plan | All | Done |
-| MC-015 | Model and relationship review | MC-006 | To do |
+| MC-015 | Model and relationship review | MC-006 | Done |
 | MC-016 | City schema | P02–03 | To do |
 | MC-017 | Mall schema | P06–08 | To do |
 | MC-018 | Categories | P11–12 | To do |
@@ -50,7 +50,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-040 | Brand search | P20 | To do |
 | MC-041 | Opening status | P16–17 | To do |
 | MC-042 | Directions | P18 | To do |
-| MC-043 | Approved responsive layout and ad slots | Q01–03 | In progress |
+| MC-043 | Approved responsive layout and ad slots | Q01–03 | To do |
 | MC-044 | SEO | Q04 | To do |
 | MC-045 | Favorites | F02 | Deferred |
 | MC-046 | Nearby malls | F01 | Deferred |
@@ -143,7 +143,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-006 · Standardize database relationships
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — Names, city codes and IDs coexist across records. Renames can leave stale relationships.
 
@@ -237,6 +237,9 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-068 | Done | Production build and fixture-based Chromium checks passed. |
 | 2026-12-13 | MC-043 | In progress | Shared theme and homepage delivered. Other layouts and ad slots remain. |
 | 2026-12-13 | MC-069 | Done | Clean checkout verified. See memory for checks and maintenance rule. |
+| 2026-12-14 | MC-043 | To do | Paused after shared theme and homepage (MC-068); remaining layouts and ad slots resume after data foundation. |
+| 2026-12-14 | MC-015 | Done | Audited models/DTOs and documented canonical City/Mall/Shop keys, transition rules, and indexes in [database.md](database.md). |
+| 2026-12-14 | MC-006 | Done | Added canonical ObjectId refs, rename propagation, migration backfill/rollback script, and rehearsal tests in 64b1004 (3/3 pass); live mongod explain pending. |
 
 ## Template for future tasks
 

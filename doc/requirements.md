@@ -95,7 +95,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
 | Q07 | Automated E2E coverage | V1 | Homepage browser smoke script. Full automation pending | Partially implemented |
 | Q08 | Server pagination | V1 | Catalog returns full lists | Missing |
-| Q09 | Validation and sessions | V1 | City validation and bearer auth exist | Partially implemented |
+| Q09 | Validation and sessions | V1 | City, mall and shop write validation, reference checks and bearer auth exist | Partially implemented |
 
 ### Future feature inventory
 

@@ -70,3 +70,25 @@ Use local weekday intervals, explicit closed days and dated exceptions. Example 
 ### Indexes and growth
 
 Unique city by country/state/slug, mall by cityId/slug, outlet by mallId/slug, brand and category by unique slug. Unique partial mallId/externalKey for imports. Index normalized aliases, malls by cityId/status/name/_id and shops by mallId/status/name/_id and brandId. Benchmark separate multikey indexes for offerings and floors. Avoid indexing parallel arrays together. Add 2dsphere on valid Points for nearby search. Check query plans against realistic volumes before adding caches or external search.
+
+## MC-015 and MC-006 review: canonical keys and transition contract
+
+Audit of current source models (`apps/api/src/models/`) and shared DTOs (`packages/shared/src/models/`) before `MC-016`–`MC-023`:
+
+| Entity | Canonical primary key | Parent reference | Retained transition display fields | Known baseline gaps addressed in MC-006 / MC-016–022 |
+|---|---|---|---|---|
+| `City` | `_id` (`id: string` in DTO) | — | `cityCode: number` (legacy lookup/admin key) | `updateCity` lacked duplicate conflict checks and child sync; `slug`, `displayName`, `aliases`, `countryCode`, `timezone`, `isActive` follow in `MC-016`. |
+| `Mall` | `_id` (`id: string` in DTO) | `cityId: ObjectId` → `City._id` | `city: string`, `cityCode: number` (synced from `City`) | Previously stored no `cityId`, queried unindexed `city` regex, and bypassed Joi validation in router; structured `address`, `floors[]`, `slug`, `status`, `openingHours`, `verification`, `coverage` follow in `MC-017` and `MC-021`. |
+| `Shop` | `_id` (`id: string` in DTO) | `mallId: ObjectId` → `Mall._id` | `mallName: string`, `city: string` (synced from `Mall` / `City`) | Previously stored `mallId` as optional `String`, allowed cross-city name collisions in admin form lookup, and defaulted `rating` to `4.5`; `brandId`, `offerings[]`, `floorCodes[]`, `status`, `hoursMode`, and removing synthetic `rating` defaults follow in `MC-018`–`MC-020`. |
+| `User` | `_id` (`id: string` in DTO) | — | — | Registration role restriction (`MC-066`) tracked separately. |
+
+### Transition rules before V2 schema rollout (`MC-016`–`MC-022`)
+
+1. **Internal ObjectIds, external string IDs**: Mongoose documents hold `Types.ObjectId` for `cityId` and `mallId`; `toJSON` transforms convert `_id`, `cityId`, and `mallId` to strings matching `@mallcity/shared` DTOs.
+2. **Derived display fields**: `Mall.city` / `Mall.cityCode` and `Shop.mallName` / `Shop.city` are synchronized server-side on create, parent rename (`updateCity`, `updateMall`), and relationship backfill. Never use raw display strings as authoritative foreign keys once `cityId` / `mallId` exist.
+3. **Transition read compatibility**: While legacy records or mocks may still lack `ObjectId` references prior to backfill, catalog queries accept `cityId` / `mallId` (`ObjectId` and legacy string `mallId`) and resolve `city` / `mallName` through canonical parents first with pre-backfill fallback only where `cityId` / `mallId` is absent.
+4. **Safe backfill & rollback**: Use `npm run migrate:relationships -- --dry-run` to inventory counts, detect ambiguous parent matches (e.g., duplicate `mallName` across cities or conflicting `cityCode` vs `city`) and flag unresolved links before running `--apply` (which writes a rollback manifest) or `--rollback <manifest>`.
+5. **Baseline indexes added for common queries**:
+   - `cities`: `{ cityCode: 1 }` (unique), `{ name: 1, state: 1 }` (supports sorted city reads and state disambiguation).
+   - `malls`: `{ cityId: 1, name: 1 }` (primary city listing + name sort), `{ city: 1, name: 1 }` (transition), `{ cityCode: 1 }`.
+   - `shops`: `{ mallId: 1, name: 1 }` (primary mall directory + name sort), `{ mallId: 1, floorNo: 1, name: 1 }`, `{ mallId: 1, shopType: 1, name: 1 }`, `{ city: 1, name: 1 }` (transition), `{ floorNo: 1 }`, `{ shopType: 1 }`.
