@@ -149,3 +149,7 @@ Reproduced missing @mallcity/shared/dist/index.js with dependencies installed. T
 ### MC-070 follow-up — Atlas DNS
 
 The reported Windows failure was querySrv ENOTFOUND, separate from shared compilation. Two public resolvers returned NXDOMAIN for the supplied SRV record. Documented Atlas URI, local MongoDB and shell precedence checks. The user's external Atlas configuration remains unverified. Do not log database connection strings.
+
+## 2026-12-13 — MC-071 · Admin sign-in
+
+Reproduced a login 401 being treated as session expiry. Excluded the login request from that redirect, added persistent form feedback and documented check:admin. Verified retry, dashboard reload and logout with Chromium and disposable MongoDB. The user's Atlas account was neither read nor changed.

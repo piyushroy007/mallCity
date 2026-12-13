@@ -14,6 +14,7 @@
     "build:api": "npm run build:shared && npm --workspace=@mallcity/api run build",
     "build:web": "npm --workspace=@mallcity/web run build",
     "build": "npm run build:api && npm run build:web",
+    "check:admin": "npm run build:shared && npm --workspace=@mallcity/api run check:admin",
     "seed:admin": "npm run build:shared && npm --workspace=@mallcity/api run seed:admin",
     "sync:indexes": "npm run build:shared && npm --workspace=@mallcity/api run sync:indexes",
     "lint": "echo \"Running monorepo linting...\"",

@@ -79,6 +79,16 @@ npm run seed:admin
 
 The seeder connects directly to MongoDB. It creates the administrator or **resets the password and grants admin privileges** to an existing account matching the configured email or username. The isolated development defaults are `admin@mallcity.com` and `Admin@123456`. Seeding does not add malls or shops.
 
+### Admin sign-in troubleshooting
+
+Use the running Angular app at [local sign-in](http://localhost:4200/login). The static design preview does not authenticate users. Enter the account email, not its username. After changing Atlas clusters, confirm the database name in the URI, for example the `/mallcity` part before the query string. A URI without a database name may select `test`.
+
+```bash
+npm run check:admin
+```
+
+Run from the root with the same environment as the API. This read-only database check reports the selected database and whether the configured admin email exists with the admin role. It does not validate the password. A missing account may mean the database or email is wrong. Use the optional seed command only after confirming the target and ownership. Changing ADMIN_PASSWORD alone does not update an existing user's password. For a connection error check API health, client origin and API URL.
+
 ### Daily development
 
 Start the API in terminal 1 and leave it running.
@@ -144,6 +154,14 @@ NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/home.cjs
 See [E2E notes](doc/e2e.md) for existing Chromium and custom server options.
 
 ---
+
+### Admin browser regression
+
+Use a disposable local database only. Start the API and web app with a seeded test admin. With Playwright installed as above and the test ADMIN_EMAIL and ADMIN_PASSWORD set in your shell, run:
+
+```bash
+NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/admin-login.cjs
+```
 
 ## Project Documentation & Governance
 

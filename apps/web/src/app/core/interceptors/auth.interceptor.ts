@@ -3,6 +3,7 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
+import { API_BASEURL, APIS } from '../../constant/app.constant';
 import { Router } from '@angular/router';
 
 @Injectable()
@@ -11,6 +12,11 @@ export class AuthInterceptor implements HttpInterceptor {
   private router = inject(Router);
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    // Login failures belong to the form. Preserve the guarded return URL for retries.
+    if (request.method === 'POST' && request.url === API_BASEURL + APIS.AUTH + APIS.LOGIN) {
+      return next.handle(request);
+    }
+
     const token = localStorage.getItem('authToken');
 
     if (token) {

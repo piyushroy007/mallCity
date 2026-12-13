@@ -97,6 +97,16 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 **Verification** — Start with no shared dist output, run the root dev command against disposable MongoDB and check the health endpoint.
 
+### MC-071 · Admin sign-in retry
+
+**Status** — Done
+
+**Problem** — A failed login redirects to login again, loses the requested route and leaves only a transient error.
+
+**Solution** — Keep failures on the form, distinguish connection problems and provide a read-only admin check.
+
+**Verification** — Exercise failure, retry, reload and logout against isolated MongoDB. Verify found and missing account diagnostics.
+
 ## High priority
 
 ### MC-001 · Separate NgRx feature states
@@ -248,6 +258,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-13 | MC-043 | In progress | Shared theme and homepage delivered. Other layouts and ad slots remain. |
 | 2026-12-13 | MC-069 | Done | Clean checkout verified. See memory for checks and maintenance rule. |
 | 2026-12-13 | MC-070 | Done | Reproduced the missing module and verified automatic compilation and API health. |
+| 2026-12-13 | MC-071 | Done | Local admin regression passed. Atlas account status remains unverified. |
 
 ## Template for future tasks
 

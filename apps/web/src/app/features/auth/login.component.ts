@@ -24,6 +24,7 @@ export class LoginComponent implements OnInit {
 
   isSignup = false;
   loading = false;
+  signInError = '';
   hidePassword = true;
   authForm!: FormGroup;
   returnUrl = '/';
@@ -54,11 +55,14 @@ export class LoginComponent implements OnInit {
   }
 
   toggleMode(): void {
+    this.signInError = '';
     this.isSignup = !this.isSignup;
     this.buildForm();
   }
 
   onSubmit(): void {
+    if (this.loading) return;
+    this.signInError = '';
     if (this.authForm.invalid) {
       this.authForm.markAllAsTouched();
       return;
@@ -99,7 +103,15 @@ export class LoginComponent implements OnInit {
           this.router.navigateByUrl(targetUrl);
         },
         error: (err) => {
-          this.toastr.error(err.error?.message || 'Login failed. Check email or password.', 'Error');
+          if (err.status === 401) {
+            this.signInError = 'Email or password is incorrect. Check your details and try again.';
+          } else if (err.status === 0) {
+            this.signInError = 'Cannot reach the sign-in service. Check your connection or API server.';
+          } else if (err.status === 400) {
+            this.signInError = 'Enter a valid email address and password.';
+          } else {
+            this.signInError = 'Sign-in is unavailable. Please try again later.';
+          }
           this.loading = false;
         },
       });
