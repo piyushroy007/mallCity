@@ -35,8 +35,8 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P08 | Dedicated mall page | V1 | API GET /malls/:mallId returns overview, ordered floors, and derived activeShopCount; Angular route pending in MC-036 | Partially implemented |
 | P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
 | P10 | Floor filtering | V1 | Fixed ground through third, text matching | Partially implemented |
-| P11 | Category filtering | V1 | Five fixed choices, one shopType | Partially implemented |
-| P12 | Multiple categories and audiences | V1 | One type per shop | Missing |
+| P11 | Category filtering | V1 | Category taxonomy schema, aliases, and descendant expansion API ready (MC-018); Shop offerings and UI filtering pending in MC-020/MC-038 | Partially implemented |
+| P12 | Multiple categories and audiences | V1 | Shared ShopOfferingDTO and AUDIENCE_CODES (MEN, WOMEN, KIDS) defined; Shop offerings schema and filter queries pending in MC-020/MC-038 | Partially implemented |
 | P13 | Shop image and description | V1 | Shop cards | Implemented |
 | P14 | Contact number | V1 | Optional card text | Implemented |
 | P15 | Shop details and contact actions | V1 | No outlet route | Missing |
@@ -72,7 +72,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A14 | Delete or restore shop | V1 | No archive route | Missing |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
-| A17 | Category management | V1 | Categories duplicated in UI | Missing |
+| A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, and cycle validation APIs implemented (MC-018); admin UI pending in MC-027 | Partially implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[] and guards occupied levels on update; admin UI pending in MC-026 | Partially implemented |
 | A19 | Timing management | V1 | No hours editor | Missing |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
