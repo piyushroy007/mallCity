@@ -229,3 +229,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `apps/api/src/services/auth.service.ts`, `apps/api/src/services/log.service.ts`, and Indian city catalog helpers in `city.service.ts`; updated `auth.controller.ts`, `city.controller.ts`, and `log.controller.ts`; added `apps/api/tests/services.mc002.test.ts`.
 - **Verification:** Controller scan confirmed `0` direct `Model.` calls across controllers; `npm run test:api` (29/29 tests passing across 10 suites) and `npm run build` (`build:api` + `build:web`) all passed.
 - **Blockers & next step:** Next: complete `MC-003` (Standardize request validation and uploaded file cleanup).
+
+## 2026-12-14 — MC-003 · Standardized Joi validation and temp upload cleanup
+
+- **Phase & status:** Data foundation (`MC-003` Done).
+- **Decisions:** Removed global `{ allowUnknown: true }` option inheritance from `validate.middleware.ts` by checking an outer `.unknown(true)` envelope while keeping strict `allowUnknown: false` inside every declared `body`, `query`, and `params` schema (blocking arbitrary/unknown keys such as `role` injection on `POST /auth/`). Extended `cleanupUploadedFiles(req)` to remove both `req.file` and `req.files` on validation errors before returning 400. Added validators to previously unvalidated GET param/query routes and `POST /api/v1/logs`.
+- **Changes:** Updated `validate.middleware.ts`, `city.validator.ts`, `mall.validator.ts`, `shop.validator.ts`, `category.validator.ts`, `brand.validator.ts`, added `log.validator.ts`, wired `validate(...)` in all 6 routers (`city`, `mall`, `shop`, `category`, `brand`, `log`), and added `apps/api/tests/validation.mc003.test.ts`.
+- **Verification:** `npm run test:api` (32/32 tests passing across 11 suites) and `npm run build` (`build:api` + `build:web`) all passed.
+- **Blockers & next step:** Next: complete `MC-004` (Review JWT storage & session lifecycle policy + lifecycle tests).

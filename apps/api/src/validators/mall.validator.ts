@@ -97,3 +97,16 @@ export const updateMallSchema = Joi.object({
     .min(1)
     .required(),
 });
+
+export const getMallOverviewSchema = Joi.object({
+  params: Joi.object({
+    mallId: Joi.string().trim().min(1).required(),
+  }).required(),
+  query: Joi.object({
+    cityId: Joi.string().optional().trim().allow(''),
+    city: Joi.string().optional().trim().allow(''),
+    cityCode: Joi.number().integer().optional(),
+    at: Joi.date().iso().optional(),
+    includeUnpublished: Joi.boolean().optional(),
+  }).optional(),
+});

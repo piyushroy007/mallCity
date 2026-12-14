@@ -41,3 +41,9 @@ export const updateBrandSchema = Joi.object({
     .min(1)
     .required(),
 });
+
+export const brandParamSchema = Joi.object({
+  params: Joi.object({
+    brandId: Joi.string().trim().min(1).required(),
+  }).required(),
+});

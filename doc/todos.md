@@ -111,7 +111,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-003 · Standardize request validation
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — City writes use validation middleware, while mall and shop creation pass request fields directly to models.
 
@@ -250,7 +250,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests in aa7098d (26/26 test:api pass, full build pass, 0 `any`). |
 | 2026-12-14 | MC-023 | Done | Added deterministic Gurgaon + Bengaluru + Noida pilot catalog fixtures (4 cities, 7 category families, 9 brands, 6 malls, 17 outlets covering multi-floor, Shoes/Kids/L3 filters, overnight/override/holiday hours, temp closure, draft/archived, stale verification), idempotent `seed:gurgaon` script, README update (MC-069), and fixture test in a7c4557 (27/27 test:api pass, full build pass). |
 | 2026-12-14 | MC-061 | Done | Installed `@playwright/test`, added `playwright.config.ts`, static SPA runner `e2e/serve-web.mjs`, fixture & live E2E smoke suite `e2e/smoke.spec.ts`, `.github/workflows/ci.yml` (MongoDB 7 seeded CI pipeline), and README update (MC-069) in 5a5c292 (4/4 local Chrome E2E smoke specs passed). |
-| 2026-12-14 | MC-002 | Done | Completed thin controller extraction across remaining API routes (`auth.service.ts`, `log.service.ts`, Indian cities helpers in `city.service.ts`), verified zero direct `Model.` calls across all controllers, and added `services.mc002.test.ts` (29/29 test:api pass, full build pass). |
+| 2026-12-14 | MC-002 | Done | Completed thin controller extraction across remaining API routes (`auth.service.ts`, `log.service.ts`, Indian cities helpers in `city.service.ts`), verified zero direct `Model.` calls across all controllers, and added `services.mc002.test.ts` in b6aac42 (29/29 test:api pass, full build pass). |
+| 2026-12-14 | MC-003 | Done | Standardized strict inner-schema Joi validation (`validate` envelope rejects unknown `body`/`query`/`params` keys), covered all remaining param/query/log routes (`ingestLogSchema`, `getCity*`, `getMallOverviewSchema`, `getShopDetailSchema`, archive/restore params), added `req.file`/`req.files` upload cleanup on failure, and added `validation.mc003.test.ts` (32/32 test:api pass, full build pass). |
 
 ## Template for future tasks
 

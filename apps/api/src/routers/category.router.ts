@@ -4,6 +4,7 @@ import * as categoryController from '../controllers/category.controller';
 import { verifyToken, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
+  categoryParamSchema,
   createCategorySchema,
   listCategoriesSchema,
   retireCategorySchema,
@@ -13,7 +14,7 @@ import {
 const router = Router();
 
 router.get('/', validate(listCategoriesSchema), categoryController.getAllCategories);
-router.get('/:categoryId', categoryController.getOneCategory);
+router.get('/:categoryId', validate(categoryParamSchema), categoryController.getOneCategory);
 router.post(
   '/',
   verifyToken,
@@ -46,6 +47,7 @@ router.post(
   '/:categoryId/restore',
   verifyToken,
   requireRole(USER_ROLES.ADMIN),
+  validate(categoryParamSchema),
   categoryController.restoreCategory,
 );
 

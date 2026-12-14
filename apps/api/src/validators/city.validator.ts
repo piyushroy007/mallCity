@@ -54,3 +54,39 @@ export const updateCitySchema = Joi.object({
     .min(1)
     .required(),
 });
+
+export const getCitySchema = Joi.object({
+  params: Joi.object({
+    cityId: Joi.string().trim().min(1).required(),
+  }).required(),
+});
+
+export const indianStateSchema = Joi.object({
+  params: Joi.object({
+    state: Joi.string().trim().min(1).max(120).required(),
+  }).required(),
+});
+
+export const indianDistrictSchema = Joi.object({
+  params: Joi.object({
+    district: Joi.string().trim().min(1).max(120).required(),
+  }).required(),
+});
+
+export const getCityMallsSchema = Joi.object({
+  params: Joi.object({
+    cityId: Joi.string().trim().min(1).required(),
+  }).required(),
+  query: Joi.object({
+    openNow: Joi.boolean().optional(),
+    at: Joi.date().iso().optional(),
+    includeUnpublished: Joi.boolean().optional(),
+  }).optional(),
+});
+
+export const getCityBrandBranchesSchema = Joi.object({
+  params: Joi.object({
+    cityId: Joi.string().trim().min(1).required(),
+    brandSlug: Joi.string().trim().min(1).required(),
+  }).required(),
+});

@@ -4,6 +4,7 @@ import * as brandController from '../controllers/brand.controller';
 import { verifyToken, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
+  brandParamSchema,
   createBrandSchema,
   listBrandsSchema,
   updateBrandSchema,
@@ -12,7 +13,7 @@ import {
 const router = Router();
 
 router.get('/', validate(listBrandsSchema), brandController.getAllBrands);
-router.get('/:brandId', brandController.getOneBrand);
+router.get('/:brandId', validate(brandParamSchema), brandController.getOneBrand);
 router.post(
   '/',
   verifyToken,
@@ -38,12 +39,14 @@ router.post(
   '/:brandId/archive',
   verifyToken,
   requireRole(USER_ROLES.ADMIN),
+  validate(brandParamSchema),
   brandController.archiveBrand,
 );
 router.post(
   '/:brandId/restore',
   verifyToken,
   requireRole(USER_ROLES.ADMIN),
+  validate(brandParamSchema),
   brandController.restoreBrand,
 );
 

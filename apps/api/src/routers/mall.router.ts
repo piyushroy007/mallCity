@@ -5,6 +5,7 @@ import { upload } from '../middlewares/upload.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   createMallSchema,
+  getMallOverviewSchema,
   listMallsSchema,
   updateMallSchema,
 } from '../validators/mall.validator';
@@ -16,7 +17,7 @@ const router = Router();
 
 router.get('/', validate(listMallsSchema), mallController.getAllMalls);
 router.get('/:mallId/shops', validate(listShopsSchema), shopController.getAllShops);
-router.get('/:mallId', mallController.getOneMall);
+router.get('/:mallId', validate(getMallOverviewSchema), mallController.getOneMall);
 router.post(
   '/',
   verifyToken,

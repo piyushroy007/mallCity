@@ -5,6 +5,11 @@ import * as brandController from '../controllers/brand.controller';
 import { validate } from '../middlewares/validate.middleware';
 import {
   createCitySchema,
+  getCityBrandBranchesSchema,
+  getCityMallsSchema,
+  getCitySchema,
+  indianDistrictSchema,
+  indianStateSchema,
   listCitiesSchema,
   updateCitySchema,
 } from '../validators/city.validator';
@@ -17,12 +22,12 @@ router.get('/', validate(listCitiesSchema), cityController.getAllCities);
 router.post('/', verifyToken, requireRole(USER_ROLES.ADMIN), validate(createCitySchema), cityController.createCity);
 
 router.get('/indianCities', cityController.getIndianCities);
-router.get('/indianCities/state/:state', cityController.getIndianCitiesByState);
-router.get('/indianCities/district/:district', cityController.getIndianCitiesByDistrict);
+router.get('/indianCities/state/:state', validate(indianStateSchema), cityController.getIndianCitiesByState);
+router.get('/indianCities/district/:district', validate(indianDistrictSchema), cityController.getIndianCitiesByDistrict);
 
-router.get('/:cityId/malls', mallController.getMallsByCity);
-router.get('/:cityId/brands/:brandSlug/shops', brandController.getCityBrandBranches);
-router.get('/:cityId', cityController.getOneCity);
+router.get('/:cityId/malls', validate(getCityMallsSchema), mallController.getMallsByCity);
+router.get('/:cityId/brands/:brandSlug/shops', validate(getCityBrandBranchesSchema), brandController.getCityBrandBranches);
+router.get('/:cityId', validate(getCitySchema), cityController.getOneCity);
 router.put('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);
 router.patch('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);
 

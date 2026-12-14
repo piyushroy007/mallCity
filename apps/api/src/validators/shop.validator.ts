@@ -26,6 +26,9 @@ const offeringSchema = Joi.object({
 const statusValues = Object.values(CATALOG_STATUSES);
 
 export const listShopsSchema = Joi.object({
+  params: Joi.object({
+    mallId: Joi.string().optional().trim().allow(''),
+  }).optional(),
   query: Joi.object({
     mallId: Joi.string().optional().trim().allow(''),
     mallName: Joi.string().optional().trim().allow(''),
@@ -118,4 +121,21 @@ export const updateShopSchema = Joi.object({
   })
     .min(1)
     .required(),
+});
+
+export const getShopDetailSchema = Joi.object({
+  params: Joi.object({
+    shopId: Joi.string().trim().min(1).required(),
+  }).required(),
+  query: Joi.object({
+    mallId: Joi.string().optional().trim().allow(''),
+    at: Joi.date().iso().optional(),
+    includeUnpublished: Joi.boolean().optional(),
+  }).optional(),
+});
+
+export const shopParamSchema = Joi.object({
+  params: Joi.object({
+    shopId: Joi.string().trim().min(1).required(),
+  }).required(),
 });

@@ -46,3 +46,9 @@ export const retireCategorySchema = Joi.object({
     reassignToCategoryId: Joi.string().optional().trim(),
   }).optional(),
 });
+
+export const categoryParamSchema = Joi.object({
+  params: Joi.object({
+    categoryId: Joi.string().trim().min(1).required(),
+  }).required(),
+});
