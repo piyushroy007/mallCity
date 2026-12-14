@@ -12,6 +12,21 @@ export const getCityListFailure = createAction(
   props<{ error: string }>()
 );
 
+export const getAdminCityList = createAction('[Admin City API] Get Admin City List');
+export const getAdminCityListSuccess = createAction(
+  '[Admin City API] Get Admin City List Success',
+  props<{ cities: CityDTO[] }>()
+);
+export const getAdminCityListFailure = createAction(
+  '[Admin City API] Get Admin City List Failure',
+  props<{ error: string }>()
+);
+
+export const toggleCityActive = createAction(
+  '[Admin Component] Toggle City Active',
+  props<{ id: string; isActive: boolean }>()
+);
+
 export const checkCityName = createAction(
   '[Admin Component] Check City Name',
   props<{ cityCode: number; newCityName: CreateCityDTO }>()

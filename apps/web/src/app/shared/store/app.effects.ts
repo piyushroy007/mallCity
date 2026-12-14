@@ -10,6 +10,9 @@ import {
   getCityList,
   getCityListSuccess,
   getCityListFailure,
+  getAdminCityList,
+  getAdminCityListSuccess,
+  getAdminCityListFailure,
   checkCityName,
   checkCityNameSuccess,
   checkCityNameFailure,
@@ -19,6 +22,7 @@ import {
   updateCity,
   updateCitySuccess,
   updateCityFailure,
+  toggleCityActive,
   getMallList,
   getMallListSuccess,
   getMallListFailure,
@@ -57,6 +61,22 @@ export class AppEffects {
     )
   );
 
+  // Load Admin Cities (including inactive)
+  getAdminCityList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getAdminCityList),
+      exhaustMap(() =>
+        this.cityService.getAllCities({ includeInactive: true }).pipe(
+          map((cities) => getAdminCityListSuccess({ cities })),
+          catchError((error) => {
+            this.toastr.error('Failed to load admin cities list', 'Error');
+            return of(getAdminCityListFailure({ error: error.message || 'Unknown error' }));
+          })
+        )
+      )
+    )
+  );
+
   // Check City Code
   checkCityCode$ = createEffect(() =>
     this.actions$.pipe(
@@ -88,7 +108,7 @@ export class AppEffects {
         this.cityService.createCity(action.cityObj).pipe(
           switchMap((data) => {
             this.toastr.success(`City "${data.name}" added successfully!`, 'Success');
-            return of(addCityNameSuccess(), getCityList());
+            return of(addCityNameSuccess(), getCityList(), getAdminCityList());
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error adding city', 'Error');
@@ -107,11 +127,31 @@ export class AppEffects {
         this.cityService.updateCity(action.id, action.cityObj).pipe(
           switchMap((data) => {
             this.toastr.success('City updated successfully!', 'Success');
-            return of(updateCitySuccess({ city: data.data }), getCityList());
+            return of(updateCitySuccess({ city: data.data }), getCityList(), getAdminCityList());
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error updating city', 'Error');
             return of(updateCityFailure({ error: err.error?.message || 'Update city failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Toggle City Active Status
+  toggleCityActive$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(toggleCityActive),
+      exhaustMap((action) =>
+        this.cityService.toggleCityActive(action.id, action.isActive).pipe(
+          switchMap((data) => {
+            const label = data.data.isActive === false ? 'deactivated' : 'activated';
+            this.toastr.success(`City "${data.data.name}" ${label}.`, 'Success');
+            return of(updateCitySuccess({ city: data.data }), getCityList(), getAdminCityList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error updating city status', 'Error');
+            return of(updateCityFailure({ error: err.error?.message || 'Status update failed' }));
           })
         )
       )

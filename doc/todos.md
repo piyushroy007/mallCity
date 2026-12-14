@@ -31,7 +31,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-021 | Hours model | P16–17 | Done |
 | MC-022 | Shared DTOs | MC-010 | Done |
 | MC-023 | Gurgaon fixtures | Q07 | Done |
-| MC-024 | City management | A03–05 | To do |
+| MC-024 | City management | A03–05 | Done |
 | MC-025 | Mall management | A06–10 | To do |
 | MC-026 | Floor management | A18 | To do |
 | MC-027 | Category management | A17 | To do |
@@ -252,7 +252,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-061 | Done | Installed `@playwright/test`, added `playwright.config.ts`, static SPA runner `e2e/serve-web.mjs`, fixture & live E2E smoke suite `e2e/smoke.spec.ts`, `.github/workflows/ci.yml` (MongoDB 7 seeded CI pipeline), and README update (MC-069) in 5a5c292 (4/4 local Chrome E2E smoke specs passed). |
 | 2026-12-14 | MC-002 | Done | Completed thin controller extraction across remaining API routes (`auth.service.ts`, `log.service.ts`, Indian cities helpers in `city.service.ts`), verified zero direct `Model.` calls across all controllers, and added `services.mc002.test.ts` in b6aac42 (29/29 test:api pass, full build pass). |
 | 2026-12-14 | MC-003 | Done | Standardized strict inner-schema Joi validation (`validate` envelope rejects unknown `body`/`query`/`params` keys), covered all remaining param/query/log routes (`ingestLogSchema`, `getCity*`, `getMallOverviewSchema`, `getShopDetailSchema`, archive/restore params), added `req.file`/`req.files` upload cleanup on failure, and added `validation.mc003.test.ts` in 1669505 (32/32 test:api pass, full build pass). |
-| 2026-12-14 | MC-004 | Done | Traced login, reload, expiry, logout, and admin access; recorded ADR 007 session & token storage policy (CORS/CSRF/revocation/HttpOnly refresh + in-memory access token target and `verifyToken` 403->401 follow-up tracked in `MC-066`) in `doc.md`; added API & Playwright session lifecycle tests (`auth.lifecycle.test.ts`, `e2e/session-lifecycle.spec.ts`: 33/33 test:api and 6/6 test:e2e pass). |
+| 2026-12-14 | MC-004 | Done | Traced login, reload, expiry, logout, and admin access; recorded ADR 007 session & token storage policy (CORS/CSRF/revocation/HttpOnly refresh + in-memory access token target and `verifyToken` 403->401 follow-up tracked in `MC-066`) in `doc.md`; added API & Playwright session lifecycle tests (`auth.lifecycle.test.ts`, `e2e/session-lifecycle.spec.ts`) in 5aafcd8 (33/33 test:api and 6/6 test:e2e pass). |
+| 2026-12-14 | MC-024 | Done | Upgraded Admin City UI & NgRx `adminCities` flow with V2 fields (`countryCode`, `state`, `name`, `displayName`, `aliases`, `slug`, `cityCode`, IANA `timezone`, `isActive`), error-preserving form reset, search/status filtering, one-click activate/deactivate toggle, and `e2e/admin-cities.spec.ts` (33/33 test:api, full build, 7/7 test:e2e pass). |
 
 ## Template for future tasks
 

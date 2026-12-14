@@ -3,6 +3,9 @@ import {
   getCityList,
   getCityListSuccess,
   getCityListFailure,
+  getAdminCityList,
+  getAdminCityListSuccess,
+  getAdminCityListFailure,
   checkCityNameSuccess,
   addCityNameSuccess,
   updateCitySuccess,
@@ -35,6 +38,16 @@ export const appReducer = createReducer(
     loading: false,
     error,
   })),
+  on(getAdminCityListSuccess, (state, { cities }): AppStateModel => ({
+    ...state,
+    adminCities: cities,
+    loading: false,
+  })),
+  on(getAdminCityListFailure, (state, { error }): AppStateModel => ({
+    ...state,
+    loading: false,
+    error,
+  })),
   on(checkCityNameSuccess, (state, { checkCityResponse }): AppStateModel => ({
     ...state,
     checkCityResponse,
@@ -52,6 +65,7 @@ export const appReducer = createReducer(
   on(updateCitySuccess, (state, { city }): AppStateModel => ({
     ...state,
     cities: state.cities.map((c) => (c.id === city.id || c._id === city._id ? city : c)),
+    adminCities: state.adminCities.map((c) => (c.id === city.id || c._id === city._id ? city : c)),
   })),
 
   // Malls

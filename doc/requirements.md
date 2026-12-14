@@ -58,9 +58,9 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 |---|---|---|---|---|
 | A01 | Admin authentication | V1 | Login and guarded admin route | Implemented |
 | A02 | Role enforcement | V1 | Angular guards and API role checks | Implemented |
-| A03 | Add city | V1 | Create form and API | Implemented |
-| A04 | Edit city | V1 | Edit mode and PUT route | Implemented |
-| A05 | Activate or deactivate city | V1 | City schema and public filters enforce isActive; admin toggle UI pending in MC-024 | Partially implemented |
+| A03 | Add city | V1 | Create form with V2 aliases/timezone/displayName/isActive, NgRx sync, and API | Implemented |
+| A04 | Edit city | V1 | Edit mode, child sync, error-preserving form, and PUT route | Implemented |
+| A05 | Activate or deactivate city | V1 | City schema, public filters, Admin table status filter, and one-click activate/deactivate toggle implemented (MC-024) | Implemented |
 | A06 | Add mall | V1 | Create form and POST | Implemented |
 | A07 | List malls | V1 | Admin table | Implemented |
 | A08 | Edit mall | V1 | API PUT/PATCH /malls/:mallId with child shop sync; admin edit UI pending in MC-025 | Partially implemented |

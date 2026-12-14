@@ -2,6 +2,7 @@ import { AppStateModel } from './app.model';
 
 export const initialState: AppStateModel = {
   cities: [],
+  adminCities: [],
   malls: [],
   shops: [],
   selectedCity: '',

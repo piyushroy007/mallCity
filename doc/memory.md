@@ -245,3 +245,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added ADR 007 to `doc/doc.md`; added `apps/api/tests/auth.lifecycle.test.ts` and `e2e/session-lifecycle.spec.ts` plus shared `e2e/fixtures/mock-api.ts`; refactored `e2e/smoke.spec.ts` to share `attachApiFixturesIfOffline`.
 - **Verification:** `npm run test:api` (33/33 tests passing across 12 suites) and `npm run test:e2e` (6/6 Playwright tests passing in local Chrome across reload, expiry, logout, regular-user denial, and responsive smoke journeys) both passed cleanly.
 - **Blockers & next step:** Next: begin **Admin Operations Phase 3** with `MC-024` (City management UI & API enhancements).
+
+## 2026-12-14 — MC-024 · Admin City management V2 UI and visibility controls
+
+- **Phase & status:** Admin operations (`MC-024` Done).
+- **Decisions:** Added dedicated `adminCities` NgRx slice property fetched with `?includeInactive=true` (`getAdminCityList`, `toggleCityActive`) so deactivated cities remain manageable in Admin while public discovery keeps showing only active cities, refreshing both public `cities` and `adminCities` on every write. Fixed `AddCityComponent` to reset its form only after `addCityNameSuccess`/`updateCitySuccess` so failed writes preserve user inputs. Used centralized `--color-*`, `--highlight`, `--badge`, and responsive scroll containers with zero hardcoded color literals.
+- **Changes:** Updated `Material.Module.ts`, `city.service.ts` (`includeInactive` query option and `toggleCityActive`), `app.model.ts`, `app.state.ts`, `app.selector.ts`, `app.action.ts`, `app.reducers.ts`, `app.effects.ts`, `AddCityComponent`, `CityListComponent`, `e2e/fixtures/mock-api.ts`, and added `e2e/admin-cities.spec.ts`.
+- **Verification:** `npm run test:api` (33/33 passing across 12 suites), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (7/7 Playwright Chrome specs passing, including E2E-A03/A04/A05) all passed.
+- **Blockers & next step:** Next: `MC-025` (Admin Mall management create/edit/lifecycle UI).

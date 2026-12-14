@@ -2,6 +2,7 @@ import { CheckCityResponseDTO, CityDTO, MallDTO, ShopDTO } from '@mallcity/share
 
 export interface AppStateModel {
   cities: CityDTO[];
+  adminCities: CityDTO[];
   malls: MallDTO[];
   shops: ShopDTO[];
   selectedCity: string;

@@ -4,6 +4,7 @@ import { AppStateModel } from './app.model';
 export const selectGlobalState = createFeatureSelector<AppStateModel>('globalState');
 
 export const selectCities = createSelector(selectGlobalState, (state) => state.cities);
+export const selectAdminCities = createSelector(selectGlobalState, (state) => state.adminCities);
 export const selectMalls = createSelector(selectGlobalState, (state) => state.malls);
 export const selectShops = createSelector(selectGlobalState, (state) => state.shops);
 export const selectCheckCityResponse = createSelector(selectGlobalState, (state) => state.checkCityResponse);

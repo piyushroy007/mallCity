@@ -1,47 +1,90 @@
 <div class="row g-4">
   <!-- Left Column: Existing Cities -->
-  <div class="col-lg-7">
+  <div class="col-12 col-lg-7">
     <app-city-list
       [cityListInput]="(cities$ | async) || []"
       (editCity)="onEditCity($event)"
+      (toggleActive)="onToggleCityActive($event)"
     ></app-city-list>
   </div>
 
   <!-- Right Column: Add / Edit City Form -->
-  <div class="col-lg-5">
+  <div class="col-12 col-lg-5">
     <div class="city-form-card glass-panel">
       <div class="form-header d-flex align-items-center justify-content-between mb-4">
         <h3 class="m-0">{{ isEditMode ? 'Edit City' : 'Add New City' }}</h3>
-        <button *ngIf="isEditMode" mat-stroked-button color="warn" (click)="resetForm()">
+        <button *ngIf="isEditMode" type="button" mat-stroked-button color="warn" (click)="resetForm()">
           Cancel Edit
         </button>
       </div>
 
       <form [formGroup]="cityForm" (ngSubmit)="onSubmit()">
-        <!-- State Selection -->
-        <mat-form-field appearance="outline" class="w-100 mb-2">
-          <mat-label>Select State</mat-label>
-          <mat-select formControlName="state">
-            <mat-option *ngFor="let state of states" [value]="state">{{ state }}</mat-option>
-          </mat-select>
-          <mat-error *ngIf="cityForm.get('state')?.hasError('required')">State is required</mat-error>
-        </mat-form-field>
+        <div class="row g-2">
+          <div class="col-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Country</mat-label>
+              <input matInput formControlName="countryCode" maxlength="2" placeholder="IN" />
+              <mat-error *ngIf="cityForm.get('countryCode')?.invalid">2-letter ISO code</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-8">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>State / Region</mat-label>
+              <input matInput formControlName="state" [matAutocomplete]="stateAuto" placeholder="e.g. Haryana" />
+              <mat-autocomplete #stateAuto="matAutocomplete">
+                <mat-option *ngFor="let state of filteredStates" [value]="state">{{ state }}</mat-option>
+              </mat-autocomplete>
+              <mat-error *ngIf="cityForm.get('state')?.hasError('required')">State is required</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
 
-        <!-- City Name -->
         <mat-form-field appearance="outline" class="w-100 mb-2">
-          <mat-label>City Name</mat-label>
-          <input matInput formControlName="name" placeholder="e.g. Pune" />
+          <mat-label>Canonical City Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Gurugram" />
           <mat-error *ngIf="cityForm.get('name')?.hasError('required')">City name is required</mat-error>
         </mat-form-field>
 
-        <!-- City Code -->
-        <mat-form-field appearance="outline" class="w-100 mb-3">
-          <mat-label>City Code (Unique numeric identifier)</mat-label>
-          <input matInput type="number" formControlName="cityCode" placeholder="e.g. 101" />
-          <mat-error *ngIf="cityForm.get('cityCode')?.hasError('required')">City code is required</mat-error>
+        <mat-form-field appearance="outline" class="w-100 mb-2">
+          <mat-label>Display Label (Optional)</mat-label>
+          <input matInput formControlName="displayName" placeholder="e.g. Gurugram (Gurgaon)" />
         </mat-form-field>
 
-        <!-- Submit Button -->
+        <mat-form-field appearance="outline" class="w-100 mb-2">
+          <mat-label>Search Aliases (Comma-separated)</mat-label>
+          <input matInput formControlName="aliasesText" placeholder="e.g. Gurgaon, DLF Cyber City" />
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>City Code</mat-label>
+              <input matInput type="number" formControlName="cityCode" placeholder="e.g. 101" />
+              <mat-error *ngIf="cityForm.get('cityCode')?.invalid">Positive integer required</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>URL Slug (Optional)</mat-label>
+              <input matInput formControlName="slug" placeholder="auto-generated" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-100 mb-2">
+          <mat-label>IANA Timezone</mat-label>
+          <input matInput formControlName="timezone" placeholder="e.g. Asia/Kolkata" />
+          <mat-error *ngIf="cityForm.get('timezone')?.hasError('invalidTimezone')">
+            Enter a valid IANA timezone (e.g. Asia/Kolkata)
+          </mat-error>
+        </mat-form-field>
+
+        <div class="visibility-toggle mb-3">
+          <mat-slide-toggle formControlName="isActive" color="primary">
+            Publicly visible (Active)
+          </mat-slide-toggle>
+        </div>
+
         <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-btn" [disabled]="cityForm.invalid">
           <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add_location' }}</mat-icon>
           <span>{{ isEditMode ? 'Update City' : 'Register City' }}</span>

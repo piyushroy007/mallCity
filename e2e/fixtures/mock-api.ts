@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { AuthResponseDTO, USER_ROLES } from '@mallcity/shared';
+import { AuthResponseDTO, CityDTO, USER_ROLES } from '@mallcity/shared';
 import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures';
 
 export const IS_LIVE_E2E = process.env.E2E_MODE === 'live';
@@ -33,6 +33,12 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
   if (IS_LIVE_E2E) {
     return;
   }
+
+  const state = {
+    cities: FIXTURE_CITIES.map((c) => ({ ...c, aliases: [...(c.aliases || [])] })),
+    malls: FIXTURE_MALLS.map((m) => ({ ...m })),
+    shops: FIXTURE_SHOPS.map((s) => ({ ...s })),
+  };
 
   await page.route('http://localhost:5000/api/**', async (route) => {
     const reqUrl = new URL(route.request().url());
@@ -90,14 +96,66 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     }
 
     if (pathname === '/api/v1/city' || pathname === '/api/v1/cities') {
-      return route.fulfill({ json: FIXTURE_CITIES });
+      if (method === 'GET') {
+        const includeInactive = reqUrl.searchParams.get('includeInactive') === 'true';
+        const list = includeInactive
+          ? state.cities
+          : state.cities.filter((c) => c.isActive !== false);
+        return route.fulfill({ json: list });
+      }
+      if (method === 'POST') {
+        const body = route.request().postDataJSON() as Partial<CityDTO>;
+        const dup = state.cities.find((c) => c.cityCode === Number(body.cityCode));
+        if (dup) {
+          return route.fulfill({
+            status: 409,
+            json: { message: `City with code ${body.cityCode} already exists` },
+          });
+        }
+        const created: CityDTO = {
+          id: `city-${Date.now()}`,
+          name: body.name || 'Unnamed',
+          displayName: body.displayName || body.name,
+          aliases: body.aliases || [],
+          slug: (body.slug || body.name || 'city').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          cityCode: Number(body.cityCode || 999),
+          state: body.state || 'Maharashtra',
+          countryCode: (body.countryCode || 'IN').toUpperCase(),
+          timezone: body.timezone || 'Asia/Kolkata',
+          isActive: body.isActive !== false,
+        };
+        state.cities.push(created);
+        return route.fulfill({
+          status: 201,
+          json: { msg: 'City Added', name: created.name, data: created },
+        });
+      }
+    }
+
+    const cityMatch = pathname.match(/^\/api\/v1\/cit(?:y|ies)\/([^/]+)$/);
+    if (cityMatch && (method === 'PUT' || method === 'PATCH')) {
+      const targetId = cityMatch[1];
+      const body = route.request().postDataJSON() as Partial<CityDTO>;
+      const existing = state.cities.find((c) => c.id === targetId || c._id === targetId);
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'City not found' } });
+      }
+      Object.assign(existing, body);
+      return route.fulfill({
+        json: { msg: 'City Updated', data: existing },
+      });
     }
 
     if (pathname === '/api/v1/mall' || pathname === '/api/v1/malls') {
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
-      const filtered = cityParam
-        ? FIXTURE_MALLS.filter((m) => m.city.toLowerCase() === cityParam)
-        : FIXTURE_MALLS;
+      const activeCities = new Set(
+        state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
+      );
+      const filtered = state.malls.filter((m) => {
+        if (!activeCities.has(m.city.toLowerCase())) return false;
+        if (cityParam && m.city.toLowerCase() !== cityParam) return false;
+        return true;
+      });
       return route.fulfill({ json: filtered });
     }
 
@@ -106,7 +164,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
       const mallName = (reqUrl.searchParams.get('mallName') || '').toLowerCase();
 
-      const filtered = FIXTURE_SHOPS.filter((shop) => {
+      const filtered = state.shops.filter((shop) => {
         if (mallId && shop.mallId !== mallId) return false;
         if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
         if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
