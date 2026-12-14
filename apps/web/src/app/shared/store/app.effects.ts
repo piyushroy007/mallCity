@@ -26,9 +26,21 @@ import {
   getMallList,
   getMallListSuccess,
   getMallListFailure,
+  getAdminMallList,
+  getAdminMallListSuccess,
+  getAdminMallListFailure,
   addMall,
   addMallSuccess,
   addMallFailure,
+  updateMall,
+  updateMallSuccess,
+  updateMallFailure,
+  archiveMall,
+  archiveMallSuccess,
+  archiveMallFailure,
+  restoreMall,
+  restoreMallSuccess,
+  restoreMallFailure,
   getShopList,
   getShopListSuccess,
   getShopListFailure,
@@ -174,6 +186,22 @@ export class AppEffects {
     )
   );
 
+  // Load Admin Malls (including drafts & archived)
+  getAdminMallList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getAdminMallList),
+      switchMap(() =>
+        this.mallService.getAllMalls(undefined, true).pipe(
+          map((malls) => getAdminMallListSuccess({ malls })),
+          catchError((error) => {
+            this.toastr.error('Failed to load admin malls list', 'Error');
+            return of(getAdminMallListFailure({ error: error.message || 'Error loading admin malls' }));
+          })
+        )
+      )
+    )
+  );
+
   // Add Mall
   addMall$ = createEffect(() =>
     this.actions$.pipe(
@@ -182,11 +210,68 @@ export class AppEffects {
         this.mallService.createMall(action.formData).pipe(
           switchMap((res) => {
             this.toastr.success(`Mall "${res.name}" added successfully!`, 'Success');
-            return of(addMallSuccess(), getMallList({}));
+            return of(addMallSuccess(), getMallList({}), getAdminMallList());
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error adding mall', 'Error');
             return of(addMallFailure({ error: err.error?.message || 'Add mall failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Update Mall
+  updateMall$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(updateMall),
+      exhaustMap((action) =>
+        this.mallService.updateMall(action.mallId, action.payload).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Mall "${res.data.name}" updated successfully!`, 'Success');
+            return of(updateMallSuccess({ mall: res.data }), getMallList({}), getAdminMallList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error updating mall', 'Error');
+            return of(updateMallFailure({ error: err.error?.message || 'Update mall failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Archive Mall
+  archiveMall$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(archiveMall),
+      exhaustMap((action) =>
+        this.mallService.archiveMall(action.mallId).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Mall "${res.data.name}" archived.`, 'Archived');
+            return of(archiveMallSuccess({ mall: res.data }), getMallList({}), getAdminMallList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error archiving mall', 'Error');
+            return of(archiveMallFailure({ error: err.error?.message || 'Archive failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Restore Mall
+  restoreMall$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(restoreMall),
+      exhaustMap((action) =>
+        this.mallService.restoreMall(action.mallId).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Mall "${res.data.name}" restored.`, 'Restored');
+            return of(restoreMallSuccess({ mall: res.data }), getMallList({}), getAdminMallList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error restoring mall', 'Error');
+            return of(restoreMallFailure({ error: err.error?.message || 'Restore failed' }));
           })
         )
       )

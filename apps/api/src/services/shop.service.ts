@@ -301,6 +301,7 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
   );
   const mallById = new Map<string, MallDTO>();
   const timezoneByCityId = new Map<string, string>();
+  const inactiveCityIds = new Set<string>();
 
   if (mallIds.length > 0) {
     const malls = await MallModel.find({
@@ -319,11 +320,14 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
       const cities = await CityModel.find({
         _id: { $in: cityIds.map((id) => new Types.ObjectId(id)) },
       })
-        .select('_id timezone')
+        .select('_id timezone isActive')
         .lean();
       for (const city of cities) {
         if (city.timezone) {
           timezoneByCityId.set(String(city._id), city.timezone);
+        }
+        if (city.isActive === false) {
+          inactiveCityIds.add(String(city._id));
         }
       }
     }
@@ -333,6 +337,14 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
   for (const shop of shops) {
     const dto = shop.toJSON() as unknown as ShopDTO;
     const parentMall = dto.mallId ? mallById.get(dto.mallId) : undefined;
+    if (!includeUnpublished) {
+      if (parentMall?.status && !PUBLIC_VISIBLE_STATUSES.includes(parentMall.status)) {
+        continue;
+      }
+      if (parentMall?.cityId && inactiveCityIds.has(parentMall.cityId)) {
+        continue;
+      }
+    }
     const timezone = parentMall?.cityId ? timezoneByCityId.get(parentMall.cityId) : undefined;
     const openingStatus = evaluateOpeningStatus({
       now,

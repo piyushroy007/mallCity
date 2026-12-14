@@ -1,7 +1,7 @@
-import { Component, Input, ViewChild, AfterViewInit } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
-import { MallDTO } from '@mallcity/shared';
+import { MatTableDataSource } from '@angular/material/table';
+import { CATALOG_STATUSES, MallDTO } from '@mallcity/shared';
 
 @Component({
   selector: 'app-mall-admin-list',
@@ -9,43 +9,65 @@ import { MallDTO } from '@mallcity/shared';
   styleUrls: ['./mall-list.component.scss'],
 })
 export class MallAdminListComponent implements AfterViewInit {
-  displayedColumns: string[] = ['image', 'name', 'city', 'noOffloor', 'address'];
+  displayedColumns: string[] = ['image', 'name', 'city', 'noOffloor', 'status', 'actions'];
   dataSource = new MatTableDataSource<MallDTO>([]);
-  searchQuery: string = '';
+  searchQuery = '';
+  statusFilter: 'ALL' | 'ACTIVE' | 'DRAFT' | 'ARCHIVED' = 'ALL';
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   private _mallList: MallDTO[] = [];
   @Input() set mallListInput(value: MallDTO[]) {
     this._mallList = value || [];
-    this.dataSource.data = this._mallList;
+    this.applyFilter(false);
   }
   get mallListInput(): MallDTO[] {
     return this._mallList;
   }
 
-  ngAfterViewInit() {
+  @Output() editMall = new EventEmitter<MallDTO>();
+  @Output() toggleArchive = new EventEmitter<MallDTO>();
+
+  ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
-    this.dataSource.filterPredicate = (data: MallDTO, filter: string) => {
-      const term = filter.trim().toLowerCase();
-      return (
-        data.name.toLowerCase().includes(term) ||
-        data.city.toLowerCase().includes(term) ||
-        data.address.toLowerCase().includes(term)
-      );
-    };
   }
 
-  applyFilter() {
-    this.dataSource.filter = this.searchQuery.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
+  applyFilter(resetPage = true): void {
+    const term = this.searchQuery.trim().toLowerCase();
+    const filtered = this._mallList.filter((m) => {
+      const status = m.status || CATALOG_STATUSES.ACTIVE;
+      if (this.statusFilter !== 'ALL' && status !== this.statusFilter) {
+        return false;
+      }
+      if (!term) return true;
+      return (
+        m.name.toLowerCase().includes(term) ||
+        m.city.toLowerCase().includes(term) ||
+        (m.address || '').toLowerCase().includes(term)
+      );
+    });
+    this.dataSource.data = filtered;
+    if (resetPage && this.paginator) {
+      this.paginator.firstPage();
     }
   }
 
-  clearFilter() {
+  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'DRAFT' | 'ARCHIVED'): void {
+    this.statusFilter = next;
+    this.applyFilter(true);
+  }
+
+  clearFilter(): void {
     this.searchQuery = '';
-    this.applyFilter();
+    this.applyFilter(true);
+  }
+
+  handleEdit(mall: MallDTO): void {
+    this.editMall.emit(mall);
+  }
+
+  handleToggleArchive(mall: MallDTO): void {
+    this.toggleArchive.emit(mall);
   }
 
   getImageUrl(path?: string): string {

@@ -8,9 +8,11 @@ import {
   updateMallAndSyncChildren,
 } from '../services/catalog-relationship.service';
 import {
+  archiveMallRecord,
   createMallRecord,
   getMallOverview,
   listMalls,
+  restoreMallRecord,
 } from '../services/mall.service';
 
 export const getAllMalls = catchAsync(async (req: Request, res: Response): Promise<void> => {
@@ -119,4 +121,22 @@ export const updateMall = catchAsync(async (req: Request, res: Response): Promis
     }
     throw err;
   }
+});
+
+export const archiveMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  const archived = await archiveMallRecord(req.params.mallId);
+  logger.info(`Mall archived: ${archived.name} (${archived.id})`);
+  res.status(httpStatus.OK).json({
+    msg: 'Mall Archived',
+    data: archived,
+  });
+});
+
+export const restoreMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  const restored = await restoreMallRecord(req.params.mallId);
+  logger.info(`Mall restored: ${restored.name} (${restored.id})`);
+  res.status(httpStatus.OK).json({
+    msg: 'Mall Restored',
+    data: restored,
+  });
 });

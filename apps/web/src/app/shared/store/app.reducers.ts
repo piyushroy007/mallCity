@@ -12,6 +12,11 @@ import {
   getMallList,
   getMallListSuccess,
   getMallListFailure,
+  getAdminMallListSuccess,
+  getAdminMallListFailure,
+  updateMallSuccess,
+  archiveMallSuccess,
+  restoreMallSuccess,
   getShopList,
   getShopListSuccess,
   getShopListFailure,
@@ -83,6 +88,20 @@ export const appReducer = createReducer(
     ...state,
     loading: false,
     error,
+  })),
+  on(getAdminMallListSuccess, (state, { malls }): AppStateModel => ({
+    ...state,
+    adminMalls: malls,
+    loading: false,
+  })),
+  on(getAdminMallListFailure, (state, { error }): AppStateModel => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  on(updateMallSuccess, archiveMallSuccess, restoreMallSuccess, (state, { mall }): AppStateModel => ({
+    ...state,
+    adminMalls: state.adminMalls.map((m) => (m.id === mall.id || m._id === mall._id ? mall : m)),
   })),
 
   // Shops

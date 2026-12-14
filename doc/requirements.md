@@ -63,8 +63,8 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A05 | Activate or deactivate city | V1 | City schema, public filters, Admin table status filter, and one-click activate/deactivate toggle implemented (MC-024) | Implemented |
 | A06 | Add mall | V1 | Create form and POST | Implemented |
 | A07 | List malls | V1 | Admin table | Implemented |
-| A08 | Edit mall | V1 | API PUT/PATCH /malls/:mallId with child shop sync; admin edit UI pending in MC-025 | Partially implemented |
-| A09 | Delete or restore mall | V1 | Mall status/previousStatus lifecycle fields added; dedicated archive/restore actions pending in MC-025/MC-030 | Partially implemented |
+| A08 | Edit mall | V1 | API PUT/PATCH /malls/:mallId with child shop sync and Admin Mall edit UI implemented (MC-025) | Implemented |
+| A09 | Delete or restore mall | V1 | API POST /malls/:mallId/archive and /restore, parent-visibility guard across public shops/malls, and Admin archive/restore UI implemented (MC-025); dedicated Trash/Restore view also tracks in MC-030 | Implemented |
 | A10 | Mall image upload | V1 | Multipart upload | Implemented |
 | A11 | Add shop | V1 | Create form and POST | Implemented |
 | A12 | List shops | V1 | Admin table | Implemented |

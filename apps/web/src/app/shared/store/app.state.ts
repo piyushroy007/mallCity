@@ -4,6 +4,7 @@ export const initialState: AppStateModel = {
   cities: [],
   adminCities: [],
   malls: [],
+  adminMalls: [],
   shops: [],
   selectedCity: '',
   selectedMall: null,

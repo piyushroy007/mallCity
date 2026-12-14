@@ -1,20 +1,27 @@
 <div class="row g-4">
   <!-- Left Column: Existing Malls List -->
-  <div class="col-lg-7">
+  <div class="col-12 col-lg-7">
     <app-mall-admin-list
       [mallListInput]="(malls$ | async) || []"
+      (editMall)="onEditMall($event)"
+      (toggleArchive)="onArchiveToggle($event)"
     ></app-mall-admin-list>
   </div>
 
-  <!-- Right Column: Register New Mall Form -->
-  <div class="col-lg-5">
+  <!-- Right Column: Register / Edit Mall Form -->
+  <div class="col-12 col-lg-5">
     <div class="mall-form-card glass-panel p-4">
-      <div class="form-header mb-3">
-        <h3 class="m-0 d-flex align-items-center gap-2">
-          <mat-icon style="color: var(--color-primary);">add_business</mat-icon>
-          <span>Register New Mall</span>
-        </h3>
-        <p class="text-muted m-0 mt-1 small">Specify details and upload presentation photo (max 15MB).</p>
+      <div class="form-header d-flex align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h3 class="m-0 d-flex align-items-center gap-2">
+            <mat-icon class="header-icon">{{ isEditMode ? 'edit_location_alt' : 'add_business' }}</mat-icon>
+            <span>{{ isEditMode ? 'Edit Mall' : 'Register New Mall' }}</span>
+          </h3>
+          <p class="text-muted m-0 mt-1 small">Specify details and upload presentation photo (max 15MB).</p>
+        </div>
+        <button *ngIf="isEditMode" type="button" mat-stroked-button color="warn" (click)="resetForm()">
+          Cancel Edit
+        </button>
       </div>
 
       <form [formGroup]="mallForm" (ngSubmit)="onSubmit()" class="d-flex flex-column gap-3">
@@ -22,7 +29,7 @@
         <div class="image-upload-box text-center p-3">
           <label for="mallImgUpload" class="upload-label">
             <mat-icon class="upload-icon">cloud_upload</mat-icon>
-            <span>Select Mall Image</span>
+            <span>{{ isEditMode ? 'Replace Mall Image (Optional)' : 'Select Mall Image' }}</span>
           </label>
           <input
             type="file"
@@ -38,7 +45,6 @@
         </div>
 
         <div class="row g-2">
-          <!-- State Selector -->
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>State</mat-label>
@@ -49,13 +55,12 @@
             </mat-form-field>
           </div>
 
-          <!-- City Selector -->
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>City</mat-label>
               <mat-select formControlName="selectedCity">
                 <mat-option *ngFor="let city of filteredCities" [value]="city.name">
-                  {{ city.name }} ({{ city.cityCode }})
+                  {{ city.displayName || city.name }} ({{ city.cityCode }})
                 </mat-option>
               </mat-select>
               <mat-error *ngIf="mallForm.get('selectedCity')?.hasError('required')">City required</mat-error>
@@ -63,38 +68,88 @@
           </div>
         </div>
 
-        <!-- Mall Name -->
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>Mall Name</mat-label>
-          <input matInput formControlName="mallName" placeholder="e.g. Phoenix Marketcity" />
+          <input matInput formControlName="mallName" placeholder="e.g. Ambience Mall" />
           <mat-error *ngIf="mallForm.get('mallName')?.hasError('required')">Mall name is required</mat-error>
         </mat-form-field>
 
-        <!-- Total Floors -->
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Total Floors</mat-label>
-          <input matInput type="number" formControlName="floorNumber" placeholder="e.g. 5" />
-          <mat-error *ngIf="mallForm.get('floorNumber')?.hasError('required')">Floor count required</mat-error>
-        </mat-form-field>
+        <div class="row g-2">
+          <div class="col-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Floors</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="floorNumber"
+                [readonly]="isEditMode && editingHasCustomFloors"
+                placeholder="e.g. 5"
+              />
+            </mat-form-field>
+          </div>
+          <div class="col-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Coverage</mat-label>
+              <mat-select formControlName="coverage">
+                <mat-option *ngFor="let c of coverageOptions" [value]="c">{{ c }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="col-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
 
-        <!-- Address -->
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>Street Address</mat-label>
-          <input matInput formControlName="address" placeholder="e.g. Viman Nagar, Pune, Maharashtra" />
-          <mat-error *ngIf="mallForm.get('address')?.hasError('required')">Address is required</mat-error>
+          <input matInput formControlName="street" placeholder="e.g. NH 48, Ambience Island" />
+          <mat-error *ngIf="mallForm.get('street')?.hasError('required')">Street address is required</mat-error>
         </mat-form-field>
 
-        <!-- Description -->
+        <div class="row g-2">
+          <div class="col-7">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Locality (Optional)</mat-label>
+              <input matInput formControlName="locality" placeholder="e.g. Sector 24" />
+            </mat-form-field>
+          </div>
+          <div class="col-5">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Postal Code</mat-label>
+              <input matInput formControlName="postalCode" placeholder="122002" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Contact Phone</mat-label>
+              <input matInput formControlName="phone" placeholder="0124-4737000" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Website URL</mat-label>
+              <input matInput formControlName="website" placeholder="https://example.com" />
+            </mat-form-field>
+          </div>
+        </div>
+
         <mat-form-field appearance="outline" class="w-100">
           <mat-label>Description</mat-label>
           <textarea matInput rows="2" formControlName="description" placeholder="Describe the shopping destination..."></textarea>
           <mat-error *ngIf="mallForm.get('description')?.hasError('required')">Description required</mat-error>
         </mat-form-field>
 
-        <!-- Submit Button -->
         <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-btn" [disabled]="mallForm.invalid">
-          <mat-icon class="me-1">add_business</mat-icon>
-          <span>Register Mall</span>
+          <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add_business' }}</mat-icon>
+          <span>{{ isEditMode ? 'Update Mall' : 'Register Mall' }}</span>
         </button>
       </form>
     </div>

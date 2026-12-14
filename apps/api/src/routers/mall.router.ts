@@ -7,6 +7,7 @@ import {
   createMallSchema,
   getMallOverviewSchema,
   listMallsSchema,
+  mallParamSchema,
   updateMallSchema,
 } from '../validators/mall.validator';
 import { listShopsSchema } from '../validators/shop.validator';
@@ -41,6 +42,20 @@ router.patch(
   upload.single('mallImg'),
   validate(updateMallSchema),
   mallController.updateMall,
+);
+router.post(
+  '/:mallId/archive',
+  verifyToken,
+  requireRole(USER_ROLES.ADMIN),
+  validate(mallParamSchema),
+  mallController.archiveMall,
+);
+router.post(
+  '/:mallId/restore',
+  verifyToken,
+  requireRole(USER_ROLES.ADMIN),
+  validate(mallParamSchema),
+  mallController.restoreMall,
 );
 
 export default router;

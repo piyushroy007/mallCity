@@ -139,11 +139,59 @@
       font-weight: var(--medium);
     }
 
+    .mall-status-badge {
+      display: inline-block;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      background: var(--highlight);
+      color: var(--color-primary);
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+
+      &.status-archived {
+        background: var(--bg-soft);
+        color: var(--danger);
+      }
+
+      &.status-draft {
+        background: var(--badge);
+        color: var(--warning);
+      }
+    }
+
+    .action-btn {
+      border-radius: var(--radius-standard);
+      font-size: var(--small-size);
+      white-space: nowrap;
+    }
+
     .address-text {
       max-width: var(--admin-preview-width);
       display: inline-block;
       font-size: var(--label-size);
       color: var(--text-muted);
+    }
+  }
+
+  .status-pills {
+    display: inline-flex;
+    gap: var(--space);
+  }
+
+  .status-pill {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border: var(--stroke);
+    border-radius: var(--radius-pill);
+    padding: var(--space) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    cursor: pointer;
+
+    &.active {
+      background: var(--color-secondary);
+      color: var(--on-action);
+      border-color: var(--color-secondary);
     }
   }
 

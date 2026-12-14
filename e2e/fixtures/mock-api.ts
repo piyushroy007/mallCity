@@ -1,8 +1,34 @@
-import { Page } from '@playwright/test';
-import { AuthResponseDTO, CityDTO, USER_ROLES } from '@mallcity/shared';
+import { Page, Request as PwRequest } from '@playwright/test';
+import { AuthResponseDTO, CityDTO, MallDTO, USER_ROLES } from '@mallcity/shared';
 import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures';
 
 export const IS_LIVE_E2E = process.env.E2E_MODE === 'live';
+
+function parseRequestFields(request: PwRequest): Record<string, string> {
+  const contentType = request.headers()['content-type'] || '';
+  if (!contentType.includes('multipart/form-data')) {
+    return (request.postDataJSON() || {}) as Record<string, string>;
+  }
+  const raw = request.postDataBuffer()?.toString('utf8') || '';
+  const matchBoundary = contentType.match(/boundary=([^\s;]+)/);
+  if (!matchBoundary) return {};
+  const boundary = `--${matchBoundary[1]}`;
+  const out: Record<string, string> = {};
+  for (const part of raw.split(boundary)) {
+    const nameMatch = part.match(/name="([^"]+)"/);
+    if (!nameMatch) continue;
+    const fieldName = nameMatch[1];
+    if (part.includes('filename="')) {
+      const fnMatch = part.match(/filename="([^"]+)"/);
+      if (fnMatch) out.__uploadedFilename = fnMatch[1];
+      continue;
+    }
+    const bodyStart = part.indexOf('\r\n\r\n');
+    if (bodyStart === -1) continue;
+    out[fieldName] = part.slice(bodyStart + 4).replace(/\r\n$/, '');
+  }
+  return out;
+}
 
 function base64UrlEncode(obj: Record<string, unknown>): string {
   return Buffer.from(JSON.stringify(obj))
@@ -147,16 +173,98 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     }
 
     if (pathname === '/api/v1/mall' || pathname === '/api/v1/malls') {
-      const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
-      const activeCities = new Set(
-        state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
-      );
-      const filtered = state.malls.filter((m) => {
-        if (!activeCities.has(m.city.toLowerCase())) return false;
-        if (cityParam && m.city.toLowerCase() !== cityParam) return false;
-        return true;
+      if (method === 'GET') {
+        const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
+        const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+        const activeCities = new Set(
+          state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
+        );
+        const filtered = state.malls.filter((m) => {
+          const status = m.status || 'ACTIVE';
+          if (!includeUnpublished) {
+            if (!activeCities.has(m.city.toLowerCase())) return false;
+            if (status !== 'ACTIVE' && status !== 'TEMPORARILY_CLOSED') return false;
+          }
+          if (cityParam && m.city.toLowerCase() !== cityParam) return false;
+          return true;
+        });
+        return route.fulfill({ json: filtered });
+      }
+
+      if (method === 'POST') {
+        const fields = parseRequestFields(route.request());
+        let addressDetails = undefined;
+        if (fields.addressDetails) {
+          try {
+            addressDetails = JSON.parse(fields.addressDetails);
+          } catch {
+            /* ignore */
+          }
+        }
+        const created: MallDTO = {
+          id: `mall-${Date.now()}`,
+          name: fields.name || 'New Mall',
+          slug: (fields.name || 'new-mall').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          cityId: fields.cityId,
+          city: fields.city || 'Gurugram',
+          cityCode: Number(fields.cityCode || 101),
+          description: fields.description || '',
+          address: fields.address || '',
+          addressDetails,
+          mallImg: fields.__uploadedFilename ? 'assets/images/m1.jpg' : 'assets/images/m2.jpg',
+          noOffloor: Number(fields.noOffloor || 1),
+          status: (fields.status as MallDTO['status']) || 'ACTIVE',
+          coverage: (fields.coverage as MallDTO['coverage']) || 'partial',
+        };
+        state.malls.push(created);
+        return route.fulfill({
+          status: 201,
+          json: { msg: 'Mall Added', name: created.name, data: created },
+        });
+      }
+    }
+
+    const mallActionMatch = pathname.match(/^\/api\/v1\/malls?\/([^/]+)\/(archive|restore)$/);
+    if (mallActionMatch && method === 'POST') {
+      const [, mallId, action] = mallActionMatch;
+      const existing = state.malls.find((m) => m.id === mallId || m._id === mallId);
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+      }
+      if (action === 'archive') {
+        existing.previousStatus = existing.status || 'ACTIVE';
+        existing.status = 'ARCHIVED';
+      } else {
+        existing.status =
+          existing.previousStatus && existing.previousStatus !== 'ARCHIVED'
+            ? existing.previousStatus
+            : 'ACTIVE';
+        existing.previousStatus = undefined;
+      }
+      return route.fulfill({
+        json: { msg: action === 'archive' ? 'Mall Archived' : 'Mall Restored', data: existing },
       });
-      return route.fulfill({ json: filtered });
+    }
+
+    const mallItemMatch = pathname.match(/^\/api\/v1\/malls?\/([^/]+)$/);
+    if (mallItemMatch && (method === 'PUT' || method === 'PATCH')) {
+      const mallId = mallItemMatch[1];
+      const fields = parseRequestFields(route.request());
+      const existing = state.malls.find((m) => m.id === mallId || m._id === mallId);
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+      }
+      if (fields.name) existing.name = fields.name;
+      if (fields.city) existing.city = fields.city;
+      if (fields.cityId) existing.cityId = fields.cityId;
+      if (fields.address) existing.address = fields.address;
+      if (fields.description) existing.description = fields.description;
+      if (fields.noOffloor) existing.noOffloor = Number(fields.noOffloor);
+      if (fields.coverage) existing.coverage = fields.coverage as MallDTO['coverage'];
+      if (fields.status) existing.status = fields.status as MallDTO['status'];
+      return route.fulfill({
+        json: { msg: 'Mall Updated', data: existing },
+      });
     }
 
     if (pathname === '/api/v1/shop' || pathname === '/api/v1/shops') {

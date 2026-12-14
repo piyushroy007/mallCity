@@ -2,6 +2,7 @@ import httpStatus from 'http-status';
 import { Types } from 'mongoose';
 import {
   buildGoogleMapsDirectionsUrl,
+  CATALOG_STATUSES,
   CreateMallDTO,
   evaluateOpeningStatus,
   MallDTO,
@@ -207,4 +208,50 @@ export async function createMallRecord(input: CreateMallDTO): Promise<MallDocume
   }
 
   return doc.save();
+}
+
+export async function archiveMallRecord(mallId: string): Promise<MallDocument> {
+  const objectId = toObjectId(mallId);
+  if (!objectId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid mallId format');
+  }
+
+  const mall = await MallModel.findById(objectId);
+  if (!mall) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
+  }
+
+  if (mall.status !== CATALOG_STATUSES.ARCHIVED) {
+    mall.previousStatus = mall.status ?? CATALOG_STATUSES.ACTIVE;
+    mall.status = CATALOG_STATUSES.ARCHIVED;
+    await mall.save();
+  }
+  return mall;
+}
+
+export async function restoreMallRecord(mallId: string): Promise<MallDocument> {
+  const objectId = toObjectId(mallId);
+  if (!objectId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid mallId format');
+  }
+
+  const mall = await MallModel.findById(objectId);
+  if (!mall) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
+  }
+
+  if (mall.cityId) {
+    const parentCity = await CityModel.findById(mall.cityId).select('isActive').lean();
+    if (!parentCity) {
+      throw new ApiError(httpStatus.CONFLICT, 'Cannot restore mall while parent city is missing');
+    }
+  }
+
+  const nextStatus =
+    mall.previousStatus && mall.previousStatus !== CATALOG_STATUSES.ARCHIVED
+      ? mall.previousStatus
+      : CATALOG_STATUSES.ACTIVE;
+  mall.status = nextStatus;
+  mall.previousStatus = undefined;
+  return mall.save();
 }
