@@ -46,7 +46,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
 | P20 | City-wide brand search | V1 | Brand schema, Shop.brandId, and GET /api/v1/cities/:cityId/brands/:brandSlug/shops implemented (MC-019/MC-020); UI integration pending in MC-040 | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
-| P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
+| P22 | Dining and entertainment | V1 | Dining (`Food and beverages` descendant taxonomy), `CUISINE_OPTIONS` / `cuisineIds` tagging in Admin `StoresComponent`, public `/dining` route & header shortcut, and cuisine chip filters across `/dining` & `/shops` implemented (MC-065) | Implemented |
 | P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
 | P25 | Verification date | V1 | Admin explicit verification API/UI (`verification.service.ts`, inline Verify on Malls & Outlets) updates source/reviewer/dates without mutating on routine edits, and public outlet cards display last verification date or Unverified flag (MC-063) | Implemented |

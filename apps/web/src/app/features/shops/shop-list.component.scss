@@ -190,6 +190,16 @@
           flex: 1 1 auto;
         }
 
+        .cuisine-chip {
+          display: inline-block;
+          background: var(--bg-soft);
+          border: var(--stroke);
+          border-radius: var(--radius-pill);
+          padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+          font-size: var(--small-size);
+          color: var(--text-primary);
+        }
+
         .shop-meta {
           display: flex;
           flex-direction: column;

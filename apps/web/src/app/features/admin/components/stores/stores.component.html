@@ -212,6 +212,15 @@
         </div>
 
         <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Cuisines (For Dining / Cafes)</mat-label>
+          <mat-select formControlName="cuisineIds" multiple>
+            <mat-option *ngFor="let cuisine of cuisineOptions" [value]="cuisine.slug">
+              {{ cuisine.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
           <mat-label>Description</mat-label>
           <textarea matInput rows="2" formControlName="description" placeholder="Brief summary of products and offerings..."></textarea>
           <mat-error *ngIf="shopForm.get('description')?.hasError('required')">Description is required</mat-error>

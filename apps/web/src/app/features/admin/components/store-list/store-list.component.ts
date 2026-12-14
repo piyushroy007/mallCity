@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import { CATALOG_STATUSES, ShopDTO } from '@mallcity/shared';
+import { CATALOG_STATUSES, formatCuisineLabel, ShopDTO } from '@mallcity/shared';
 
 @Component({
   selector: 'app-store-admin-list',
@@ -161,6 +161,10 @@ export class StoreAdminListComponent implements AfterViewInit {
       });
     }
     return shop.shopType ? [shop.shopType] : [];
+  }
+
+  cuisineLabel(slug: string): string {
+    return formatCuisineLabel(slug);
   }
 
   getImageUrl(path?: string): string {

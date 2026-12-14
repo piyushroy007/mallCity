@@ -123,6 +123,7 @@
         <td mat-cell *matCellDef="let element">
           <div class="d-flex flex-wrap gap-1">
             <span *ngFor="let tag of offeringSummary(element)" class="category-chip">{{ tag }}</span>
+            <span *ngFor="let cid of element.cuisineIds" class="category-chip">{{ cuisineLabel(cid) }}</span>
           </div>
         </td>
       </ng-container>

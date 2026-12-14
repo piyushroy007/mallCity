@@ -12,6 +12,11 @@ const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
   { path: 'malls', component: MallListComponent },
   { path: 'shops', component: ShopListComponent },
+  {
+    path: 'dining',
+    component: ShopListComponent,
+    data: { presetCategory: 'food-and-beverages', pageTitle: 'Dining & Restaurants' },
+  },
   { path: 'login', component: LoginComponent },
   {
     path: 'admin',

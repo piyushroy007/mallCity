@@ -157,6 +157,10 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       { id: 'cat-footwear', name: 'Footwear', slug: 'footwear', aliases: ['Shoes'], parentId: 'cat-fashion', isActive: true },
       { id: 'cat-sports-shoes', name: 'Sports shoes', slug: 'sports-shoes', aliases: ['Sneakers'], parentId: 'cat-footwear', isActive: true },
       { id: 'cat-clothing', name: 'Clothing', slug: 'clothing', aliases: ['Clothes'], parentId: 'cat-fashion', isActive: true },
+      { id: 'cat-dining', name: 'Food and beverages', slug: 'food-and-beverages', aliases: ['Dining', 'Food'], parentId: null, isActive: true },
+      { id: 'cat-restaurant', name: 'Restaurant', slug: 'restaurant', aliases: ['Restaurants', 'Dining'], parentId: 'cat-dining', isActive: true },
+      { id: 'cat-fast-food', name: 'Fast food', slug: 'fast-food', aliases: ['QSR'], parentId: 'cat-dining', isActive: true },
+      { id: 'cat-cafe', name: 'Cafe', slug: 'cafe', aliases: ['Coffee'], parentId: 'cat-dining', isActive: true },
     ] as CategoryDTO[],
     brands: [
       { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing'], logo: 'assets/images/b2.jpg', isActive: true },
@@ -705,6 +709,10 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       if (parsedContact !== undefined) {
         existing.contact = parsedContact;
       }
+      const parsedCuisines = tryParse<string[]>(rawFields.cuisineIds);
+      if (parsedCuisines !== undefined) {
+        existing.cuisineIds = parsedCuisines.map((c) => c.trim().toLowerCase()).filter(Boolean);
+      }
 
       if (targetMall && rawFields.mallId) {
         existing.mallId = targetMall.id || targetMall._id;
@@ -828,6 +836,9 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           floorNo: normalizeFloorCode(parsedFloorCodes[0] || 'G'),
           zone: typeof rawFields.zone === 'string' ? rawFields.zone : undefined,
           offerings: parsedOfferings,
+          cuisineIds: (tryParse<string[]>(rawFields.cuisineIds) || [])
+            .map((c) => c.trim().toLowerCase())
+            .filter(Boolean),
           shopType: String(rawFields.shopType || parsedOfferings[0]?.categoryName || 'General'),
           contact: tryParse<ShopDTO['contact']>(rawFields.contact),
           contactNumber: typeof rawFields.contactNumber === 'string' ? rawFields.contactNumber : undefined,
@@ -856,7 +867,36 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
       const mallName = (reqUrl.searchParams.get('mallName') || '').toLowerCase();
       const floorParam = reqUrl.searchParams.get('floor') || reqUrl.searchParams.get('floorNo');
+      const categoryParam = (reqUrl.searchParams.get('category') || '').toLowerCase();
+      const cuisineParam = (reqUrl.searchParams.get('cuisine') || '').toLowerCase();
       const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+
+      const expandedCategorySlugs = new Set<string>();
+      const expandedCategoryNames = new Set<string>();
+      if (categoryParam) {
+        const queue = state.categories.filter(
+          (c) =>
+            c.slug.toLowerCase() === categoryParam ||
+            c.name.toLowerCase() === categoryParam ||
+            (c.aliases || []).some((a) => a.toLowerCase() === categoryParam),
+        );
+        const visited = new Set<string>();
+        while (queue.length > 0) {
+          const cur = queue.shift()!;
+          const cid = cur.id || cur._id || cur.slug;
+          if (visited.has(cid)) continue;
+          visited.add(cid);
+          expandedCategorySlugs.add(cur.slug.toLowerCase());
+          expandedCategoryNames.add(cur.name.toLowerCase());
+          state.categories
+            .filter((child) => child.parentId === cid)
+            .forEach((child) => queue.push(child));
+        }
+        if (expandedCategorySlugs.size === 0) {
+          expandedCategorySlugs.add(categoryParam);
+          expandedCategoryNames.add(categoryParam);
+        }
+      }
 
       const activeCities = new Set(
         state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
@@ -881,6 +921,19 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           const code = normalizeFloorCode(floorParam);
           const floors = (shop.floorCodes || [shop.floorNo]).filter(Boolean).map(normalizeFloorCode);
           if (!floors.includes(code)) return false;
+        }
+        if (categoryParam) {
+          const typeMatches = expandedCategoryNames.has((shop.shopType || '').toLowerCase());
+          const offMatches = (shop.offerings || []).some(
+            (o) =>
+              expandedCategorySlugs.has((o.categorySlug || '').toLowerCase()) ||
+              expandedCategoryNames.has((o.categoryName || '').toLowerCase()),
+          );
+          if (!typeMatches && !offMatches) return false;
+        }
+        if (cuisineParam) {
+          const cList = (shop.cuisineIds || []).map((c) => c.toLowerCase());
+          if (!cList.includes(cuisineParam)) return false;
         }
         return true;
       });

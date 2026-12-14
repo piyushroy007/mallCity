@@ -11,6 +11,7 @@ import {
   CATALOG_STATUSES,
   CategoryDTO,
   CityDTO,
+  CUISINE_OPTIONS,
   DatedExceptionDTO,
   HoursMode,
   MallDTO,
@@ -69,6 +70,7 @@ export class StoresComponent implements OnInit, OnDestroy {
   filteredMalls: MallDTO[] = [];
   categories: CategoryDTO[] = [];
   brands: BrandDTO[] = [];
+  cuisineOptions = CUISINE_OPTIONS;
   availableFloors: MallFloorDTO[] = [];
   audienceCodes = AUDIENCE_CODES;
   statusOptions = [
@@ -178,6 +180,7 @@ export class StoresComponent implements OnInit, OnDestroy {
       contactNumber: [''],
       email: [''],
       website: [''],
+      cuisineIds: [[]],
       status: [CATALOG_STATUSES.ACTIVE],
       closureReason: [''],
       reopenAt: [''],
@@ -297,6 +300,7 @@ export class StoresComponent implements OnInit, OnDestroy {
         contactNumber: shop.contact?.phone || shop.contactNumber || '',
         email: shop.contact?.email || '',
         website: shop.contact?.website || '',
+        cuisineIds: shop.cuisineIds || [],
         status: shop.status || CATALOG_STATUSES.ACTIVE,
         closureReason: shop.closureReason || '',
         reopenAt: shop.reopenAt ? String(shop.reopenAt).slice(0, 10) : '',
@@ -342,6 +346,7 @@ export class StoresComponent implements OnInit, OnDestroy {
         contactNumber: '',
         email: '',
         website: '',
+        cuisineIds: [],
         status: CATALOG_STATUSES.ACTIVE,
         closureReason: '',
         reopenAt: '',
@@ -444,6 +449,7 @@ export class StoresComponent implements OnInit, OnDestroy {
     formData.append('floorCodes', JSON.stringify(floorCodes));
     formData.append('floorNo', floorCodes[0]);
     formData.append('offerings', JSON.stringify(offerings));
+    formData.append('cuisineIds', JSON.stringify(Array.isArray(val.cuisineIds) ? val.cuisineIds : []));
     formData.append('shopType', primaryCatName);
     if (contact['phone'] || this.isEditMode) {
       formData.append('contactNumber', contact['phone'] || '');

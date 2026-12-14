@@ -17,6 +17,25 @@
   <button class="mc-action" *ngIf="brand" (click)="resetFilters()">Clear brand · {{brand}} ×</button>
   <!-- Compound Filter Bar -->
   <div class="filter-wrapper glass-panel">
+    <div class="cuisine-tabs mb-2" *ngIf="cuisines.length > 0" role="group" aria-label="Filter by cuisine">
+      <button
+        type="button"
+        class="floor-pill"
+        [class.active]="selectedCuisine === 'ALL'"
+        (click)="setCuisine('ALL')"
+      >
+        All Cuisines
+      </button>
+      <button
+        type="button"
+        class="floor-pill"
+        *ngFor="let cuisine of cuisines"
+        [class.active]="selectedCuisine === cuisine"
+        (click)="setCuisine(cuisine)"
+      >
+        {{ cuisineLabel(cuisine) }}
+      </button>
+    </div>
     <div class="filter-container">
       <!-- Floor Pill Tabs -->
       <div class="floor-tabs">
@@ -90,6 +109,10 @@
           </div>
 
           <p class="shop-desc">{{ shop.description }}</p>
+
+          <div class="cuisine-chip-row mb-2 d-flex flex-wrap gap-1" *ngIf="shop.cuisineIds?.length">
+            <span *ngFor="let cid of shop.cuisineIds" class="cuisine-chip">{{ cuisineLabel(cid) }}</span>
+          </div>
 
           <div class="shop-meta">
             <div class="meta-item" *ngIf="shop.floorNo">

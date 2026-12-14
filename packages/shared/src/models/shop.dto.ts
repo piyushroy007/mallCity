@@ -13,6 +13,36 @@ import {
 } from './hours.dto';
 import { MallDTO } from './mall.dto';
 
+export interface CuisineOptionDTO {
+  slug: string;
+  label: string;
+}
+
+export const CUISINE_OPTIONS: readonly CuisineOptionDTO[] = [
+  { slug: 'north-indian', label: 'North Indian' },
+  { slug: 'south-indian', label: 'South Indian' },
+  { slug: 'italian', label: 'Italian' },
+  { slug: 'chinese', label: 'Chinese' },
+  { slug: 'asian', label: 'Asian' },
+  { slug: 'continental', label: 'Continental' },
+  { slug: 'american', label: 'American' },
+  { slug: 'fast-food', label: 'Fast Food' },
+  { slug: 'cafe', label: 'Cafe & Bakery' },
+  { slug: 'desserts', label: 'Desserts & Ice Cream' },
+  { slug: 'mexican', label: 'Mexican' },
+  { slug: 'street-food', label: 'Street Food' },
+] as const;
+
+export function formatCuisineLabel(slug: string): string {
+  const match = CUISINE_OPTIONS.find((c) => c.slug === slug);
+  if (match) return match.label;
+  return slug
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 export interface ShopDTO {
   id?: string;
   _id?: string;
