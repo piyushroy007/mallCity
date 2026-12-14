@@ -1,27 +1,47 @@
 import { Injectable, inject } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  CanMatch,
+  Route,
+  Router,
+  RouterStateSnapshot,
+  UrlSegment,
+  UrlTree,
+} from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastrService } from 'ngx-toastr';
-import { USER_ROLES } from '@mallcity/shared';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RoleGuard implements CanActivate {
+export class RoleGuard implements CanActivate, CanMatch {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toastr = inject(ToastrService);
 
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+  canActivate(_route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+    return this.checkAdminRole(state.url);
+  }
+
+  canMatch(_route: Route, segments: UrlSegment[]): boolean | UrlTree {
+    const returnUrl = '/' + segments.map((s) => s.path).join('/');
+    return this.checkAdminRole(returnUrl || '/');
+  }
+
+  private checkAdminRole(returnUrl: string): boolean | UrlTree {
     const user = this.authService.currentUserValue;
 
     if (!user) {
       this.toastr.warning('Please login first', 'Unauthorized');
-      return this.router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+      return this.router.createUrlTree(['/login'], { queryParams: { returnUrl } });
     }
 
     if (!this.authService.isAdmin()) {
-      this.toastr.error('Access Denied: Only administrators can access this section.', 'Forbidden (403)');
+      this.toastr.error(
+        'Access Denied: Only administrators can access this section.',
+        'Forbidden (403)',
+      );
       return this.router.createUrlTree(['/']);
     }
 

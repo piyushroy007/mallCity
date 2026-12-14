@@ -2,10 +2,8 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
-// Material & UI Libraries
-import { MaterialModule } from './Material.Module';
+// UI Libraries
 import { ToastrModule } from 'ngx-toastr';
 import { JwtModule } from '@auth0/angular-jwt';
 
@@ -25,35 +23,16 @@ import { loggerMetaReducer } from './shared/store/meta-reducers/logger.metareduc
 
 // Routing & Shell
 import { AppRoutingModule } from './app-routing.module';
+import { SharedModule } from './shared/shared.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
-import { CardComponent } from './shared/components/card/card.component';
-import { HighlightsColorDirective } from './shared/directives/highlights-color.directive';
-import { RepeatitemsDirective } from './shared/directives/repeatitems.directive';
 
 // Core Interceptors
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 
-// Features
+// Eager Home Feature
 import { HomeComponent } from './features/home/home.component';
-import { MallListComponent } from './features/malls/mall-list.component';
-import { ShopListComponent } from './features/shops/shop-list.component';
-import { LoginComponent } from './features/auth/login.component';
-import { AdminHomeComponent } from './features/admin/components/admin-home/admin-home.component';
-import { AddCityComponent } from './features/admin/components/add-city/add-city.component';
-import { CityListComponent } from './features/admin/components/city-list/city-list.component';
-import { MallsComponent } from './features/admin/components/malls/malls.component';
-import { MallAdminListComponent } from './features/admin/components/mall-list/mall-list.component';
-import { FloorsComponent } from './features/admin/components/floors/floors.component';
-import { CategoriesComponent } from './features/admin/components/categories/categories.component';
-import { BrandsComponent } from './features/admin/components/brands/brands.component';
-import { ActivityComponent } from './features/admin/components/activity/activity.component';
-import { ImportComponent } from './features/admin/components/import/import.component';
-import { HoursEditorComponent } from './features/admin/components/hours-editor/hours-editor.component';
-import { DashboardComponent } from './features/admin/components/dashboard/dashboard.component';
-import { StoresComponent } from './features/admin/components/stores/stores.component';
-import { StoreAdminListComponent } from './features/admin/components/store-list/store-list.component';
 
 export function tokenGetter() {
   return localStorage.getItem('authToken');
@@ -64,35 +43,13 @@ export function tokenGetter() {
     AppComponent,
     HeaderComponent,
     FooterComponent,
-    CardComponent,
-    HighlightsColorDirective,
-    RepeatitemsDirective,
     HomeComponent,
-    MallListComponent,
-    ShopListComponent,
-    LoginComponent,
-    AdminHomeComponent,
-    AddCityComponent,
-    CityListComponent,
-    MallsComponent,
-    MallAdminListComponent,
-    FloorsComponent,
-    CategoriesComponent,
-    BrandsComponent,
-    ActivityComponent,
-    ImportComponent,
-    HoursEditorComponent,
-    DashboardComponent,
-    StoresComponent,
-    StoreAdminListComponent,
   ],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MaterialModule,
+    SharedModule,
     AppRoutingModule,
     ToastrModule.forRoot({
       positionClass: 'toast-bottom-right',

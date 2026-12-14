@@ -1,32 +1,38 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './features/home/home.component';
-import { MallListComponent } from './features/malls/mall-list.component';
-import { ShopListComponent } from './features/shops/shop-list.component';
-import { LoginComponent } from './features/auth/login.component';
-import { AdminHomeComponent } from './features/admin/components/admin-home/admin-home.component';
 import { AuthGuard } from './core/guards/auth.guard';
 import { RoleGuard } from './core/guards/role.guard';
 
 const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
-  { path: 'malls', component: MallListComponent },
-  { path: 'shops', component: ShopListComponent },
+  {
+    path: 'malls',
+    loadChildren: () => import('./features/malls/malls.module').then((m) => m.MallsModule),
+  },
+  {
+    path: 'shops',
+    loadChildren: () => import('./features/shops/shops.module').then((m) => m.ShopsModule),
+  },
   {
     path: 'dining',
-    component: ShopListComponent,
     data: { presetCategory: 'food-and-beverages', pageTitle: 'Dining & Restaurants' },
+    loadChildren: () => import('./features/shops/shops.module').then((m) => m.ShopsModule),
   },
-  { path: 'login', component: LoginComponent },
+  {
+    path: 'login',
+    loadChildren: () => import('./features/auth/auth.module').then((m) => m.AuthModule),
+  },
   {
     path: 'admin',
-    component: AdminHomeComponent,
+    canMatch: [AuthGuard, RoleGuard],
     canActivate: [AuthGuard, RoleGuard],
+    loadChildren: () => import('./features/admin/admin.module').then((m) => m.AdminModule),
   },
   // Legacy aliases
-  { path: 'core/mallslist', redirectTo: 'malls' },
-  { path: 'core/shopslist', redirectTo: 'shops' },
-  { path: 'auth', redirectTo: 'login' },
+  { path: 'core/mallslist', redirectTo: 'malls', pathMatch: 'full' },
+  { path: 'core/shopslist', redirectTo: 'shops', pathMatch: 'full' },
+  { path: 'auth', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: '' },
 ];
 
