@@ -4,6 +4,7 @@ import cityRouter from './city.router';
 import mallRouter from './mall.router';
 import shopRouter from './shop.router';
 import categoryRouter from './category.router';
+import brandRouter from './brand.router';
 import logRouter from './log.router';
 import healthRouter from './health.router';
 
@@ -19,6 +20,8 @@ router.use('/v1/malls', mallRouter);
 router.use('/v1/shop', shopRouter);
 router.use('/v1/category', categoryRouter);
 router.use('/v1/categories', categoryRouter);
+router.use('/v1/brand', brandRouter);
+router.use('/v1/brands', brandRouter);
 router.use('/v1/shared/malls', mallRouter);
 router.use('/v1/shared/shops', shopRouter);
 router.use('/v1/logs', logRouter);

@@ -1,5 +1,6 @@
 export * from './auth/roles';
 export * from './auth/auth.dto';
+export * from './models/brand.dto';
 export * from './models/catalog.types';
 export * from './models/category.dto';
 export * from './models/geo.dto';
@@ -9,3 +10,4 @@ export * from './models/shop.dto';
 export * from './utils/city.utils';
 export * from './utils/category.utils';
 export * from './utils/mall.utils';
+export * from './utils/slug.utils';

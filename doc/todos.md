@@ -26,7 +26,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-016 | City schema | P02–03 | Done |
 | MC-017 | Mall schema | P06–08 | Done |
 | MC-018 | Categories | P11–12 | Done |
-| MC-019 | Brands | P20 | To do |
+| MC-019 | Brands | P20 | Done |
 | MC-020 | Shop model | A13–14 | To do |
 | MC-021 | Hours model | P16–17 | To do |
 | MC-022 | Shared DTOs | MC-010 | To do |
@@ -242,7 +242,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-006 | Done | Added canonical ObjectId refs, rename propagation, migration backfill/rollback script, and rehearsal tests in 64b1004 (3/3 pass); live mongod explain pending. |
 | 2026-12-14 | MC-016 | Done | Added City displayName, aliases, slug, countryCode, timezone, GeoJSON center, isActive, city service, /api/v1/cities alias, and 5 City tests in bb4800f (8/8 test:api pass, full build pass). |
 | 2026-12-14 | MC-017 | Done | Added Mall structured addressDetails, ordered unique floors[], location/directionsUrl, contact, images[], lifecycle status, verification, coverage, occupied-floor guard, overview API, and 5 Mall tests in 64e20fe (13/13 test:api pass, full build pass). |
-| 2026-12-14 | MC-018 | Done | Added Category schema/taxonomy tree, AUDIENCE_CODES, cycle & retirement-reassignment guards, /api/v1/categories endpoints, and 3 Category tests (16/16 test:api pass, full build pass). |
+| 2026-12-14 | MC-018 | Done | Added Category schema/taxonomy tree, AUDIENCE_CODES, cycle & retirement-reassignment guards, /api/v1/categories endpoints, and 3 Category tests in d5c9d96 (16/16 test:api pass, full build pass). |
+| 2026-12-14 | MC-019 | Done | Added Brand schema, /api/v1/brands CRUD/archive/restore, GET /cities/:cityId/brands/:brandSlug/shops, and 2 Brand tests (18/18 test:api pass, full build pass). |
 
 ## Template for future tasks
 

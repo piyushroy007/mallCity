@@ -44,7 +44,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P17 | Open now | V1 | No time-based status | Missing |
 | P18 | Directions | V1 | Mall schema stores GeoJSON location and overview returns Google Maps directionsUrl; UI action pending in MC-042 | Partially implemented |
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
-| P20 | City-wide brand search | V1 | Homepage uses city shop names to list matching malls and filter the directory. Dedicated brand IDs pending | Partially implemented |
+| P20 | City-wide brand search | V1 | Brand schema and GET /api/v1/cities/:cityId/brands/:brandSlug/shops branch search API added (MC-019); Shop.brandId schema and UI integration pending in MC-020/MC-040 | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
 | P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
@@ -78,7 +78,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | No closure state | Missing |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |
-| A23 | Brand management | V1 | No shared Brand model | Missing |
+| A23 | Brand management | V1 | Brand CRUD, archive/restore, and defaultCategoryIds APIs implemented (MC-019); Shop.brandId and admin UI pending in MC-020/MC-028 | Partially implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
 | A25 | Draft and publish | V1 | Mall publication status lifecycle added on schema/queries; shop schema and workflow UI pending in MC-020/MC-062 | Partially implemented |
 | A26 | Offering assignment | V1 | Single category and free-text floor | Missing |

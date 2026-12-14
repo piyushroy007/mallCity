@@ -173,3 +173,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `category.dto.ts` and `category.utils.ts` (`buildCategoryTree`, `wouldCreateCategoryCycle`, `expandCategoryDescendantIds`, `DEFAULT_CATEGORY_TAXONOMY`) in `@mallcity/shared`; added `category.model.ts` (exported in `models/index.ts` and synced in `sync-indexes.ts`), `category.validator.ts`, `category.service.ts`, `category.controller.ts`, `category.router.ts` (mounted at `/api/v1/categories` and `/api/v1/category`), and `apps/api/tests/category.schema.test.ts`.
 - **Verification:** `npm --workspace=@mallcity/shared run build`, `npm run test:api` (16/16 tests passing across 4 suites), and `npm run build` (`build:api` + `build:web`) all passed.
 - **Blockers & next step:** Live MongoDB `sync:indexes` verification pending on a MongoDB host. Next: start `MC-019` (Brands).
+
+## 2026-12-14 — MC-019 · Brands schema and city branch lookup
+
+- **Phase & status:** Data foundation (`MC-019` Done).
+- **Decisions:** Added `BrandModel` (`name`, unique `slug`, `aliases`, `normalizedAliases`, `logo`, `description`, `website`, `defaultCategoryIds` ref `'Category'`, `isActive`) and extracted shared `buildSlugAndAliases` helper into `slug.utils.ts` for reuse across `CategoryModel` and `BrandModel`. Implemented `GET /api/v1/cities/:cityId/brands/:brandSlug/shops` using visible malls in the target city and supporting both `brandId` and legacy name-based fallback before `MC-020`.
+- **Changes:** Added `brand.dto.ts` (`BrandDTO`, `CreateBrandDTO`, `UpdateBrandDTO`, `BrandBranchDTO`, `CityBrandBranchesResponseDTO`) and `slug.utils.ts` in `@mallcity/shared`; added `brand.model.ts` (exported in `models/index.ts` and synced in `sync-indexes.ts`), `brand.validator.ts`, `brand.service.ts`, `brand.controller.ts`, `brand.router.ts` (mounted at `/api/v1/brands` and `/api/v1/brand`), city brand branch route in `city.router.ts`, and `apps/api/tests/brand.schema.test.ts`.
+- **Verification:** `npm --workspace=@mallcity/shared run build`, `npm run test:api` (18/18 tests passing across 5 suites), and `npm run build` (`build:api` + `build:web`) all passed.
+- **Blockers & next step:** Live MongoDB `sync:indexes` verification pending on a MongoDB host. Next: start `MC-020` (Shop model).

@@ -5,6 +5,7 @@ import { CityModel } from '../models/city.model';
 import { MallModel } from '../models/mall.model';
 import { ShopModel } from '../models/shop.model';
 import { CategoryModel } from '../models/category.model';
+import { BrandModel } from '../models/brand.model';
 import { logger } from '../configs/logger';
 
 const syncIndexes = async () => {
@@ -26,6 +27,9 @@ const syncIndexes = async () => {
 
     logger.info('Synchronizing Category indexes...');
     await CategoryModel.syncIndexes();
+
+    logger.info('Synchronizing Brand indexes...');
+    await BrandModel.syncIndexes();
 
     logger.info('All Mongoose indexes synchronized successfully!');
     await mongoose.disconnect();
