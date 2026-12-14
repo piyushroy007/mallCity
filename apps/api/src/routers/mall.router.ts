@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as mallController from '../controllers/mall.controller';
+import * as shopController from '../controllers/shop.controller';
 import { upload } from '../middlewares/upload.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
@@ -7,12 +8,14 @@ import {
   listMallsSchema,
   updateMallSchema,
 } from '../validators/mall.validator';
+import { listShopsSchema } from '../validators/shop.validator';
 import { verifyToken, requireRole } from '../middlewares/auth.middleware';
 import { USER_ROLES } from '@mallcity/shared';
 
 const router = Router();
 
 router.get('/', validate(listMallsSchema), mallController.getAllMalls);
+router.get('/:mallId/shops', validate(listShopsSchema), shopController.getAllShops);
 router.get('/:mallId', mallController.getOneMall);
 router.post(
   '/',

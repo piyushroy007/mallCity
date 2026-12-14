@@ -589,8 +589,20 @@ export async function buildShopFilter(query: {
   city?: string;
   floorNo?: string;
   shopType?: string;
+  includeUnpublished?: boolean | string;
 }): Promise<Record<string, unknown>> {
   const clauses: Record<string, unknown>[] = [];
+  const includeUnpublished =
+    query.includeUnpublished === true || query.includeUnpublished === 'true';
+
+  if (!includeUnpublished) {
+    clauses.push({
+      $or: [
+        { status: { $in: [...PUBLIC_VISIBLE_STATUSES] } },
+        { status: { $exists: false } },
+      ],
+    });
+  }
 
   if (query.mallId && query.mallId.trim()) {
     const objectId = toObjectId(query.mallId);

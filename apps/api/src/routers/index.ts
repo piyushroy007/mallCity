@@ -18,6 +18,7 @@ router.use('/v1/cities', cityRouter);
 router.use('/v1/mall', mallRouter);
 router.use('/v1/malls', mallRouter);
 router.use('/v1/shop', shopRouter);
+router.use('/v1/shops', shopRouter);
 router.use('/v1/category', categoryRouter);
 router.use('/v1/categories', categoryRouter);
 router.use('/v1/brand', brandRouter);

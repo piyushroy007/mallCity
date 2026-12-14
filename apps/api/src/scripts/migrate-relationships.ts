@@ -83,6 +83,22 @@ async function reportQueryPlans(): Promise<void> {
         .explain('executionStats'),
     },
     {
+      label: 'Shop lookup by mallId + floorCodes sorted by name',
+      explainPromise: ShopModel.find({
+        mallId: sampleMall?._id ?? new mongoose.Types.ObjectId(),
+        floorCodes: 'L1',
+      })
+        .sort({ name: 1, _id: 1 })
+        .explain('executionStats'),
+    },
+    {
+      label: 'Shop lookup by mallId + offerings category/audience $elemMatch',
+      explainPromise: ShopModel.find({
+        mallId: sampleMall?._id ?? new mongoose.Types.ObjectId(),
+        offerings: { $elemMatch: { categoryId: new mongoose.Types.ObjectId(), audiences: 'KIDS' } },
+      }).explain('executionStats'),
+    },
+    {
       label: 'Shop lookup by mallId + floorNo sorted by name',
       explainPromise: ShopModel.find({
         mallId: sampleMall?._id ?? new mongoose.Types.ObjectId(),

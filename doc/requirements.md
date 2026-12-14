@@ -34,22 +34,22 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P07 | Floor count | V1 | Stored count synced with ordered floors[] definitions and shown on badge | Implemented |
 | P08 | Dedicated mall page | V1 | API GET /malls/:mallId returns overview, ordered floors, and derived activeShopCount; Angular route pending in MC-036 | Partially implemented |
 | P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
-| P10 | Floor filtering | V1 | Fixed ground through third, text matching | Partially implemented |
-| P11 | Category filtering | V1 | Category taxonomy schema, aliases, and descendant expansion API ready (MC-018); Shop offerings and UI filtering pending in MC-020/MC-038 | Partially implemented |
-| P12 | Multiple categories and audiences | V1 | Shared ShopOfferingDTO and AUDIENCE_CODES (MEN, WOMEN, KIDS) defined; Shop offerings schema and filter queries pending in MC-020/MC-038 | Partially implemented |
+| P10 | Floor filtering | V1 | API exact floorCodes membership filtering implemented (MC-020); frontend floor pill sync pending in MC-037 | Partially implemented |
+| P11 | Category filtering | V1 | API category descendant expansion and $elemMatch filtering implemented (MC-018/MC-020); UI filtering pending in MC-038 | Partially implemented |
+| P12 | Multiple categories and audiences | V1 | Shop offerings[] with per-offering AUDIENCE_CODES and $elemMatch API filtering implemented (MC-020); UI pending in MC-038 | Partially implemented |
 | P13 | Shop image and description | V1 | Shop cards | Implemented |
 | P14 | Contact number | V1 | Optional card text | Implemented |
-| P15 | Shop details and contact actions | V1 | No outlet route | Missing |
+| P15 | Shop details and contact actions | V1 | API GET /shops/:shopId returns ShopDetailResponseDTO with mall, brand, and directionsUrl (MC-020); Angular outlet route pending in MC-039 | Partially implemented |
 | P16 | Opening hours | V1 | No weekly schedules | Missing |
 | P17 | Open now | V1 | No time-based status | Missing |
 | P18 | Directions | V1 | Mall schema stores GeoJSON location and overview returns Google Maps directionsUrl; UI action pending in MC-042 | Partially implemented |
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
-| P20 | City-wide brand search | V1 | Brand schema and GET /api/v1/cities/:cityId/brands/:brandSlug/shops branch search API added (MC-019); Shop.brandId schema and UI integration pending in MC-020/MC-040 | Partially implemented |
+| P20 | City-wide brand search | V1 | Brand schema, Shop.brandId, and GET /api/v1/cities/:cityId/brands/:brandSlug/shops implemented (MC-019/MC-020); UI integration pending in MC-040 | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
 | P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
-| P25 | Verification date | V1 | Mall verification fields added; UI and shop fields pending in MC-020/MC-063 | Partially implemented |
+| P25 | Verification date | V1 | Mall and Shop verification schema fields added (MC-017/MC-020); UI and onboarding checks pending in MC-063 | Partially implemented |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |
 
 ### Admin features
@@ -68,20 +68,20 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A10 | Mall image upload | V1 | Multipart upload | Implemented |
 | A11 | Add shop | V1 | Create form and POST | Implemented |
 | A12 | List shops | V1 | Admin table | Implemented |
-| A13 | Edit or move shop | V1 | No update route | Missing |
-| A14 | Delete or restore shop | V1 | No archive route | Missing |
+| A13 | Edit or move shop | V1 | API PUT/PATCH /shops/:shopId validates floorCodes and supports moving malls (MC-020); admin UI pending in MC-029 | Partially implemented |
+| A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility (MC-020); admin UI pending in MC-030 | Partially implemented |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, and cycle validation APIs implemented (MC-018); admin UI pending in MC-027 | Partially implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[] and guards occupied levels on update; admin UI pending in MC-026 | Partially implemented |
 | A19 | Timing management | V1 | No hours editor | Missing |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
-| A21 | Temporary closures | V1 | No closure state | Missing |
+| A21 | Temporary closures | V1 | Mall and Shop schema lifecycle statuses (TEMPORARILY_CLOSED, closureReason, reopenAt) added; admin UI pending in MC-031 | Partially implemented |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |
-| A23 | Brand management | V1 | Brand CRUD, archive/restore, and defaultCategoryIds APIs implemented (MC-019); Shop.brandId and admin UI pending in MC-020/MC-028 | Partially implemented |
+| A23 | Brand management | V1 | Brand CRUD, Shop.brandId, and defaultCategoryIds APIs implemented (MC-019/MC-020); admin UI pending in MC-028 | Partially implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
-| A25 | Draft and publish | V1 | Mall publication status lifecycle added on schema/queries; shop schema and workflow UI pending in MC-020/MC-062 | Partially implemented |
-| A26 | Offering assignment | V1 | Single category and free-text floor | Missing |
+| A25 | Draft and publish | V1 | Mall and Shop publication status lifecycle implemented on schemas/queries; admin workflow UI pending in MC-062 | Partially implemented |
+| A26 | Offering assignment | V1 | Shop schema/API validates per-offering category+audiences and mall floorCodes (MC-020); admin UI pending in MC-029 | Partially implemented |
 
 ### Shared release requirements
 

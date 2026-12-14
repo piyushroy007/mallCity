@@ -1,20 +1,107 @@
 import Joi from 'joi';
+import { AUDIENCE_CODES, CATALOG_STATUSES } from '@mallcity/shared';
+import { contactSchema, slugRule, verificationSchema } from './common.validator';
+
+const objectIdHexRule = Joi.string().trim().pattern(/^[0-9a-fA-F]{24}$/);
+const stringOrStringArray = Joi.alternatives().try(
+  Joi.string().trim(),
+  Joi.array().items(Joi.string().trim()),
+);
+
+const offeringSchema = Joi.object({
+  categoryId: Joi.string().required().trim(),
+  categorySlug: Joi.string().optional().trim().lowercase(),
+  categoryName: Joi.string().optional().trim(),
+  audiences: Joi.array()
+    .items(Joi.string().trim().uppercase().valid(...AUDIENCE_CODES))
+    .default([]),
+});
+
+const statusValues = Object.values(CATALOG_STATUSES);
+
+export const listShopsSchema = Joi.object({
+  query: Joi.object({
+    mallId: Joi.string().optional().trim().allow(''),
+    mallName: Joi.string().optional().trim().allow(''),
+    cityId: Joi.string().optional().trim().allow(''),
+    city: Joi.string().optional().trim().allow(''),
+    brandId: Joi.string().optional().trim().allow(''),
+    floor: stringOrStringArray.optional(),
+    floorNo: stringOrStringArray.optional(),
+    category: stringOrStringArray.optional(),
+    shopType: stringOrStringArray.optional(),
+    audience: stringOrStringArray.optional(),
+    cuisine: stringOrStringArray.optional(),
+    q: Joi.string().optional().trim().allow(''),
+    includeUnpublished: Joi.boolean().optional(),
+  }).optional(),
+});
 
 export const createShopSchema = Joi.object({
   body: Joi.object({
     name: Joi.string().required().trim(),
+    slug: slugRule.optional(),
     cityId: Joi.string().optional().trim().allow(''),
     city: Joi.string().optional().trim().allow(''),
     mallName: Joi.string().optional().trim().allow(''),
     mallId: Joi.string().optional().trim().allow(''),
+    brandId: objectIdHexRule.optional().allow('', null),
+    externalKey: Joi.string().optional().trim().allow(''),
+    shopNumber: Joi.string().optional().trim().allow(''),
+    floorCodes: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
+    zone: Joi.string().optional().trim().allow(''),
     description: Joi.string().required(),
-    shopType: Joi.string().required().trim(),
-    floorNo: Joi.string().required().trim(),
+    shopType: Joi.string().optional().trim().allow(''),
+    offerings: Joi.array().items(offeringSchema).optional(),
+    cuisineIds: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    floorNo: Joi.string().optional().trim().allow(''),
     address: Joi.string().optional().allow(''),
     contactNumber: Joi.string().optional().allow(''),
-    rating: Joi.number().min(0).max(5).optional(),
+    contact: contactSchema.optional(),
     shopImg: Joi.string().optional().allow(''),
+    images: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    status: Joi.string().valid(...statusValues).optional(),
+    closureReason: Joi.string().optional().trim().allow(''),
+    reopenAt: Joi.date().optional(),
+    verification: verificationSchema.optional(),
   })
     .or('mallId', 'mallName')
+    .or('floorNo', 'floorCodes')
+    .or('shopType', 'offerings')
+    .required(),
+});
+
+export const updateShopSchema = Joi.object({
+  params: Joi.object({
+    shopId: Joi.string().required(),
+  }).required(),
+  body: Joi.object({
+    name: Joi.string().optional().trim(),
+    slug: slugRule.optional(),
+    cityId: Joi.string().optional().trim().allow(''),
+    city: Joi.string().optional().trim().allow(''),
+    mallName: Joi.string().optional().trim().allow(''),
+    mallId: Joi.string().optional().trim().allow(''),
+    brandId: objectIdHexRule.allow(null, '').optional(),
+    externalKey: Joi.string().optional().trim().allow('', null),
+    shopNumber: Joi.string().optional().trim().allow('', null),
+    floorCodes: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
+    zone: Joi.string().optional().trim().allow('', null),
+    description: Joi.string().optional(),
+    shopType: Joi.string().optional().trim(),
+    offerings: Joi.array().items(offeringSchema).optional(),
+    cuisineIds: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    floorNo: Joi.string().optional().trim(),
+    address: Joi.string().optional().allow('', null),
+    contactNumber: Joi.string().optional().allow('', null),
+    contact: contactSchema.optional(),
+    shopImg: Joi.string().optional().allow(''),
+    images: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    status: Joi.string().valid(...statusValues).optional(),
+    closureReason: Joi.string().optional().trim().allow('', null),
+    reopenAt: Joi.date().allow(null).optional(),
+    verification: verificationSchema.optional(),
+  })
+    .min(1)
     .required(),
 });
