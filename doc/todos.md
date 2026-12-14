@@ -34,7 +34,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-024 | City management | A03–05 | Done |
 | MC-025 | Mall management | A06–10 | Done |
 | MC-026 | Floor management | A18 | Done |
-| MC-027 | Category management | A17 | To do |
+| MC-027 | Category management | A17 | Done |
 | MC-028 | Brand management | A23 | To do |
 | MC-029 | Edit and move outlets | A11–13, A15, A26 | To do |
 | MC-030 | Archive and restore | A14 | To do |
@@ -255,7 +255,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-004 | Done | Traced login, reload, expiry, logout, and admin access; recorded ADR 007 session & token storage policy (CORS/CSRF/revocation/HttpOnly refresh + in-memory access token target and `verifyToken` 403->401 follow-up tracked in `MC-066`) in `doc.md`; added API & Playwright session lifecycle tests (`auth.lifecycle.test.ts`, `e2e/session-lifecycle.spec.ts`) in 5aafcd8 (33/33 test:api and 6/6 test:e2e pass). |
 | 2026-12-14 | MC-024 | Done | Upgraded Admin City UI & NgRx `adminCities` flow with V2 fields (`countryCode`, `state`, `name`, `displayName`, `aliases`, `slug`, `cityCode`, IANA `timezone`, `isActive`), error-preserving form reset, search/status filtering, one-click activate/deactivate toggle, and `e2e/admin-cities.spec.ts` in c8c9ee3 (33/33 test:api, full build, 7/7 test:e2e pass). |
 | 2026-12-14 | MC-025 | Done | Added Mall `/archive` and `/restore` APIs (`archiveMallRecord`/`restoreMallRecord`), fixed `listShops` parent mall/city visibility guard, added multipart JSON field parsing & `$hasFile` support in `validate.middleware.ts`/`mall.validator.ts`, upgraded `MallsComponent`/`MallAdminListComponent` with V2 edit, status filters, archive/restore, and `e2e/admin-malls.spec.ts` + `mall.lifecycle.test.ts` in 21c0012 (35/35 test:api, full build, 8/8 test:e2e pass). |
-| 2026-12-14 | MC-026 | Done | Added Admin `FloorsComponent` (`Floors` tab + direct `Manage Floors` action per mall row) supporting numeric ordering (`LG`/`B1`/`M1`/`G`/`L1`), duplicate rejection, standard preset helper, and 409 occupied-floor error recovery; fixed `sameEntityId` matching in `app.reducers.ts` (`undefined === undefined`); added `e2e/admin-floors.spec.ts` (full build, 9/9 test:e2e pass). |
+| 2026-12-14 | MC-026 | Done | Added Admin `FloorsComponent` (`Floors` tab + direct `Manage Floors` action per mall row) supporting numeric ordering (`LG`/`B1`/`M1`/`G`/`L1`), duplicate rejection, standard preset helper, and 409 occupied-floor error recovery; fixed `sameEntityId` matching in `app.reducers.ts`; added `e2e/admin-floors.spec.ts` in a8c7da3 (35/35 test:api, full build, 9/9 test:e2e pass). |
+| 2026-12-14 | MC-027 | Done | Added Angular `CategoryService` and `CategoriesComponent` (`Categories` tab) with search, active/retired filters, parent selection, synonyms/aliases, cycle error surfacing, retire reassignment bar, restore action, and `e2e/admin-categories.spec.ts` (35/35 test:api, full build, 10/10 test:e2e pass). |
 
 ## Template for future tasks
 

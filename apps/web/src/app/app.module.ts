@@ -39,6 +39,7 @@ import { CityListComponent } from './features/admin/components/city-list/city-li
 import { MallsComponent } from './features/admin/components/malls/malls.component';
 import { MallAdminListComponent } from './features/admin/components/mall-list/mall-list.component';
 import { FloorsComponent } from './features/admin/components/floors/floors.component';
+import { CategoriesComponent } from './features/admin/components/categories/categories.component';
 import { StoresComponent } from './features/admin/components/stores/stores.component';
 import { StoreAdminListComponent } from './features/admin/components/store-list/store-list.component';
 
@@ -64,6 +65,7 @@ export function tokenGetter() {
     MallsComponent,
     MallAdminListComponent,
     FloorsComponent,
+    CategoriesComponent,
     StoresComponent,
     StoreAdminListComponent,
   ],

@@ -1,5 +1,12 @@
 import { Page, Request as PwRequest } from '@playwright/test';
-import { AuthResponseDTO, CityDTO, MallDTO, USER_ROLES } from '@mallcity/shared';
+import {
+  AuthResponseDTO,
+  CategoryDTO,
+  CityDTO,
+  MallDTO,
+  USER_ROLES,
+  wouldCreateCategoryCycle,
+} from '@mallcity/shared';
 import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures';
 
 export const IS_LIVE_E2E = process.env.E2E_MODE === 'live';
@@ -64,6 +71,12 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     cities: FIXTURE_CITIES.map((c) => ({ ...c, aliases: [...(c.aliases || [])] })),
     malls: FIXTURE_MALLS.map((m) => ({ ...m })),
     shops: FIXTURE_SHOPS.map((s) => ({ ...s })),
+    categories: [
+      { id: 'cat-fashion', name: 'Fashion', slug: 'fashion', aliases: ['Apparel'], parentId: null, isActive: true },
+      { id: 'cat-footwear', name: 'Footwear', slug: 'footwear', aliases: ['Shoes'], parentId: 'cat-fashion', isActive: true },
+      { id: 'cat-sports-shoes', name: 'Sports shoes', slug: 'sports-shoes', aliases: ['Sneakers'], parentId: 'cat-footwear', isActive: true },
+      { id: 'cat-clothing', name: 'Clothing', slug: 'clothing', aliases: ['Clothes'], parentId: 'cat-fashion', isActive: true },
+    ] as CategoryDTO[],
   };
 
   await page.route('http://localhost:5000/api/**', async (route) => {
@@ -290,6 +303,90 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       return route.fulfill({
         json: { msg: 'Mall Updated', data: existing },
       });
+    }
+
+    if (pathname === '/api/v1/categories' || pathname === '/api/v1/category') {
+      if (method === 'GET') {
+        const includeInactive = reqUrl.searchParams.get('includeInactive') === 'true';
+        const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+        const filtered = state.categories.filter((c) => {
+          if (!includeInactive && c.isActive === false) return false;
+          if (!q) return true;
+          return (
+            c.name.toLowerCase().includes(q) ||
+            c.slug.toLowerCase().includes(q) ||
+            (c.aliases || []).some((a) => a.toLowerCase().includes(q))
+          );
+        });
+        return route.fulfill({ json: filtered });
+      }
+      if (method === 'POST') {
+        const body = route.request().postDataJSON() as Partial<CategoryDTO>;
+        const name = (body.name || '').trim();
+        const slug = (body.slug || name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const created: CategoryDTO = {
+          id: `cat-${Date.now()}`,
+          name,
+          slug,
+          aliases: body.aliases || [],
+          parentId: body.parentId || null,
+          icon: body.icon,
+          isActive: body.isActive !== false,
+        };
+        state.categories.push(created);
+        return route.fulfill({ status: 201, json: { msg: 'Category Added', name, data: created } });
+      }
+    }
+
+    const catArchiveMatch = pathname.match(/^\/api\/v1\/categor(?:y|ies)\/([^/]+)\/(archive|restore)$/);
+    if (catArchiveMatch && method === 'POST') {
+      const [, catId, action] = catArchiveMatch;
+      const target = state.categories.find((c) => c.id === catId || c._id === catId);
+      if (!target) return route.fulfill({ status: 404, json: { message: 'Category not found' } });
+
+      if (action === 'restore') {
+        target.isActive = true;
+        return route.fulfill({ json: { msg: 'Category Restored', data: target } });
+      }
+
+      const body = (route.request().postDataJSON() || {}) as { reassignToCategoryId?: string };
+      const hasChildren = state.categories.some((c) => c.parentId === target.id && c.isActive !== false);
+      const isReferenced =
+        target.slug === 'sports-shoes' ||
+        state.shops.some((s) => (s.shopType || '').toLowerCase() === target.name.toLowerCase());
+      if ((hasChildren || isReferenced) && !body.reassignToCategoryId) {
+        return route.fulfill({
+          status: 409,
+          json: {
+            message: `Category "${target.name}" has active references; specify reassignToCategoryId`,
+          },
+        });
+      }
+      target.isActive = false;
+      return route.fulfill({
+        json: {
+          msg: 'Category Retired',
+          data: target,
+          reassignedChildren: hasChildren ? 1 : 0,
+          reassignedShops: isReferenced ? 1 : 0,
+        },
+      });
+    }
+
+    const catItemMatch = pathname.match(/^\/api\/v1\/categor(?:y|ies)\/([^/]+)$/);
+    if (catItemMatch && (method === 'PUT' || method === 'PATCH')) {
+      const catId = catItemMatch[1];
+      const target = state.categories.find((c) => c.id === catId || c._id === catId);
+      if (!target) return route.fulfill({ status: 404, json: { message: 'Category not found' } });
+      const body = route.request().postDataJSON() as Partial<CategoryDTO>;
+      if (body.parentId !== undefined && wouldCreateCategoryCycle(state.categories, catId, body.parentId)) {
+        return route.fulfill({
+          status: 400,
+          json: { message: 'Cannot set a descendant category as parent (cycle detected)' },
+        });
+      }
+      Object.assign(target, body);
+      return route.fulfill({ json: { msg: 'Category Updated', data: target } });
     }
 
     if (pathname === '/api/v1/shop' || pathname === '/api/v1/shops') {

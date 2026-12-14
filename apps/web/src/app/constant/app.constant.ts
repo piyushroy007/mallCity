@@ -6,6 +6,8 @@ export const APIS = {
   CITY: '/v1/city',
   MALL: '/v1/mall',
   SHOP: '/v1/shop',
+  CATEGORY: '/v1/categories',
+  BRAND: '/v1/brands',
   AUTH: '/v1/auth',
   ADMIN: '/v1/auth',
   LOGIN: '/login',

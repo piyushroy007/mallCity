@@ -269,3 +269,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `apps/web/src/app/features/admin/components/floors/floors.component.{ts,html,scss}`; updated `app.module.ts`, `AdminHomeComponent`, `MallsComponent`, `MallAdminListComponent`, `app.reducers.ts`; updated `e2e/fixtures/mock-api.ts` (occupied-floor 409 guard) and added `e2e/admin-floors.spec.ts`.
 - **Verification:** `npm run build` (`build:api` + `build:web`) and `npm run test:e2e` (9/9 Playwright Chrome specs passing, including `E2E-A18`) both passed cleanly.
 - **Blockers & next step:** Next: `MC-027` (Category management UI).
+
+## 2026-12-14 — MC-027 · Admin Category management UI
+
+- **Phase & status:** Admin operations (`MC-027` Done).
+- **Decisions:** Added `CategoryService` and `CategoriesComponent` integrated under the Admin `Categories` tab supporting root/child creation, comma-separated synonyms (`aliases`), cycle rejection surfacing, retire-with-reassignment bar (preserving errors when un-reassigned referenced categories return 409 Conflict), and restore. Shared `wouldCreateCategoryCycle` from `@mallcity/shared` in `e2e/fixtures/mock-api.ts` for offline cycle simulation.
+- **Changes:** Added `apps/web/src/app/core/services/category.service.ts` and `apps/web/src/app/features/admin/components/categories/categories.component.{ts,html,scss}`; added `CATEGORY`/`BRAND` endpoints in `app.constant.ts`; wired into `app.module.ts` and `AdminHomeComponent`; expanded `e2e/fixtures/mock-api.ts` and added `e2e/admin-categories.spec.ts`.
+- **Verification:** `npm run build` (`build:api` + `build:web`) and `npm run test:e2e` (10/10 Playwright Chrome specs passing, including `E2E-A17`) passed cleanly.
+- **Blockers & next step:** Next: `MC-028` (Brand management UI).

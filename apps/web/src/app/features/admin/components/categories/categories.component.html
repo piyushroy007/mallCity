@@ -1,0 +1,198 @@
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="categories-panel glass-panel">
+      <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h4 class="m-0 d-flex align-items-center gap-2">
+          <mat-icon class="header-icon">category</mat-icon>
+          <span>Categories ({{ filteredCategories.length }} / {{ categories.length }})</span>
+        </h4>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="status-pills" role="group" aria-label="Filter categories by status">
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'ALL'"
+              (click)="setStatusFilter('ALL')"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'ACTIVE'"
+              (click)="setStatusFilter('ACTIVE')"
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'RETIRED'"
+              (click)="setStatusFilter('RETIRED')"
+            >
+              Retired
+            </button>
+          </div>
+
+          <mat-form-field appearance="outline" class="cat-search-field">
+            <mat-label>Search categories</mat-label>
+            <input
+              matInput
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="applyFilter()"
+              placeholder="Name, synonym..."
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div *ngIf="errorBanner" class="cat-error-banner" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorBanner }}</span>
+      </div>
+
+      <div *ngIf="retiringCategory" class="retire-bar">
+        <div class="mb-2">
+          <strong>Retiring "{{ retiringCategory.name }}"</strong>: choose a replacement category if children or outlets reference it.
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <mat-form-field appearance="outline" class="reassign-select">
+            <mat-label>Reassign to (optional if unused)</mat-label>
+            <mat-select [(value)]="reassignTargetId">
+              <mat-option value="">None (unused category)</mat-option>
+              <mat-option *ngFor="let opt of reassignmentTargets" [value]="opt.id || opt._id">
+                {{ opt.name }} ({{ opt.slug }})
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button type="button" mat-flat-button color="warn" class="confirm-retire-btn" (click)="confirmRetire()">
+            Confirm Retire
+          </button>
+          <button type="button" mat-stroked-button (click)="cancelRetire()">Cancel</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table categories-table mb-0">
+          <thead>
+            <tr>
+              <th>Category & Synonyms</th>
+              <th>Parent</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cat of filteredCategories">
+              <td>
+                <div class="cat-name">{{ cat.name }}</div>
+                <div class="cat-meta">
+                  <span>/{{ cat.slug }}</span>
+                  <span *ngIf="cat.aliases?.length"> · Synonyms: {{ cat.aliases?.join(', ') }}</span>
+                </div>
+              </td>
+              <td>{{ parentNameOf(cat) }}</td>
+              <td>
+                <span class="cat-status" [class.retired]="cat.isActive === false">
+                  {{ cat.isActive === false ? 'Retired' : 'Active' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-2">
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="onEdit(cat)"
+                    [attr.aria-label]="'Edit category ' + cat.name"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    *ngIf="cat.isActive !== false"
+                    type="button"
+                    mat-stroked-button
+                    color="warn"
+                    (click)="startRetire(cat)"
+                    [attr.aria-label]="'Retire category ' + cat.name"
+                  >
+                    Retire
+                  </button>
+                  <button
+                    *ngIf="cat.isActive === false"
+                    type="button"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="onRestore(cat)"
+                    [attr.aria-label]="'Restore category ' + cat.name"
+                  >
+                    Restore
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredCategories.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">No matching categories found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="cat-form-card glass-panel p-4">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="m-0">{{ isEditMode ? 'Edit Category' : 'Add Category' }}</h3>
+        <button *ngIf="isEditMode" type="button" mat-stroked-button color="warn" (click)="resetForm()">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="d-flex flex-column gap-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Parent Category</mat-label>
+          <mat-select formControlName="parentId">
+            <mat-option value="">Top-level (Root family)</mat-option>
+            <mat-option *ngFor="let parent of parentOptions" [value]="parent.id || parent._id">
+              {{ parent.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Category Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Trail running shoes" />
+          <mat-error *ngIf="categoryForm.get('name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Synonyms / Aliases (Comma-separated)</mat-label>
+          <input matInput formControlName="aliasesText" placeholder="e.g. Trail sneakers, Running" />
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-7">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>URL Slug (Optional)</mat-label>
+              <input matInput formControlName="slug" placeholder="auto-generated" />
+            </mat-form-field>
+          </div>
+          <div class="col-5">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Icon (Optional)</mat-label>
+              <input matInput formControlName="icon" placeholder="checkroom" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-cat-btn" [disabled]="categoryForm.invalid">
+          <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          <span>{{ isEditMode ? 'Update Category' : 'Add Category' }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

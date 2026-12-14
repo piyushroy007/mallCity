@@ -72,7 +72,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility (MC-020); admin UI pending in MC-030 | Partially implemented |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
-| A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, and cycle validation APIs implemented (MC-018); admin UI pending in MC-027 | Partially implemented |
+| A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, cycle validation APIs, and Admin `CategoriesComponent` UI with synonyms, cycle blocking, and safe retirement implemented (MC-018/MC-027) | Implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[], occupied-level guard blocks unsafe removal with 409 Conflict, and Admin `FloorsComponent` UI is implemented (MC-026) | Implemented |
 | A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
