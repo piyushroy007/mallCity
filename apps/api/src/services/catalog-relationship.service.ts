@@ -456,12 +456,12 @@ export async function updateMallAndSyncChildren(
   if (updateData.coverage !== undefined) existing.coverage = updateData.coverage;
   if (updateData.openingHours !== undefined) existing.openingHours = updateData.openingHours;
   if (updateData.exceptions !== undefined) existing.exceptions = updateData.exceptions;
-  if (updateData.closureReason === null) {
+  if (updateData.closureReason === null || updateData.closureReason === '') {
     existing.closureReason = undefined;
   } else if (updateData.closureReason !== undefined) {
     existing.closureReason = updateData.closureReason;
   }
-  if (updateData.reopenAt === null) {
+  if (updateData.reopenAt === null || updateData.reopenAt === '') {
     existing.reopenAt = undefined;
   } else if (updateData.reopenAt !== undefined) {
     existing.reopenAt = updateData.reopenAt;
@@ -472,6 +472,10 @@ export async function updateMallAndSyncChildren(
       existing.previousStatus = existing.status;
     } else if (existing.status === CATALOG_STATUSES.ARCHIVED) {
       existing.previousStatus = undefined;
+    }
+    if (updateData.status === CATALOG_STATUSES.ACTIVE) {
+      if (updateData.closureReason === undefined) existing.closureReason = undefined;
+      if (updateData.reopenAt === undefined) existing.reopenAt = undefined;
     }
     existing.status = updateData.status;
   }

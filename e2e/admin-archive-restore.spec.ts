@@ -69,7 +69,7 @@ test.describe('MC-030 Admin Archive and Restore (E2E-A14)', () => {
     await page.keyboard.press('Escape');
     await page.locator('app-stores input[formcontrolname="name"]').fill('Kiosk Draft Test');
     await page.locator('app-stores textarea[formcontrolname="description"]').fill('Draft kiosk for archive restore check');
-    await page.locator('.offering-row').nth(0).locator('mat-select').click({ force: true });
+    await page.locator('.offering-row').nth(0).locator('mat-form-field').click();
     await page.locator('mat-option', { hasText: 'Clothing' }).click();
     await page.locator('app-stores button.submit-btn').click();
 

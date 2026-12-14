@@ -99,6 +99,8 @@ export class MallsComponent implements OnInit, OnDestroy {
       venueType: ['MALL'],
       coverage: ['partial'],
       status: [CATALOG_STATUSES.ACTIVE],
+      closureReason: [''],
+      reopenAt: [''],
       description: ['', Validators.required],
     });
 
@@ -147,6 +149,8 @@ export class MallsComponent implements OnInit, OnDestroy {
         venueType: mall.venueType || 'MALL',
         coverage: mall.coverage || 'partial',
         status: mall.status || CATALOG_STATUSES.ACTIVE,
+        closureReason: mall.closureReason || '',
+        reopenAt: mall.reopenAt ? String(mall.reopenAt).slice(0, 10) : '',
         description: mall.description || '',
       },
       { emitEvent: false },
@@ -165,6 +169,21 @@ export class MallsComponent implements OnInit, OnDestroy {
     } else {
       this.store.dispatch(archiveMall({ mallId: id }));
     }
+  }
+
+  onReopenMall(mall: MallDTO): void {
+    const id = mall.id || mall._id;
+    if (!id) return;
+    this.store.dispatch(
+      updateMall({
+        mallId: id,
+        payload: {
+          status: CATALOG_STATUSES.ACTIVE,
+          closureReason: null,
+          reopenAt: null,
+        },
+      }),
+    );
   }
 
   resetForm(): void {
@@ -188,6 +207,8 @@ export class MallsComponent implements OnInit, OnDestroy {
         venueType: 'MALL',
         coverage: 'partial',
         status: CATALOG_STATUSES.ACTIVE,
+        closureReason: '',
+        reopenAt: '',
         description: '',
       },
       { emitEvent: false },
@@ -265,6 +286,16 @@ export class MallsComponent implements OnInit, OnDestroy {
     formData.append('venueType', String(val.venueType || 'MALL'));
     formData.append('coverage', String(val.coverage || 'partial'));
     formData.append('status', String(val.status || CATALOG_STATUSES.ACTIVE));
+    if (val.status === CATALOG_STATUSES.TEMPORARILY_CLOSED) {
+      if (String(val.closureReason || '').trim()) {
+        formData.append('closureReason', String(val.closureReason).trim());
+      }
+      if (val.reopenAt) {
+        formData.append('reopenAt', String(val.reopenAt));
+      }
+    } else if (this.isEditMode) {
+      formData.append('closureReason', '');
+    }
     formData.append('description', String(val.description || '').trim());
 
     if (this.selectedFile) {

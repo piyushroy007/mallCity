@@ -6,6 +6,7 @@
       (editShop)="onEditShop($event)"
       (archiveShop)="onArchiveShop($event)"
       (restoreShop)="onRestoreShop($event)"
+      (reopenShop)="onReopenShop($event)"
     ></app-store-admin-list>
   </div>
 
@@ -90,6 +91,21 @@
               <mat-select formControlName="status">
                 <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
               </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row g-2" *ngIf="shopForm.get('status')?.value === 'TEMPORARILY_CLOSED'">
+          <div class="col-sm-7">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Closure Reason</mat-label>
+              <input matInput formControlName="closureReason" placeholder="e.g. Store renovation" />
+            </mat-form-field>
+          </div>
+          <div class="col-sm-5">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Expected Reopen Date</mat-label>
+              <input matInput type="date" formControlName="reopenAt" />
             </mat-form-field>
           </div>
         </div>

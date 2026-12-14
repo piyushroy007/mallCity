@@ -607,12 +607,12 @@ export async function updateShopRecord(
   }
   if (input.contact !== undefined) existing.contact = input.contact;
   if (input.verification !== undefined) existing.verification = input.verification;
-  if (input.closureReason === null) {
+  if (input.closureReason === null || input.closureReason === '') {
     existing.closureReason = undefined;
   } else if (input.closureReason !== undefined) {
     existing.closureReason = input.closureReason;
   }
-  if (input.reopenAt === null) {
+  if (input.reopenAt === null || input.reopenAt === '') {
     existing.reopenAt = undefined;
   } else if (input.reopenAt !== undefined) {
     existing.reopenAt = input.reopenAt;
@@ -632,6 +632,10 @@ export async function updateShopRecord(
       existing.previousStatus = existing.status;
     } else if (existing.status === CATALOG_STATUSES.ARCHIVED) {
       existing.previousStatus = undefined;
+    }
+    if (input.status === CATALOG_STATUSES.ACTIVE) {
+      if (input.closureReason === undefined) existing.closureReason = undefined;
+      if (input.reopenAt === undefined) existing.reopenAt = undefined;
     }
     existing.status = input.status;
   }

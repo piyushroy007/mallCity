@@ -27,8 +27,8 @@
         [title]="mall.name"
         [subtitle]="mall.address"
         [imageUrl]="mall.mallImg"
-        [content]="mall.description"
-        [badge]="mall.noOffloor + ' Floors'"
+        [content]="formatMallContent(mall)"
+        [badge]="mall.status === 'TEMPORARILY_CLOSED' ? 'Temporarily closed' : mall.noOffloor + ' Floors'"
       >
         <div actions class="w-100 d-flex align-items-center justify-content-between">
           <button

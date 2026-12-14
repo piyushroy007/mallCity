@@ -308,6 +308,20 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       if (fields.noOffloor !== undefined) existing.noOffloor = Number(fields.noOffloor);
       if (typeof fields.coverage === 'string') existing.coverage = fields.coverage as MallDTO['coverage'];
       if (typeof fields.status === 'string') existing.status = fields.status as MallDTO['status'];
+      if (fields.closureReason === null || fields.closureReason === '') {
+        delete existing.closureReason;
+      } else if (typeof fields.closureReason === 'string') {
+        existing.closureReason = fields.closureReason;
+      }
+      if (fields.reopenAt === null || fields.reopenAt === '') {
+        delete existing.reopenAt;
+      } else if (typeof fields.reopenAt === 'string') {
+        existing.reopenAt = fields.reopenAt;
+      }
+      if (fields.status === 'ACTIVE' && fields.closureReason === undefined && fields.reopenAt === undefined) {
+        delete existing.closureReason;
+        delete existing.reopenAt;
+      }
       return route.fulfill({
         json: { msg: 'Mall Updated', data: existing },
       });
@@ -573,6 +587,24 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       if (typeof rawFields.contactNumber === 'string') existing.contactNumber = rawFields.contactNumber;
       if (typeof rawFields.description === 'string') existing.description = rawFields.description;
       if (typeof rawFields.status === 'string') existing.status = rawFields.status as ShopDTO['status'];
+      if (rawFields.closureReason === null || rawFields.closureReason === '') {
+        delete existing.closureReason;
+      } else if (typeof rawFields.closureReason === 'string') {
+        existing.closureReason = rawFields.closureReason;
+      }
+      if (rawFields.reopenAt === null || rawFields.reopenAt === '') {
+        delete existing.reopenAt;
+      } else if (typeof rawFields.reopenAt === 'string') {
+        existing.reopenAt = rawFields.reopenAt;
+      }
+      if (
+        rawFields.status === 'ACTIVE' &&
+        rawFields.closureReason === undefined &&
+        rawFields.reopenAt === undefined
+      ) {
+        delete existing.closureReason;
+        delete existing.reopenAt;
+      }
       if (rawFields.__uploadedFilename) existing.shopImg = 'assets/images/m2.jpg';
 
       return route.fulfill({ json: { msg: 'Shop Updated', data: existing } });
@@ -647,6 +679,12 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           description: String(rawFields.description || ''),
           shopImg: rawFields.__uploadedFilename ? 'assets/images/m1.jpg' : 'assets/images/m2.jpg',
           status: (rawFields.status as ShopDTO['status']) || 'ACTIVE',
+          ...(typeof rawFields.closureReason === 'string' && rawFields.closureReason
+            ? { closureReason: rawFields.closureReason }
+            : {}),
+          ...(typeof rawFields.reopenAt === 'string' && rawFields.reopenAt
+            ? { reopenAt: rawFields.reopenAt }
+            : {}),
         };
         state.shops.push(created);
         return route.fulfill({ status: 201, json: { msg: 'Shop Added', data: created } });

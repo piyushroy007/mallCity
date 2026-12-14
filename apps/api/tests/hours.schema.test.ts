@@ -477,5 +477,33 @@ describe('MC-021 Hours model, timezone evaluation, inheritance, exceptions, and 
       openShopsAfterClear.map((s) => s.name).sort(),
       ['Boutique Bank', 'Nike'],
     );
+
+    // MC-031 / E2E-A21: Temporary closure hides from openNow while keeping hours intact on reopen
+    await updateShopRecord(String(overrideSundayClosedShop._id), {
+      hoursMode: 'OVERRIDE',
+      openingHours: [{ day: 'SUN', intervals: [{ open: '09:00', close: '21:00' }] }],
+      status: CATALOG_STATUSES.TEMPORARILY_CLOSED,
+      closureReason: 'Renovation',
+      reopenAt: '2026-12-30T00:00:00.000Z',
+    });
+    const closedDetail = await getShopDetail(String(overrideSundayClosedShop._id), {
+      at: '2026-10-11T07:00:00Z',
+    });
+    assert.equal(closedDetail.shop.openingStatus?.status, 'TEMPORARILY_CLOSED');
+    assert.equal(closedDetail.shop.closureReason, 'Renovation');
+
+    await updateShopRecord(String(overrideSundayClosedShop._id), {
+      status: CATALOG_STATUSES.ACTIVE,
+      closureReason: null,
+      reopenAt: null,
+    });
+    const reopenedDetail = await getShopDetail(String(overrideSundayClosedShop._id), {
+      at: '2026-10-11T07:00:00Z',
+    });
+    assert.equal(reopenedDetail.shop.status, CATALOG_STATUSES.ACTIVE);
+    assert.equal(reopenedDetail.shop.closureReason, undefined);
+    assert.equal(reopenedDetail.shop.hoursMode, 'OVERRIDE');
+    assert.equal(reopenedDetail.shop.openingHours?.[0]?.intervals[0]?.open, '09:00');
+    assert.equal(reopenedDetail.shop.openingStatus?.status, 'OPEN');
   });
 });

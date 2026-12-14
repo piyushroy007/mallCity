@@ -36,6 +36,7 @@ export class StoreAdminListComponent implements AfterViewInit {
   @Output() editShop = new EventEmitter<ShopDTO>();
   @Output() archiveShop = new EventEmitter<ShopDTO>();
   @Output() restoreShop = new EventEmitter<ShopDTO>();
+  @Output() reopenShop = new EventEmitter<ShopDTO>();
 
   pendingArchiveId: string | null = null;
 
@@ -99,6 +100,11 @@ export class StoreAdminListComponent implements AfterViewInit {
   handleRestore(shop: ShopDTO): void {
     this.pendingArchiveId = null;
     this.restoreShop.emit(shop);
+  }
+
+  handleReopen(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
+    this.reopenShop.emit(shop);
   }
 
   floorsLabel(shop: ShopDTO): string {

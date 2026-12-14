@@ -83,6 +83,12 @@
             </div>
           </div>
 
+          <div class="closure-banner mb-2" *ngIf="shop.status === 'TEMPORARILY_CLOSED'">
+            <strong>Temporarily closed</strong>
+            <span *ngIf="shop.closureReason"> · {{ shop.closureReason }}</span>
+            <span *ngIf="shop.reopenAt"> · Reopens {{ shop.reopenAt | date:'mediumDate' }}</span>
+          </div>
+
           <p class="shop-desc">{{ shop.description }}</p>
 
           <div class="shop-meta">

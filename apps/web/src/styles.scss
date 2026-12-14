@@ -82,3 +82,8 @@ body.mat-typography {
   outline: var(--focus-width) solid var(--color-primary);
   outline-offset: calc(var(--space) / 2);
 }
+
+.mat-mdc-form-field .mdc-floating-label,
+.mat-mdc-form-field .mdc-notched-outline {
+  pointer-events: none;
+}

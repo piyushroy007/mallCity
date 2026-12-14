@@ -38,6 +38,15 @@ export class MallListComponent implements OnInit {
     });
   }
 
+  formatMallContent(mall: MallDTO): string {
+    if (mall.status === 'TEMPORARILY_CLOSED') {
+      const reason = mall.closureReason ? `Reason: ${mall.closureReason}` : 'Maintenance in progress';
+      const reopen = mall.reopenAt ? ` · Reopens ${String(mall.reopenAt).slice(0, 10)}` : '';
+      return `Temporarily closed (${reason}${reopen}). ${mall.description || ''}`.trim();
+    }
+    return mall.description || '';
+  }
+
   toggleLike(mall: MallDTO): void {
     this.toastr.info(`Added ${mall.name} to favorites!`);
   }

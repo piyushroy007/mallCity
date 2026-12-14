@@ -165,6 +165,8 @@ export class StoresComponent implements OnInit, OnDestroy {
       email: [''],
       website: [''],
       status: [CATALOG_STATUSES.ACTIVE],
+      closureReason: [''],
+      reopenAt: [''],
       description: ['', Validators.required],
     });
 
@@ -279,6 +281,8 @@ export class StoresComponent implements OnInit, OnDestroy {
         email: shop.contact?.email || '',
         website: shop.contact?.website || '',
         status: shop.status || CATALOG_STATUSES.ACTIVE,
+        closureReason: shop.closureReason || '',
+        reopenAt: shop.reopenAt ? String(shop.reopenAt).slice(0, 10) : '',
         description: shop.description || '',
       },
       { emitEvent: false },
@@ -319,6 +323,8 @@ export class StoresComponent implements OnInit, OnDestroy {
         email: '',
         website: '',
         status: CATALOG_STATUSES.ACTIVE,
+        closureReason: '',
+        reopenAt: '',
         description: '',
       },
       { emitEvent: false },
@@ -426,6 +432,16 @@ export class StoresComponent implements OnInit, OnDestroy {
       formData.append('contact', JSON.stringify(contact));
     }
     formData.append('status', String(val.status || CATALOG_STATUSES.ACTIVE));
+    if (val.status === CATALOG_STATUSES.TEMPORARILY_CLOSED) {
+      if (String(val.closureReason || '').trim()) {
+        formData.append('closureReason', String(val.closureReason).trim());
+      }
+      if (val.reopenAt) {
+        formData.append('reopenAt', String(val.reopenAt));
+      }
+    } else if (this.isEditMode) {
+      formData.append('closureReason', '');
+    }
     formData.append('description', String(val.description || '').trim());
 
     if (this.selectedFile) {
@@ -452,6 +468,21 @@ export class StoresComponent implements OnInit, OnDestroy {
     const id = shop.id || shop._id;
     if (!id) return;
     this.store.dispatch(restoreShop({ shopId: id }));
+  }
+
+  onReopenShop(shop: ShopDTO): void {
+    const id = shop.id || shop._id;
+    if (!id) return;
+    this.store.dispatch(
+      updateShop({
+        shopId: id,
+        payload: {
+          status: CATALOG_STATUSES.ACTIVE,
+          closureReason: null,
+          reopenAt: null,
+        },
+      }),
+    );
   }
 
   ngOnDestroy(): void {

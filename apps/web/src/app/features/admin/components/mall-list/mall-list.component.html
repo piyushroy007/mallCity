@@ -28,6 +28,14 @@
         <button
           type="button"
           class="status-pill"
+          [class.active]="statusFilter === 'TEMPORARILY_CLOSED'"
+          (click)="setStatusFilter('TEMPORARILY_CLOSED')"
+        >
+          Temp Closed
+        </button>
+        <button
+          type="button"
+          class="status-pill"
           [class.active]="statusFilter === 'DRAFT'"
           (click)="setStatusFilter('DRAFT')"
         >
@@ -114,6 +122,10 @@
           >
             {{ element.status || 'ACTIVE' }}
           </span>
+          <small *ngIf="element.status === 'TEMPORARILY_CLOSED' && (element.closureReason || element.reopenAt)" class="d-block text-muted mt-1">
+            {{ element.closureReason || 'Temporarily closed' }}
+            <ng-container *ngIf="element.reopenAt"> · Reopens {{ element.reopenAt | date:'mediumDate' }}</ng-container>
+          </small>
         </td>
       </ng-container>
 
@@ -141,6 +153,18 @@
             >
               <mat-icon class="me-1">edit</mat-icon>
               <span>Edit</span>
+            </button>
+            <button
+              *ngIf="element.status === 'TEMPORARILY_CLOSED'"
+              type="button"
+              mat-stroked-button
+              color="accent"
+              (click)="handleReopen(element)"
+              class="action-btn"
+              [attr.aria-label]="'Reopen mall ' + element.name"
+            >
+              <mat-icon class="me-1">storefront</mat-icon>
+              <span>Reopen</span>
             </button>
             <button
               type="button"

@@ -12,7 +12,7 @@ export class MallAdminListComponent implements AfterViewInit {
   displayedColumns: string[] = ['image', 'name', 'city', 'noOffloor', 'status', 'actions'];
   dataSource = new MatTableDataSource<MallDTO>([]);
   searchQuery = '';
-  statusFilter: 'ALL' | 'ACTIVE' | 'DRAFT' | 'ARCHIVED' = 'ALL';
+  statusFilter: 'ALL' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'DRAFT' | 'ARCHIVED' = 'ALL';
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -28,6 +28,7 @@ export class MallAdminListComponent implements AfterViewInit {
   @Output() editMall = new EventEmitter<MallDTO>();
   @Output() manageFloors = new EventEmitter<MallDTO>();
   @Output() toggleArchive = new EventEmitter<MallDTO>();
+  @Output() reopenMall = new EventEmitter<MallDTO>();
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -53,7 +54,7 @@ export class MallAdminListComponent implements AfterViewInit {
     }
   }
 
-  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'DRAFT' | 'ARCHIVED'): void {
+  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'DRAFT' | 'ARCHIVED'): void {
     this.statusFilter = next;
     this.applyFilter(true);
   }
@@ -73,6 +74,10 @@ export class MallAdminListComponent implements AfterViewInit {
 
   handleToggleArchive(mall: MallDTO): void {
     this.toggleArchive.emit(mall);
+  }
+
+  handleReopen(mall: MallDTO): void {
+    this.reopenMall.emit(mall);
   }
 
   getImageUrl(path?: string): string {

@@ -76,7 +76,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[], occupied-level guard blocks unsafe removal with 409 Conflict, and Admin `FloorsComponent` UI is implemented (MC-026) | Implemented |
 | A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
-| A21 | Temporary closures | V1 | Mall and Shop schema lifecycle statuses (TEMPORARILY_CLOSED, closureReason, reopenAt) added; admin UI pending in MC-031 | Partially implemented |
+| A21 | Temporary closures | V1 | Mall and Shop closure status (`TEMPORARILY_CLOSED`), `closureReason`, `reopenAt`, public closure notice banners, and one-click Admin Reopen preserving weekly hours implemented across backend & Admin/Public UI (MC-031) | Implemented |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |
 | A23 | Brand management | V1 | Brand CRUD, Shop.brandId, defaultCategoryIds APIs, and Admin `BrandsComponent` UI with shared profile editing & archive/restore implemented (MC-019/MC-028) | Implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |

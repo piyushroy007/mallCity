@@ -299,6 +299,14 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Phase & status:** Admin operations (`MC-030` Done).
 - **Decisions:** Added two-step inline confirmation (`Archive` -> `Confirm` / `Cancel`) and `Restore` actions on `StoreAdminListComponent` wired to `StoresComponent` (`archiveShop`/`restoreShop` NgRx actions), paired with the `Archived` status filter pill and resetting edit mode if an edited outlet is archived.
 - **Changes:** Updated `apps/web/src/app/features/admin/components/store-list/store-list.component.{ts,html}` and `apps/web/src/app/features/admin/components/stores/stores.component.{ts,html}`; added `e2e/admin-archive-restore.spec.ts` testing confirmation cancel/accept, public directory removal, `Archived` filter restore to `ACTIVE`, and `DRAFT` prior-status preservation.
-- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (13/13 Playwright Chrome specs passing, including `E2E-A14`) passed cleanly.
+- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (13/13 Playwright Chrome specs passing, including `E2E-A14`) passed cleanly in `7cba0cc`.
 - **Blockers & next step:** Next: `MC-031` (Temporary closure UI).
+
+## 2026-12-14 — MC-031 · Admin & Public Temporary Closure Lifecycle
+
+- **Phase & status:** Admin operations (`MC-031` Done).
+- **Decisions:** Added conditional `closureReason` and `reopenAt` date inputs on both Mall and Outlet admin editors, one-click JSON `Reopen` table actions clearing `closureReason`/`reopenAt` without touching `openingHours`/`hoursMode`, `Temp Closed` filter pill on `MallAdminListComponent`, and public closure notices on `MallListComponent` & `ShopListComponent`. Fixed `.mdc-floating-label` / `.mdc-notched-outline` `pointer-events: none` in `styles.scss` so Material outlined selects do not intercept clicks.
+- **Changes:** Updated `apps/api/src/services/{shop,catalog-relationship}.service.ts`, `apps/api/tests/hours.schema.test.ts`, `apps/web/src/styles.scss`, `apps/web/src/app/features/admin/components/{malls,mall-list,stores,store-list}/*`, `apps/web/src/app/features/{malls,shops}/*`, `e2e/fixtures/mock-api.ts`, and `e2e/admin-temporary-closure.spec.ts` (plus hardened `e2e/admin-archive-restore.spec.ts`).
+- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (14/14 Playwright Chrome specs passing, including `E2E-A21`) passed cleanly.
+- **Blockers & next step:** Next: `MC-032` (Audit log model, instrumentation, API, and Activity UI).
 - **Blockers & next step:** Next: `MC-029` (Admin Outlet edit, move, image upload & offerings assignment UI).
