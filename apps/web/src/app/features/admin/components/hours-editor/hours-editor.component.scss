@@ -1,0 +1,87 @@
+.hours-editor {
+  border: var(--stroke);
+  border-radius: var(--radius-standard);
+  background: var(--bg-soft);
+
+  .small-icon {
+    font-size: var(--icon-small);
+    width: var(--icon-small);
+    height: var(--icon-small);
+    color: var(--color-primary);
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    gap: var(--space);
+
+    .mode-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: var(--stroke);
+      border-radius: var(--radius-pill);
+      padding: calc(0.75 * var(--space)) calc(2 * var(--space));
+      font-size: var(--small-size);
+      cursor: pointer;
+
+      &.active {
+        background: var(--color-primary);
+        color: var(--on-action);
+        border-color: var(--color-primary);
+      }
+    }
+  }
+
+  .weekday-grid {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.5 * var(--space));
+
+    .weekday-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(2 * var(--space));
+
+      .day-label {
+        width: 38px;
+        font-weight: var(--medium);
+        font-size: var(--small-size);
+        color: var(--text-primary);
+      }
+    }
+  }
+
+  .closed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .time-input,
+  .date-input,
+  .reason-input {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: var(--stroke);
+    border-radius: var(--radius-standard);
+    padding: calc(0.75 * var(--space)) calc(1.5 * var(--space));
+    font-size: var(--small-size);
+  }
+
+  .exception-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(1.5 * var(--space));
+
+    .reason-input {
+      flex: 1 1 120px;
+    }
+  }
+
+  .hours-error {
+    color: var(--warning);
+  }
+}

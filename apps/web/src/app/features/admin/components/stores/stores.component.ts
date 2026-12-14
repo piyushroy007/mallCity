@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -11,11 +11,14 @@ import {
   CATALOG_STATUSES,
   CategoryDTO,
   CityDTO,
+  DatedExceptionDTO,
+  HoursMode,
   MallDTO,
   MallFloorDTO,
   normalizeFloorCode,
   ShopDTO,
   ShopOfferingDTO,
+  WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { BrandService } from '../../../../core/services/brand.service';
@@ -81,6 +84,14 @@ export class StoresComponent implements OnInit, OnDestroy {
   isEditMode = false;
   editingShopId: string | null = null;
   errorBanner: string | null = null;
+  hoursMode: HoursMode = 'INHERIT';
+  openingHours: WeekdayScheduleDTO[] = [];
+  exceptions: DatedExceptionDTO[] = [];
+
+  @Input() presetStatusFilter: {
+    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    nonce: number;
+  } | null = null;
 
   ngOnInit(): void {
     this.initForm();
@@ -241,6 +252,9 @@ export class StoresComponent implements OnInit, OnDestroy {
     this.editingShopId = id;
     this.errorBanner = null;
     this.selectedFile = null;
+    this.hoursMode = shop.hoursMode || 'INHERIT';
+    this.openingHours = shop.openingHours ? shop.openingHours.map((d) => ({ ...d, intervals: [...d.intervals] })) : [];
+    this.exceptions = shop.exceptions ? shop.exceptions.map((e) => ({ ...e })) : [];
     this.previewUrl = shop.shopImg
       ? shop.shopImg.startsWith('/uploads')
         ? `http://localhost:5000${shop.shopImg}`
@@ -309,6 +323,9 @@ export class StoresComponent implements OnInit, OnDestroy {
     this.previewUrl = null;
     this.filteredMalls = [];
     this.availableFloors = [];
+    this.hoursMode = 'INHERIT';
+    this.openingHours = [];
+    this.exceptions = [];
     this.offeringRows = [{ categoryId: '', audiences: [] }];
     this.shopForm.reset(
       {
@@ -443,6 +460,9 @@ export class StoresComponent implements OnInit, OnDestroy {
       formData.append('closureReason', '');
     }
     formData.append('description', String(val.description || '').trim());
+    formData.append('hoursMode', this.hoursMode);
+    formData.append('openingHours', JSON.stringify(this.hoursMode === 'OVERRIDE' ? this.openingHours : []));
+    formData.append('exceptions', JSON.stringify(this.exceptions || []));
 
     if (this.selectedFile) {
       formData.append('shopImg', this.selectedFile);
@@ -468,6 +488,24 @@ export class StoresComponent implements OnInit, OnDestroy {
     const id = shop.id || shop._id;
     if (!id) return;
     this.store.dispatch(restoreShop({ shopId: id }));
+  }
+
+  onPublishShop(shop: ShopDTO): void {
+    const id = shop.id || shop._id;
+    if (!id) return;
+    const hasFloors = Boolean((shop.floorCodes && shop.floorCodes.length > 0) || shop.floorNo);
+    const hasOfferings = Boolean((shop.offerings && shop.offerings.length > 0) || (shop.shopType && shop.shopType !== 'General'));
+    if (!hasFloors || !hasOfferings || !shop.description?.trim()) {
+      this.errorBanner = `Cannot publish "${shop.name}" until floors, offerings, and description are complete.`;
+      return;
+    }
+    this.errorBanner = null;
+    this.store.dispatch(
+      updateShop({
+        shopId: id,
+        payload: { status: CATALOG_STATUSES.ACTIVE },
+      }),
+    );
   }
 
   onReopenShop(shop: ShopDTO): void {

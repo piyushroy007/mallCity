@@ -1,0 +1,64 @@
+.dashboard-wrapper {
+  border-radius: var(--radius-card);
+
+  .header-icon {
+    color: var(--color-primary);
+  }
+
+  .dashboard-error {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--space));
+    padding: calc(2.5 * var(--space));
+    border-radius: var(--radius-standard);
+    background: var(--badge);
+    color: var(--warning);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: calc(4 * var(--space));
+  }
+
+  .metric-card {
+    border: var(--stroke);
+    border-radius: var(--radius-card);
+    background: var(--bg-soft);
+
+    .metric-title {
+      font-weight: var(--medium);
+      color: var(--text-primary);
+    }
+
+    .metric-total {
+      font-size: var(--card-title);
+      color: var(--color-primary);
+    }
+  }
+
+  .link-pill {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: var(--stroke);
+    border-radius: var(--radius-pill);
+    padding: var(--space) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    cursor: pointer;
+
+    &.pill-draft {
+      background: var(--badge);
+      color: var(--color-secondary);
+    }
+
+    &.pill-warn {
+      background: var(--badge);
+      color: var(--warning);
+    }
+
+    &:hover {
+      border-color: var(--color-primary);
+    }
+  }
+}

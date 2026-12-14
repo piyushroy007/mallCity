@@ -645,6 +645,16 @@ export async function updateShopWithDiff(
     if (input.status === CATALOG_STATUSES.ACTIVE) {
       if (input.closureReason === undefined) existing.closureReason = undefined;
       if (input.reopenAt === undefined) existing.reopenAt = undefined;
+      if (prevStatus === CATALOG_STATUSES.DRAFT) {
+        const hasFloors = Boolean((existing.floorCodes && existing.floorCodes.length > 0) || existing.floorNo?.trim());
+        const hasCategories = Boolean((existing.offerings && existing.offerings.length > 0) || existing.shopType?.trim());
+        if (!hasFloors || !hasCategories || !existing.description?.trim()) {
+          throw new ApiError(
+            httpStatus.BAD_REQUEST,
+            'Cannot publish draft outlet without floor codes, offerings/category, and description',
+          );
+        }
+      }
     }
     existing.status = input.status;
   }

@@ -16,6 +16,11 @@
     </div>
   </div>
 
+  <app-admin-overview-dashboard
+    class="d-block mb-4"
+    (navigateTo)="onDashboardNavigate($event)"
+  ></app-admin-overview-dashboard>
+
   <!-- Tabbed Interface -->
   <mat-tab-group
     [(selectedIndex)]="selectedTabIndex"
@@ -39,7 +44,10 @@
         <span>Malls</span>
       </ng-template>
       <div class="tab-content-wrapper p-4">
-        <app-malls (manageFloors)="openFloorsForMall($event)"></app-malls>
+        <app-malls
+          [presetStatusFilter]="mallStatusPreset"
+          (manageFloors)="openFloorsForMall($event)"
+        ></app-malls>
       </div>
     </mat-tab>
 
@@ -79,7 +87,7 @@
         <span>Stores</span>
       </ng-template>
       <div class="tab-content-wrapper p-4">
-        <app-stores></app-stores>
+        <app-stores [presetStatusFilter]="shopStatusPreset"></app-stores>
       </div>
     </mat-tab>
 

@@ -13,6 +13,9 @@ import {
   buildDefaultFloors,
   CategoryDTO,
   CityDTO,
+  DashboardSummaryDTO,
+  DatedExceptionDTO,
+  HoursMode,
   ImportCommitResponseDTO,
   ImportPreviewResponseDTO,
   ImportPreviewRowDTO,
@@ -24,6 +27,7 @@ import {
   USER_ROLES,
   validateWeeklySchedule,
   Weekday,
+  WeekdayScheduleDTO,
   wouldCreateCategoryCycle,
 } from '@mallcity/shared';
 import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures';
@@ -340,6 +344,8 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           noOffloor: Number(fields.noOffloor || 1),
           status: (fields.status as MallDTO['status']) || 'ACTIVE',
           coverage: (fields.coverage as MallDTO['coverage']) || 'partial',
+          ...(fields.openingHours ? { openingHours: JSON.parse(fields.openingHours) } : {}),
+          ...(fields.exceptions ? { exceptions: JSON.parse(fields.exceptions) } : {}),
         };
         state.malls.push(created);
         return route.fulfill({
@@ -412,6 +418,20 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       if (fields.noOffloor !== undefined) existing.noOffloor = Number(fields.noOffloor);
       if (typeof fields.coverage === 'string') existing.coverage = fields.coverage as MallDTO['coverage'];
       if (typeof fields.status === 'string') existing.status = fields.status as MallDTO['status'];
+      const tryDecode = <T>(v: unknown): T | undefined => {
+        if (typeof v === 'string') {
+          try {
+            return JSON.parse(v) as T;
+          } catch {
+            return undefined;
+          }
+        }
+        return v as T | undefined;
+      };
+      const parsedMallHours = tryDecode<WeekdayScheduleDTO[]>(fields.openingHours);
+      if (parsedMallHours !== undefined) existing.openingHours = parsedMallHours;
+      const parsedMallExceptions = tryDecode<DatedExceptionDTO[]>(fields.exceptions);
+      if (parsedMallExceptions !== undefined) existing.exceptions = parsedMallExceptions;
       if (fields.closureReason === null || fields.closureReason === '') {
         delete existing.closureReason;
       } else if (typeof fields.closureReason === 'string') {
@@ -698,6 +718,11 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       if (typeof rawFields.contactNumber === 'string') existing.contactNumber = rawFields.contactNumber;
       if (typeof rawFields.description === 'string') existing.description = rawFields.description;
       if (typeof rawFields.status === 'string') existing.status = rawFields.status as ShopDTO['status'];
+      if (typeof rawFields.hoursMode === 'string') existing.hoursMode = rawFields.hoursMode as HoursMode;
+      const parsedShopHours = tryParse<WeekdayScheduleDTO[]>(rawFields.openingHours);
+      if (parsedShopHours !== undefined) existing.openingHours = parsedShopHours;
+      const parsedShopEx = tryParse<DatedExceptionDTO[]>(rawFields.exceptions);
+      if (parsedShopEx !== undefined) existing.exceptions = parsedShopEx;
       if (rawFields.closureReason === null || rawFields.closureReason === '') {
         delete existing.closureReason;
       } else if (typeof rawFields.closureReason === 'string') {
@@ -1220,6 +1245,54 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         skippedCount: errorCount,
       };
       return route.fulfill({ json: commitRes });
+    }
+
+    if (pathname === '/api/v1/admin/dashboard-summary' && method === 'GET') {
+      const now = Date.now();
+      const summary: DashboardSummaryDTO = {
+        cities: {
+          total: state.cities.length,
+          active: state.cities.filter((c) => c.isActive !== false).length,
+          inactive: state.cities.filter((c) => c.isActive === false).length,
+        },
+        malls: {
+          total: state.malls.length,
+          active: state.malls.filter((m) => (m.status || 'ACTIVE') === 'ACTIVE').length,
+          draft: state.malls.filter((m) => m.status === 'DRAFT').length,
+          temporarilyClosed: state.malls.filter((m) => m.status === 'TEMPORARILY_CLOSED').length,
+          archived: state.malls.filter((m) => m.status === 'ARCHIVED').length,
+        },
+        shops: {
+          total: state.shops.length,
+          active: state.shops.filter((s) => (s.status || 'ACTIVE') === 'ACTIVE').length,
+          draft: state.shops.filter((s) => s.status === 'DRAFT').length,
+          temporarilyClosed: state.shops.filter((s) => s.status === 'TEMPORARILY_CLOSED').length,
+          archived: state.shops.filter((s) => s.status === 'ARCHIVED').length,
+        },
+        categories: {
+          total: state.categories.length,
+          active: state.categories.filter((c) => c.isActive !== false).length,
+        },
+        brands: {
+          total: state.brands.length,
+          active: state.brands.filter((b) => b.isActive !== false).length,
+        },
+        staleVerifications: {
+          malls: state.malls.filter(
+            (m) =>
+              m.status !== 'ARCHIVED' &&
+              (!m.verification?.lastVerifiedAt ||
+                (m.verification?.reviewDueAt && new Date(m.verification.reviewDueAt).getTime() <= now)),
+          ).length,
+          shops: state.shops.filter(
+            (s) =>
+              s.status !== 'ARCHIVED' &&
+              (!s.verification?.lastVerifiedAt ||
+                (s.verification?.reviewDueAt && new Date(s.verification.reviewDueAt).getTime() <= now)),
+          ).length,
+        },
+      };
+      return route.fulfill({ json: summary });
     }
 
     if ((pathname === '/api/v1/audit-logs' || pathname === '/api/v1/audit-log') && method === 'GET') {

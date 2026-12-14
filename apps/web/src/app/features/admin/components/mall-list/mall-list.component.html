@@ -155,6 +155,18 @@
               <span>Edit</span>
             </button>
             <button
+              *ngIf="element.status === 'DRAFT'"
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="handlePublish(element)"
+              class="action-btn"
+              [attr.aria-label]="'Publish mall ' + element.name"
+            >
+              <mat-icon class="me-1">publish</mat-icon>
+              <span>Publish</span>
+            </button>
+            <button
               *ngIf="element.status === 'TEMPORARILY_CLOSED'"
               type="button"
               mat-stroked-button

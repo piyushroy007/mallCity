@@ -468,6 +468,7 @@ export async function updateMallAndSyncChildren(
   }
 
   if (updateData.status !== undefined && updateData.status !== existing.status) {
+    const prevStatus = existing.status;
     if (updateData.status === CATALOG_STATUSES.ARCHIVED) {
       existing.previousStatus = existing.status;
     } else if (existing.status === CATALOG_STATUSES.ARCHIVED) {
@@ -476,6 +477,16 @@ export async function updateMallAndSyncChildren(
     if (updateData.status === CATALOG_STATUSES.ACTIVE) {
       if (updateData.closureReason === undefined) existing.closureReason = undefined;
       if (updateData.reopenAt === undefined) existing.reopenAt = undefined;
+      if (prevStatus === CATALOG_STATUSES.DRAFT) {
+        const hasAddress = Boolean(existing.addressDetails?.street?.trim() || existing.address?.trim());
+        const hasFloors = Boolean((existing.floors && existing.floors.length > 0) || existing.noOffloor > 0);
+        if (!hasAddress || !hasFloors || !existing.description?.trim()) {
+          throw new ApiError(
+            httpStatus.BAD_REQUEST,
+            'Cannot publish draft mall without address, description, and floor configuration',
+          );
+        }
+      }
     }
     existing.status = updateData.status;
   }

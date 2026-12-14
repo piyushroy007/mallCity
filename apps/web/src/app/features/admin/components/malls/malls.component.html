@@ -3,10 +3,12 @@
   <div class="col-12 col-lg-7">
     <app-mall-admin-list
       [mallListInput]="(malls$ | async) || []"
+      [presetStatusFilter]="presetStatusFilter"
       (editMall)="onEditMall($event)"
       (manageFloors)="onManageFloors($event)"
       (toggleArchive)="onArchiveToggle($event)"
       (reopenMall)="onReopenMall($event)"
+      (publishMall)="onPublishMall($event)"
     ></app-mall-admin-list>
   </div>
 
@@ -163,6 +165,14 @@
           <textarea matInput rows="2" formControlName="description" placeholder="Describe the shopping destination..."></textarea>
           <mat-error *ngIf="mallForm.get('description')?.hasError('required')">Description required</mat-error>
         </mat-form-field>
+
+        <app-hours-editor
+          [modeEnabled]="false"
+          [openingHours]="openingHours"
+          [exceptions]="exceptions"
+          (openingHoursChange)="openingHours = $event"
+          (exceptionsChange)="exceptions = $event"
+        ></app-hours-editor>
 
         <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-btn" [disabled]="mallForm.invalid">
           <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add_business' }}</mat-icon>

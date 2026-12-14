@@ -57,14 +57,24 @@ test.describe('MC-030 Admin Archive and Restore (E2E-A14)', () => {
     await page.goto('/admin');
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await expect(page.locator('.store-table tbody tr').first()).toBeVisible();
-    await expect(page.locator('app-stores mat-select[formcontrolname="city"]')).toBeInViewport();
-    await page.locator('app-stores mat-select[formcontrolname="city"]').click({ force: true });
+    await page.locator('app-stores mat-select[formcontrolname="city"]').scrollIntoViewIfNeeded();
+    await page
+      .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="city"]') })
+      .click();
     await page.locator('mat-option', { hasText: 'Gurugram' }).click();
-    await page.locator('app-stores mat-select[formcontrolname="mallId"]').click({ force: true });
+    await page
+      .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="mallId"]') })
+      .click();
     await page.locator('mat-option', { hasText: 'MGF Metropolitan' }).click();
-    await page.locator('app-stores mat-select[formcontrolname="status"]').click({ force: true });
+    await page
+      .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="status"]') })
+      .click();
     await page.getByRole('option', { name: 'DRAFT', exact: true }).click();
-    await page.locator('app-stores mat-select[formcontrolname="floorCodes"]').click({ force: true });
+    await page
+      .locator('app-stores mat-form-field', {
+        has: page.locator('mat-select[formcontrolname="floorCodes"]'),
+      })
+      .click();
     await page.getByRole('option', { name: 'G · Ground Floor', exact: true }).click();
     await page.keyboard.press('Escape');
     await page.locator('app-stores input[formcontrolname="name"]').fill('Kiosk Draft Test');

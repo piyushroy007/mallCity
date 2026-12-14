@@ -1,0 +1,139 @@
+<div class="hours-editor p-3">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+    <strong class="small d-flex align-items-center gap-1">
+      <mat-icon class="small-icon">schedule</mat-icon>
+      <span>Opening Hours & Exceptions</span>
+    </strong>
+
+    <div *ngIf="modeEnabled" class="mode-toggle" role="group" aria-label="Outlet hours mode">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="hoursMode === 'INHERIT'"
+        (click)="setMode('INHERIT')"
+      >
+        Inherit Mall Hours
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="hoursMode === 'OVERRIDE'"
+        (click)="setMode('OVERRIDE')"
+      >
+        Custom Override
+      </button>
+    </div>
+  </div>
+
+  <p *ngIf="modeEnabled && hoursMode === 'INHERIT'" class="text-muted small mb-2">
+    Outlet currently inherits weekly schedule and holiday exceptions from its mall.
+  </p>
+
+  <ng-container *ngIf="!modeEnabled || hoursMode === 'OVERRIDE'">
+    <div class="d-flex flex-wrap gap-2 mb-2">
+      <button type="button" mat-stroked-button class="apply-std-hours-btn" (click)="applyStandardHours()">
+        Apply Mon–Sun 10:00–22:00
+      </button>
+      <button type="button" mat-stroked-button class="clear-hours-btn" (click)="clearWeeklyHours()">
+        Clear Schedule
+      </button>
+    </div>
+
+    <div class="weekday-grid mb-3">
+      <div *ngFor="let row of dayRows" class="weekday-row">
+        <span class="day-label">{{ row.day }}</span>
+        <label class="closed-label small">
+          <input
+            type="checkbox"
+            [(ngModel)]="row.isClosed"
+            [ngModelOptions]="{ standalone: true }"
+            (change)="onDayChanged()"
+            [attr.aria-label]="row.day + ' closed'"
+          />
+          <span>Closed</span>
+        </label>
+        <input
+          type="time"
+          class="time-input"
+          [(ngModel)]="row.open"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="row.isClosed"
+          (change)="onDayChanged()"
+          [attr.aria-label]="row.day + ' open'"
+        />
+        <span class="text-muted small">to</span>
+        <input
+          type="time"
+          class="time-input"
+          [(ngModel)]="row.close"
+          [ngModelOptions]="{ standalone: true }"
+          [disabled]="row.isClosed"
+          (change)="onDayChanged()"
+          [attr.aria-label]="row.day + ' close'"
+        />
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="exceptions-section">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <span class="small text-muted">Dated Exceptions (Holidays / Extended)</span>
+      <button type="button" mat-stroked-button class="add-exception-btn" (click)="addException()">
+        + Add Exception
+      </button>
+    </div>
+
+    <div *ngFor="let ex of editableExceptions; let idx = index" class="exception-row mb-2">
+      <input
+        type="date"
+        class="date-input"
+        [(ngModel)]="ex.date"
+        [ngModelOptions]="{ standalone: true }"
+        (change)="emitExceptions()"
+        aria-label="Exception date"
+      />
+      <label class="closed-label small">
+        <input
+          type="checkbox"
+          [(ngModel)]="ex.isClosed"
+          [ngModelOptions]="{ standalone: true }"
+          (change)="emitExceptions()"
+          aria-label="Exception closed all day"
+        />
+        <span>Closed</span>
+      </label>
+      <ng-container *ngIf="!ex.isClosed">
+        <input
+          type="time"
+          class="time-input"
+          [value]="ex.intervals?.[0]?.open || '10:00'"
+          (change)="onExceptionTimeEvent(ex, 'open', $event)"
+          aria-label="Exception open"
+        />
+        <input
+          type="time"
+          class="time-input"
+          [value]="ex.intervals?.[0]?.close || '22:00'"
+          (change)="onExceptionTimeEvent(ex, 'close', $event)"
+          aria-label="Exception close"
+        />
+      </ng-container>
+      <input
+        type="text"
+        class="reason-input"
+        placeholder="Reason (e.g. Diwali)"
+        [(ngModel)]="ex.reason"
+        [ngModelOptions]="{ standalone: true }"
+        (change)="emitExceptions()"
+        aria-label="Exception reason"
+      />
+      <button type="button" mat-icon-button color="warn" (click)="removeException(idx)" aria-label="Remove exception">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="validationErrors.length > 0" class="hours-error mt-2 small" role="alert">
+    <div *ngFor="let err of validationErrors">{{ err }}</div>
+  </div>
+</div>

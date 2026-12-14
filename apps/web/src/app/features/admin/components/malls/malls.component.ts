@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -6,8 +6,10 @@ import { Observable, Subscription } from 'rxjs';
 import {
   CATALOG_STATUSES,
   CityDTO,
+  DatedExceptionDTO,
   formatAddressSummary,
   MallDTO,
+  WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { STATES } from '../../constant/stateList.constant';
@@ -55,7 +57,13 @@ export class MallsComponent implements OnInit, OnDestroy {
   isEditMode = false;
   editingMallId: string | null = null;
   editingHasCustomFloors = false;
+  openingHours: WeekdayScheduleDTO[] = [];
+  exceptions: DatedExceptionDTO[] = [];
 
+  @Input() presetStatusFilter: {
+    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    nonce: number;
+  } | null = null;
   @Output() manageFloors = new EventEmitter<MallDTO>();
 
   ngOnInit(): void {
@@ -119,6 +127,8 @@ export class MallsComponent implements OnInit, OnDestroy {
     this.isEditMode = true;
     this.editingMallId = id;
     this.editingHasCustomFloors = Boolean(mall.floors && mall.floors.length > 0);
+    this.openingHours = mall.openingHours ? mall.openingHours.map((d) => ({ ...d, intervals: [...d.intervals] })) : [];
+    this.exceptions = mall.exceptions ? mall.exceptions.map((e) => ({ ...e })) : [];
     this.selectedFile = null;
     this.previewUrl = mall.mallImg
       ? mall.mallImg.startsWith('/uploads')
@@ -186,10 +196,23 @@ export class MallsComponent implements OnInit, OnDestroy {
     );
   }
 
+  onPublishMall(mall: MallDTO): void {
+    const id = mall.id || mall._id;
+    if (!id) return;
+    this.store.dispatch(
+      updateMall({
+        mallId: id,
+        payload: { status: CATALOG_STATUSES.ACTIVE },
+      }),
+    );
+  }
+
   resetForm(): void {
     this.isEditMode = false;
     this.editingMallId = null;
     this.editingHasCustomFloors = false;
+    this.openingHours = [];
+    this.exceptions = [];
     this.selectedFile = null;
     this.previewUrl = null;
     this.filteredCities = [];
@@ -297,6 +320,8 @@ export class MallsComponent implements OnInit, OnDestroy {
       formData.append('closureReason', '');
     }
     formData.append('description', String(val.description || '').trim());
+    formData.append('openingHours', JSON.stringify(this.openingHours || []));
+    formData.append('exceptions', JSON.stringify(this.exceptions || []));
 
     if (this.selectedFile) {
       formData.append('mallImg', this.selectedFile);

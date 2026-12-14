@@ -43,6 +43,8 @@ import { CategoriesComponent } from './features/admin/components/categories/cate
 import { BrandsComponent } from './features/admin/components/brands/brands.component';
 import { ActivityComponent } from './features/admin/components/activity/activity.component';
 import { ImportComponent } from './features/admin/components/import/import.component';
+import { HoursEditorComponent } from './features/admin/components/hours-editor/hours-editor.component';
+import { DashboardComponent } from './features/admin/components/dashboard/dashboard.component';
 import { StoresComponent } from './features/admin/components/stores/stores.component';
 import { StoreAdminListComponent } from './features/admin/components/store-list/store-list.component';
 
@@ -72,6 +74,8 @@ export function tokenGetter() {
     BrandsComponent,
     ActivityComponent,
     ImportComponent,
+    HoursEditorComponent,
+    DashboardComponent,
     StoresComponent,
     StoreAdminListComponent,
   ],

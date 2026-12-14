@@ -1,0 +1,100 @@
+<div class="dashboard-wrapper glass-panel p-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div>
+      <h4 class="m-0 d-flex align-items-center gap-2">
+        <mat-icon class="header-icon">dashboard</mat-icon>
+        <span>Catalog & Operations Overview</span>
+      </h4>
+      <p class="text-muted small m-0 mt-1">Monitor drafts, temporary closures, archived records, and verification freshness.</p>
+    </div>
+
+    <button type="button" mat-stroked-button color="primary" class="refresh-dashboard-btn" (click)="loadSummary()">
+      <mat-icon class="me-1">refresh</mat-icon>
+      <span>Refresh Summary</span>
+    </button>
+  </div>
+
+  <div *ngIf="errorBanner" class="dashboard-error mb-3" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorBanner }}</span>
+  </div>
+
+  <div *ngIf="summary" class="summary-grid">
+    <!-- Outlets Card -->
+    <div class="metric-card p-3">
+      <div class="card-head d-flex align-items-center justify-content-between mb-2">
+        <span class="metric-title">Outlets</span>
+        <strong class="metric-total">{{ summary.shops.total }}</strong>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="link-pill" (click)="jump('stores', 'ACTIVE')">
+          Active: {{ summary.shops.active }}
+        </button>
+        <button type="button" class="link-pill pill-draft" (click)="jump('stores', 'DRAFT')">
+          Drafts: {{ summary.shops.draft }}
+        </button>
+        <button type="button" class="link-pill pill-warn" (click)="jump('stores', 'TEMPORARILY_CLOSED')">
+          Temp Closed: {{ summary.shops.temporarilyClosed }}
+        </button>
+        <button type="button" class="link-pill" (click)="jump('stores', 'ARCHIVED')">
+          Archived: {{ summary.shops.archived }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Malls Card -->
+    <div class="metric-card p-3">
+      <div class="card-head d-flex align-items-center justify-content-between mb-2">
+        <span class="metric-title">Malls & Venues</span>
+        <strong class="metric-total">{{ summary.malls.total }}</strong>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="link-pill" (click)="jump('malls', 'ACTIVE')">
+          Active: {{ summary.malls.active }}
+        </button>
+        <button type="button" class="link-pill pill-draft" (click)="jump('malls', 'DRAFT')">
+          Drafts: {{ summary.malls.draft }}
+        </button>
+        <button type="button" class="link-pill pill-warn" (click)="jump('malls', 'TEMPORARILY_CLOSED')">
+          Temp Closed: {{ summary.malls.temporarilyClosed }}
+        </button>
+        <button type="button" class="link-pill" (click)="jump('malls', 'ARCHIVED')">
+          Archived: {{ summary.malls.archived }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Cities & Taxonomies Card -->
+    <div class="metric-card p-3">
+      <div class="card-head d-flex align-items-center justify-content-between mb-2">
+        <span class="metric-title">Cities & Taxonomies</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="link-pill" (click)="jump('cities')">
+          Active Cities: {{ summary.cities.active }} / {{ summary.cities.total }}
+        </button>
+        <button type="button" class="link-pill" (click)="jump('categories')">
+          Categories: {{ summary.categories.active }}
+        </button>
+        <button type="button" class="link-pill" (click)="jump('brands')">
+          Brands: {{ summary.brands.active }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Verifications Card -->
+    <div class="metric-card p-3">
+      <div class="card-head d-flex align-items-center justify-content-between mb-2">
+        <span class="metric-title">Verification Due</span>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="link-pill pill-warn" (click)="jump('malls', 'ALL')">
+          Malls due review: {{ summary.staleVerifications.malls }}
+        </button>
+        <button type="button" class="link-pill pill-warn" (click)="jump('stores', 'ALL')">
+          Outlets due review: {{ summary.staleVerifications.shops }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

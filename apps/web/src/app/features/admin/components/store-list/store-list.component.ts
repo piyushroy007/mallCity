@@ -33,10 +33,23 @@ export class StoreAdminListComponent implements AfterViewInit {
     return this._storeList;
   }
 
+  private _presetCounter = 0;
+  @Input() set presetStatusFilter(value: {
+    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    nonce: number;
+  } | null) {
+    if (value && value.nonce !== this._presetCounter) {
+      this._presetCounter = value.nonce;
+      this.statusFilter = value.status;
+      this.applyFilter(true);
+    }
+  }
+
   @Output() editShop = new EventEmitter<ShopDTO>();
   @Output() archiveShop = new EventEmitter<ShopDTO>();
   @Output() restoreShop = new EventEmitter<ShopDTO>();
   @Output() reopenShop = new EventEmitter<ShopDTO>();
+  @Output() publishShop = new EventEmitter<ShopDTO>();
 
   pendingArchiveId: string | null = null;
 
@@ -105,6 +118,11 @@ export class StoreAdminListComponent implements AfterViewInit {
   handleReopen(shop: ShopDTO): void {
     this.pendingArchiveId = null;
     this.reopenShop.emit(shop);
+  }
+
+  handlePublish(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
+    this.publishShop.emit(shop);
   }
 
   floorsLabel(shop: ShopDTO): string {

@@ -3,10 +3,12 @@
   <div class="col-12 col-lg-7">
     <app-store-admin-list
       [storeListInput]="(shops$ | async) || []"
+      [presetStatusFilter]="presetStatusFilter"
       (editShop)="onEditShop($event)"
       (archiveShop)="onArchiveShop($event)"
       (restoreShop)="onRestoreShop($event)"
       (reopenShop)="onReopenShop($event)"
+      (publishShop)="onPublishShop($event)"
     ></app-store-admin-list>
   </div>
 
@@ -213,6 +215,16 @@
           <textarea matInput rows="2" formControlName="description" placeholder="Brief summary of products and offerings..."></textarea>
           <mat-error *ngIf="shopForm.get('description')?.hasError('required')">Description is required</mat-error>
         </mat-form-field>
+
+        <app-hours-editor
+          [modeEnabled]="true"
+          [hoursMode]="hoursMode"
+          [openingHours]="openingHours"
+          [exceptions]="exceptions"
+          (hoursModeChange)="hoursMode = $event"
+          (openingHoursChange)="openingHours = $event"
+          (exceptionsChange)="exceptions = $event"
+        ></app-hours-editor>
 
         <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-btn" [disabled]="shopForm.invalid">
           <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add_business' }}</mat-icon>

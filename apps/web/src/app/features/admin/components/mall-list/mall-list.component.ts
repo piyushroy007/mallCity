@@ -25,10 +25,23 @@ export class MallAdminListComponent implements AfterViewInit {
     return this._mallList;
   }
 
+  private _presetCounter = 0;
+  @Input() set presetStatusFilter(value: {
+    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    nonce: number;
+  } | null) {
+    if (value && value.nonce !== this._presetCounter) {
+      this._presetCounter = value.nonce;
+      this.statusFilter = value.status;
+      this.applyFilter(true);
+    }
+  }
+
   @Output() editMall = new EventEmitter<MallDTO>();
   @Output() manageFloors = new EventEmitter<MallDTO>();
   @Output() toggleArchive = new EventEmitter<MallDTO>();
   @Output() reopenMall = new EventEmitter<MallDTO>();
+  @Output() publishMall = new EventEmitter<MallDTO>();
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -78,6 +91,10 @@ export class MallAdminListComponent implements AfterViewInit {
 
   handleReopen(mall: MallDTO): void {
     this.reopenMall.emit(mall);
+  }
+
+  handlePublish(mall: MallDTO): void {
+    this.publishMall.emit(mall);
   }
 
   getImageUrl(path?: string): string {

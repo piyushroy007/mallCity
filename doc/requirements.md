@@ -74,13 +74,13 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, cycle validation APIs, and Admin `CategoriesComponent` UI with synonyms, cycle blocking, and safe retirement implemented (MC-018/MC-027) | Implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[], occupied-level guard blocks unsafe removal with 409 Conflict, and Admin `FloorsComponent` UI is implemented (MC-026) | Implemented |
-| A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
+| A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, `hoursMode` override/inherit APIs, and reusable Admin `HoursEditorComponent` across Malls & Outlets implemented (MC-021/MC-062) | Implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single-mall CSV/XLSX template export (`exceljs`), dry-run row validation (`CREATE`/`UPDATE`/`UNCHANGED`/`ERROR` with row error CSV export), idempotent upsert by `(mallId, externalKey)`, `IMPORT_COMMIT` audit trail, and Admin `ImportComponent` UI implemented (MC-033) | Implemented |
 | A21 | Temporary closures | V1 | Mall and Shop closure status (`TEMPORARILY_CLOSED`), `closureReason`, `reopenAt`, public closure notice banners, and one-click Admin Reopen preserving weekly hours implemented across backend & Admin/Public UI (MC-031) | Implemented |
 | A22 | Admin activity history | V1 | `AuditLogModel`, secret-scrubbing audit recording on City/Mall/Category/Brand/Shop mutations, admin-only `GET /api/v1/audit-logs`, and Admin `ActivityComponent` filterable history view implemented (MC-032) | Implemented |
 | A23 | Brand management | V1 | Brand CRUD, Shop.brandId, defaultCategoryIds APIs, and Admin `BrandsComponent` UI with shared profile editing & archive/restore implemented (MC-019/MC-028) | Implemented |
-| A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
-| A25 | Draft and publish | V1 | Mall and Shop publication status lifecycle implemented on schemas/queries; admin workflow UI pending in MC-062 | Partially implemented |
+| A24 | Dashboard overview | V1 | Admin `DashboardComponent` & `GET /api/v1/admin/dashboard-summary` showing city/mall/outlet status breakdowns and verification due counts linking directly to filtered admin lists implemented (MC-062) | Implemented |
+| A25 | Draft and publish | V1 | Mall & Shop `DRAFT` lifecycle, incomplete draft publish guards, and Admin one-click `Publish` + Draft filter workflow implemented (MC-062) | Implemented |
 | A26 | Offering assignment | V1 | Shop schema/API validates per-offering category+audiences and mall floorCodes, and Admin `StoresComponent` edits per-row category + MEN/WOMEN/KIDS audiences + multi-floor assignment (MC-020/MC-029) | Implemented |
 
 ### Shared release requirements

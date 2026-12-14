@@ -8,6 +8,7 @@ import brandRouter from './brand.router';
 import logRouter from './log.router';
 import auditLogRouter from './audit-log.router';
 import importRouter from './import.router';
+import adminOpsRouter from './admin-ops.router';
 import healthRouter from './health.router';
 
 const router = Router();
@@ -15,6 +16,7 @@ const router = Router();
 // API V1 Routes
 router.use('/v1/auth', authRouter);
 router.use('/v1/admin', authRouter); // backward compatibility alias for auth
+router.use('/v1/admin', adminOpsRouter);
 router.use('/v1/city', cityRouter);
 router.use('/v1/cities', cityRouter);
 router.use('/v1/mall', mallRouter);
