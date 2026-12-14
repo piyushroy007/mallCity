@@ -291,6 +291,14 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Phase & status:** Admin operations (`MC-029` Done).
 - **Decisions:** Upgraded `ShopService`, NgRx `adminShops` state (`getAdminShopList`, `updateShop`, `archiveShop`, `restoreShop` using `sameEntityId`), `StoresComponent`, and `StoreAdminListComponent` to support outlet creation/editing/moving across malls, automatic floor pruning when moving malls, shared `brandId` selection, dynamic per-row `offerings` (`categoryId` + `MEN`/`WOMEN`/`KIDS`), `shopNumber`/`zone`/`contact` fields, and `shop.validator.ts` `$hasFile` update support.
 - **Changes:** Updated `apps/api/src/validators/shop.validator.ts`, `apps/web/src/app/core/services/shop.service.ts`, `apps/web/src/app/shared/store/app.{model,state,selector,action,reducers,effects}.ts`, `apps/web/src/app/features/admin/components/stores/stores.component.{ts,html,scss}`, `apps/web/src/app/features/admin/components/store-list/store-list.component.{ts,html,scss}`; added `/api/v1/shop` CRUD & validation in `e2e/fixtures/mock-api.ts`; added `e2e/admin-outlets.spec.ts`.
-- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (12/12 Playwright Chrome specs passing, including `E2E-A11`–`A13`, `A15`, `A26`) passed cleanly.
+- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (12/12 Playwright Chrome specs passing, including `E2E-A11`–`A13`, `A15`, `A26`) passed cleanly in `45f9587`.
 - **Blockers & next step:** Next: `MC-030` (Archive and restore outlets UI).
+
+## 2026-12-14 — MC-030 · Admin Archive and Restore Outlets UI
+
+- **Phase & status:** Admin operations (`MC-030` Done).
+- **Decisions:** Added two-step inline confirmation (`Archive` -> `Confirm` / `Cancel`) and `Restore` actions on `StoreAdminListComponent` wired to `StoresComponent` (`archiveShop`/`restoreShop` NgRx actions), paired with the `Archived` status filter pill and resetting edit mode if an edited outlet is archived.
+- **Changes:** Updated `apps/web/src/app/features/admin/components/store-list/store-list.component.{ts,html}` and `apps/web/src/app/features/admin/components/stores/stores.component.{ts,html}`; added `e2e/admin-archive-restore.spec.ts` testing confirmation cancel/accept, public directory removal, `Archived` filter restore to `ACTIVE`, and `DRAFT` prior-status preservation.
+- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (13/13 Playwright Chrome specs passing, including `E2E-A14`) passed cleanly.
+- **Blockers & next step:** Next: `MC-031` (Temporary closure UI).
 - **Blockers & next step:** Next: `MC-029` (Admin Outlet edit, move, image upload & offerings assignment UI).

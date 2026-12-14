@@ -144,17 +144,70 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef class="text-end pe-3">Actions</th>
         <td mat-cell *matCellDef="let element" class="text-end pe-3">
-          <button
-            type="button"
-            mat-stroked-button
-            color="primary"
-            (click)="handleEdit(element)"
-            class="action-btn"
-            [attr.aria-label]="'Edit outlet ' + element.name"
-          >
-            <mat-icon class="me-1">edit</mat-icon>
-            <span>Edit</span>
-          </button>
+          <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="handleEdit(element)"
+              class="action-btn"
+              [attr.aria-label]="'Edit outlet ' + element.name"
+            >
+              <mat-icon class="me-1">edit</mat-icon>
+              <span>Edit</span>
+            </button>
+
+            <button
+              *ngIf="element.status === 'ARCHIVED'"
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="handleRestore(element)"
+              class="action-btn"
+              [attr.aria-label]="'Restore outlet ' + element.name"
+            >
+              <mat-icon class="me-1">restore_from_trash</mat-icon>
+              <span>Restore</span>
+            </button>
+
+            <ng-container *ngIf="element.status !== 'ARCHIVED'">
+              <button
+                *ngIf="pendingArchiveId !== entityId(element)"
+                type="button"
+                mat-stroked-button
+                color="warn"
+                (click)="promptArchive(element)"
+                class="action-btn"
+                [attr.aria-label]="'Archive outlet ' + element.name"
+              >
+                <mat-icon class="me-1">archive</mat-icon>
+                <span>Archive</span>
+              </button>
+
+              <ng-container *ngIf="pendingArchiveId === entityId(element)">
+                <button
+                  type="button"
+                  mat-flat-button
+                  color="warn"
+                  (click)="confirmArchive(element)"
+                  class="action-btn"
+                  [attr.aria-label]="'Confirm archive outlet ' + element.name"
+                >
+                  <mat-icon class="me-1">check</mat-icon>
+                  <span>Confirm</span>
+                </button>
+                <button
+                  type="button"
+                  mat-stroked-button
+                  (click)="cancelArchive()"
+                  class="action-btn"
+                  [attr.aria-label]="'Cancel archive outlet ' + element.name"
+                >
+                  <span>Cancel</span>
+                </button>
+              </ng-container>
+            </ng-container>
+          </div>
         </td>
       </ng-container>
 

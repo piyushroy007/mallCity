@@ -24,9 +24,11 @@ import {
   addShop,
   addShopFailure,
   addShopSuccess,
+  archiveShop,
   getAdminCityList,
   getAdminMallList,
   getAdminShopList,
+  restoreShop,
   updateShop,
   updateShopFailure,
   updateShopSuccess,
@@ -435,6 +437,21 @@ export class StoresComponent implements OnInit, OnDestroy {
     } else {
       this.store.dispatch(addShop({ formData }));
     }
+  }
+
+  onArchiveShop(shop: ShopDTO): void {
+    const id = shop.id || shop._id;
+    if (!id) return;
+    if (this.editingShopId === id) {
+      this.resetForm();
+    }
+    this.store.dispatch(archiveShop({ shopId: id }));
+  }
+
+  onRestoreShop(shop: ShopDTO): void {
+    const id = shop.id || shop._id;
+    if (!id) return;
+    this.store.dispatch(restoreShop({ shopId: id }));
   }
 
   ngOnDestroy(): void {

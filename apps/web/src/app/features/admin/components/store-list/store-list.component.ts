@@ -34,6 +34,10 @@ export class StoreAdminListComponent implements AfterViewInit {
   }
 
   @Output() editShop = new EventEmitter<ShopDTO>();
+  @Output() archiveShop = new EventEmitter<ShopDTO>();
+  @Output() restoreShop = new EventEmitter<ShopDTO>();
+
+  pendingArchiveId: string | null = null;
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -70,8 +74,31 @@ export class StoreAdminListComponent implements AfterViewInit {
     this.applyFilter(true);
   }
 
+  entityId(shop: ShopDTO): string {
+    return shop.id || shop._id || '';
+  }
+
   handleEdit(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
     this.editShop.emit(shop);
+  }
+
+  promptArchive(shop: ShopDTO): void {
+    this.pendingArchiveId = this.entityId(shop) || null;
+  }
+
+  cancelArchive(): void {
+    this.pendingArchiveId = null;
+  }
+
+  confirmArchive(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
+    this.archiveShop.emit(shop);
+  }
+
+  handleRestore(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
+    this.restoreShop.emit(shop);
   }
 
   floorsLabel(shop: ShopDTO): string {

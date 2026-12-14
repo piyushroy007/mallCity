@@ -4,6 +4,8 @@
     <app-store-admin-list
       [storeListInput]="(shops$ | async) || []"
       (editShop)="onEditShop($event)"
+      (archiveShop)="onArchiveShop($event)"
+      (restoreShop)="onRestoreShop($event)"
     ></app-store-admin-list>
   </div>
 

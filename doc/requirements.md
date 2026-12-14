@@ -69,7 +69,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A11 | Add shop | V1 | Create form and POST | Implemented |
 | A12 | List shops | V1 | Admin table | Implemented |
 | A13 | Edit or move shop | V1 | API PUT/PATCH /shops/:shopId validates floorCodes and supports moving malls, and Admin `StoresComponent` / `StoreAdminListComponent` support editing details, floors, offerings, and moving outlets between malls (MC-020/MC-029) | Implemented |
-| A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility (MC-020); admin UI pending in MC-030 | Partially implemented |
+| A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility, and Admin `StoreAdminListComponent` / `StoresComponent` provide inline archive confirmation, Trash (`Archived`) filter, and prior-status restoration (MC-020/MC-030) | Implemented |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, cycle validation APIs, and Admin `CategoriesComponent` UI with synonyms, cycle blocking, and safe retirement implemented (MC-018/MC-027) | Implemented |
