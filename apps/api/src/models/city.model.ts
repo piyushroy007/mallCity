@@ -9,26 +9,12 @@ import {
   normalizeCountryCode,
   normalizeSlug,
 } from '@mallcity/shared';
+import { geoPointSchema } from './common.schemas';
 
 export interface CityDocument extends Document, Omit<CityDTO, 'id' | '_id'> {
   stateKey: string;
   normalizedAliases: string[];
 }
-
-const geoPointSchema = new Schema(
-  {
-    type: {
-      type: String,
-      enum: ['Point'],
-      required: true,
-    },
-    coordinates: {
-      type: [Number],
-      required: true,
-    },
-  },
-  { _id: false },
-);
 
 const citySchema = new Schema<CityDocument>(
   {

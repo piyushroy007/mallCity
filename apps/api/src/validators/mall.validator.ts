@@ -1,16 +1,91 @@
 import Joi from 'joi';
+import { CATALOG_STATUSES } from '@mallcity/shared';
+import {
+  addressDetailsSchema,
+  contactSchema,
+  geoPointSchema,
+  slugRule,
+  verificationSchema,
+} from './common.validator';
+
+const floorItemSchema = Joi.object({
+  code: Joi.string().required().trim().uppercase(),
+  name: Joi.string().required().trim(),
+  order: Joi.number().integer().required(),
+});
+
+const statusValues = Object.values(CATALOG_STATUSES);
+const venueValues = ['MALL', 'SHOPPING_COMPLEX', 'HIGH_STREET', 'MARKET'];
+const coverageValues = ['unknown', 'partial', 'verified'];
+
+export const listMallsSchema = Joi.object({
+  query: Joi.object({
+    cityId: Joi.string().optional().trim().allow(''),
+    city: Joi.string().optional().trim().allow(''),
+    cityCode: Joi.number().integer().optional(),
+    includeUnpublished: Joi.boolean().optional(),
+  }).optional(),
+});
 
 export const createMallSchema = Joi.object({
   body: Joi.object({
     name: Joi.string().required().trim(),
+    slug: slugRule.optional(),
     cityId: Joi.string().optional().trim().allow(''),
     city: Joi.string().optional().trim().allow(''),
     cityCode: Joi.number().integer().optional(),
     description: Joi.string().required(),
-    noOffloor: Joi.number().integer().min(1).required(),
-    address: Joi.string().required(),
+    noOffloor: Joi.number().integer().min(1).optional(),
+    floors: Joi.array().items(floorItemSchema).min(1).optional(),
+    address: Joi.string().optional().trim().allow(''),
+    addressDetails: addressDetailsSchema.optional(),
+    location: geoPointSchema.optional(),
+    contact: contactSchema.optional(),
+    website: Joi.string().uri({ scheme: ['http', 'https'] }).optional().trim().allow(''),
     mallImg: Joi.string().optional().allow(''),
+    images: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    venueType: Joi.string().valid(...venueValues).optional(),
+    facilities: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    status: Joi.string().valid(...statusValues).optional(),
+    closureReason: Joi.string().optional().trim().allow(''),
+    reopenAt: Joi.date().optional(),
+    verification: verificationSchema.optional(),
+    coverage: Joi.string().valid(...coverageValues).optional(),
   })
     .or('cityId', 'city', 'cityCode')
+    .or('noOffloor', 'floors')
+    .or('address', 'addressDetails')
+    .required(),
+});
+
+export const updateMallSchema = Joi.object({
+  params: Joi.object({
+    mallId: Joi.string().required(),
+  }).required(),
+  body: Joi.object({
+    name: Joi.string().optional().trim(),
+    slug: slugRule.optional(),
+    cityId: Joi.string().optional().trim().allow(''),
+    city: Joi.string().optional().trim().allow(''),
+    cityCode: Joi.number().integer().optional(),
+    description: Joi.string().optional(),
+    noOffloor: Joi.number().integer().min(1).optional(),
+    floors: Joi.array().items(floorItemSchema).min(1).optional(),
+    address: Joi.string().optional().trim(),
+    addressDetails: addressDetailsSchema.optional(),
+    location: geoPointSchema.allow(null).optional(),
+    contact: contactSchema.optional(),
+    website: Joi.string().uri({ scheme: ['http', 'https'] }).optional().trim().allow(''),
+    mallImg: Joi.string().optional().allow(''),
+    images: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    venueType: Joi.string().valid(...venueValues).optional(),
+    facilities: Joi.array().items(Joi.string().trim().min(1)).optional(),
+    status: Joi.string().valid(...statusValues).optional(),
+    closureReason: Joi.string().optional().trim().allow('', null),
+    reopenAt: Joi.date().allow(null).optional(),
+    verification: verificationSchema.optional(),
+    coverage: Joi.string().valid(...coverageValues).optional(),
+  })
+    .min(1)
     .required(),
 });

@@ -78,7 +78,7 @@ Audit of current source models (`apps/api/src/models/`) and shared DTOs (`packag
 | Entity | Canonical primary key | Parent reference | Retained transition display fields | Known baseline gaps addressed in MC-006 / MC-016–022 |
 |---|---|---|---|---|
 | `City` | `_id` (`id: string` in DTO) | — | `cityCode: number` (legacy lookup/admin key) | `MC-016` added `displayName`, `aliases`, `slug`, `countryCode`, `timezone`, optional GeoJSON `center`, `isActive`, and internal `stateKey`/`normalizedAliases` with conflict checks and child sync. |
-| `Mall` | `_id` (`id: string` in DTO) | `cityId: ObjectId` → `City._id` | `city: string`, `cityCode: number` (synced from `City`) | Previously stored no `cityId`, queried unindexed `city` regex, and bypassed Joi validation in router; structured `address`, `floors[]`, `slug`, `status`, `openingHours`, `verification`, `coverage` follow in `MC-017` and `MC-021`. |
+| `Mall` | `_id` (`id: string` in DTO) | `cityId: ObjectId` → `City._id` | `city: string`, `cityCode: number` (synced from `City`) | `MC-017` added `slug`, structured `addressDetails` + `address` sync, ordered unique `floors[]` + `noOffloor` sync, `location` GeoJSON, `contact`, `website`, `images[]`, `venueType`, `facilities`, `status`/`previousStatus`, `verification`, and `coverage`. `openingHours` and `exceptions` follow in `MC-021`. |
 | `Shop` | `_id` (`id: string` in DTO) | `mallId: ObjectId` → `Mall._id` | `mallName: string`, `city: string` (synced from `Mall` / `City`) | Previously stored `mallId` as optional `String`, allowed cross-city name collisions in admin form lookup, and defaulted `rating` to `4.5`; `brandId`, `offerings[]`, `floorCodes[]`, `status`, `hoursMode`, and removing synthetic `rating` defaults follow in `MC-018`–`MC-020`. |
 | `User` | `_id` (`id: string` in DTO) | — | — | Registration role restriction (`MC-066`) tracked separately. |
 
@@ -90,5 +90,5 @@ Audit of current source models (`apps/api/src/models/`) and shared DTOs (`packag
 4. **Safe backfill & rollback**: Use `npm run migrate:relationships -- --dry-run` to inventory counts, detect ambiguous parent matches (e.g., duplicate `mallName` across cities or conflicting `cityCode` vs `city`) and flag unresolved links before running `--apply` (which writes a rollback manifest) or `--rollback <manifest>`.
 5. **Baseline indexes added for common queries**:
    - `cities`: `{ cityCode: 1 }` (unique), `{ countryCode: 1, stateKey: 1, slug: 1 }` (partial unique), `{ normalizedAliases: 1 }`, `{ isActive: 1, name: 1 }`, `{ name: 1, state: 1 }`, `{ center: '2dsphere' }` (sparse).
-   - `malls`: `{ cityId: 1, name: 1 }` (primary city listing + name sort), `{ city: 1, name: 1 }` (transition), `{ cityCode: 1 }`.
+   - `malls`: `{ cityId: 1, slug: 1 }` (partial unique), `{ cityId: 1, status: 1, name: 1, _id: 1 }`, `{ cityId: 1, name: 1 }`, `{ city: 1, name: 1 }`, `{ cityCode: 1 }`, `{ location: '2dsphere' }` (sparse).
    - `shops`: `{ mallId: 1, name: 1 }` (primary mall directory + name sort), `{ mallId: 1, floorNo: 1, name: 1 }`, `{ mallId: 1, shopType: 1, name: 1 }`, `{ city: 1, name: 1 }` (transition), `{ floorNo: 1 }`, `{ shopType: 1 }`.

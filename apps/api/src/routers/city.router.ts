@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as cityController from '../controllers/city.controller';
+import * as mallController from '../controllers/mall.controller';
 import { validate } from '../middlewares/validate.middleware';
 import {
   createCitySchema,
@@ -18,6 +19,7 @@ router.get('/indianCities', cityController.getIndianCities);
 router.get('/indianCities/state/:state', cityController.getIndianCitiesByState);
 router.get('/indianCities/district/:district', cityController.getIndianCitiesByDistrict);
 
+router.get('/:cityId/malls', mallController.getMallsByCity);
 router.get('/:cityId', cityController.getOneCity);
 router.put('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);
 router.patch('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);

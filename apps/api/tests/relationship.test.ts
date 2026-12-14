@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Types } from 'mongoose';
 import { CityModel } from '../src/models/city.model';
-import { MallModel } from '../src/models/mall.model';
+import { MallDocument, MallModel } from '../src/models/mall.model';
 import { ShopModel } from '../src/models/shop.model';
 import {
   buildMallFilter,
@@ -377,16 +377,19 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     const cities = [gurgaonDoc, bengaluruDoc];
     gurgaonDoc.save = async () => gurgaonDoc;
     bengaluruDoc.save = async () => bengaluruDoc;
-    const malls: Array<Record<string, unknown>> = [
-      {
-        _id: mallId,
-        id: mallId.toHexString(),
-        cityId: gurgaonId,
-        name: 'Ambience Mall',
-        city: 'Gurgaon',
-        cityCode: 101,
-      },
-    ];
+    const ambienceMallDoc = new MallModel({
+      _id: mallId,
+      cityId: gurgaonId,
+      name: 'Ambience Mall',
+      city: 'Gurgaon',
+      cityCode: 101,
+      description: 'Flagship mall',
+      noOffloor: 4,
+      address: 'NH 48',
+      mallImg: 'assets/images/m1.jpg',
+    });
+    ambienceMallDoc.save = async () => ambienceMallDoc;
+    const malls: MallDocument[] = [ambienceMallDoc];
     const shops: Array<Record<string, unknown>> = [
       {
         _id: shopId,
@@ -403,9 +406,11 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     const origCityFind = CityModel.find;
     const origCityFindByIdAndUpdate = CityModel.findByIdAndUpdate;
     const origMallFind = MallModel.find;
+    const origMallFindOne = MallModel.findOne;
     const origMallFindById = MallModel.findById;
     const origMallFindByIdAndUpdate = MallModel.findByIdAndUpdate;
     const origMallUpdateMany = MallModel.updateMany;
+    const origShopFind = ShopModel.find;
     const origShopUpdateMany = ShopModel.updateMany;
 
     t.after(() => {
@@ -414,9 +419,11 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
       CityModel.find = origCityFind;
       CityModel.findByIdAndUpdate = origCityFindByIdAndUpdate;
       MallModel.find = origMallFind;
+      MallModel.findOne = origMallFindOne;
       MallModel.findById = origMallFindById;
       MallModel.findByIdAndUpdate = origMallFindByIdAndUpdate;
       MallModel.updateMany = origMallUpdateMany;
+      ShopModel.find = origShopFind;
       ShopModel.updateMany = origShopUpdateMany;
     });
 
@@ -439,7 +446,11 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     };
 
     (MallModel as unknown as Record<string, unknown>).find = (query: Record<string, unknown>) =>
-      makeQueryResult(malls.filter((m) => matchesCondition(m, query)));
+      makeQueryResult(
+        malls.filter((m) => matchesCondition(m as unknown as Record<string, unknown>, query)),
+      );
+    (MallModel as unknown as Record<string, unknown>).findOne = async (query: Record<string, unknown>) =>
+      malls.find((m) => matchesCondition(m as unknown as Record<string, unknown>, query)) ?? null;
     (MallModel as unknown as Record<string, unknown>).findById = async (id: unknown) =>
       malls.find((m) => String(m._id) === String(id)) ?? null;
     (MallModel as unknown as Record<string, unknown>).findByIdAndUpdate = async (
@@ -457,7 +468,7 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     ) => {
       let modifiedCount = 0;
       for (const mall of malls) {
-        if (matchesCondition(mall, query)) {
+        if (matchesCondition(mall as unknown as Record<string, unknown>, query)) {
           Object.assign(mall, update.$set);
           modifiedCount++;
         }
@@ -499,7 +510,11 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
 
     // Canonical filter helpers still locate children under renamed city/mall.
     const mallFilter = await buildMallFilter({ city: 'Gurugram' });
-    assert.equal(malls.filter((m) => matchesCondition(m, mallFilter)).length, 1);
+    assert.equal(
+      malls.filter((m) => matchesCondition(m as unknown as Record<string, unknown>, mallFilter))
+        .length,
+      1,
+    );
 
     const shopFilter = await buildShopFilter({ city: 'Gurugram' });
     assert.equal(shops.filter((s) => matchesCondition(s, shopFilter)).length, 1);
@@ -518,20 +533,29 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     assert.equal(resolvedMall.mall.name, 'Ambience Mall Gurugram');
 
     // Ambiguous mallName across two cities rejects without city qualifier, succeeds with city qualifier.
-    malls.push({
+    const centralBengaluru = new MallModel({
       _id: new Types.ObjectId(),
       cityId: bengaluruId,
       name: 'Central Mall',
       city: 'Bengaluru',
       cityCode: 102,
+      description: 'Bengaluru mall',
+      noOffloor: 3,
+      address: 'MG Road',
+      mallImg: 'assets/images/m1.jpg',
     });
-    const gurgaonCentral = {
+    malls.push(centralBengaluru);
+    const gurgaonCentral = new MallModel({
       _id: new Types.ObjectId(),
       cityId: gurgaonId,
       name: 'Central Mall',
       city: 'Gurugram',
       cityCode: 109,
-    };
+      description: 'Gurugram mall',
+      noOffloor: 3,
+      address: 'Sector 25',
+      mallImg: 'assets/images/m1.jpg',
+    });
     malls.push(gurgaonCentral);
 
     await assert.rejects(

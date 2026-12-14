@@ -24,7 +24,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-014 | Product scope and test plan | All | Done |
 | MC-015 | Model and relationship review | MC-006 | Done |
 | MC-016 | City schema | P02–03 | Done |
-| MC-017 | Mall schema | P06–08 | To do |
+| MC-017 | Mall schema | P06–08 | Done |
 | MC-018 | Categories | P11–12 | To do |
 | MC-019 | Brands | P20 | To do |
 | MC-020 | Shop model | A13–14 | To do |
@@ -240,7 +240,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-043 | To do | Paused after shared theme and homepage (MC-068); remaining layouts and ad slots resume after data foundation. |
 | 2026-12-14 | MC-015 | Done | Audited models/DTOs and documented canonical City/Mall/Shop keys, transition rules, and indexes in [database.md](database.md). |
 | 2026-12-14 | MC-006 | Done | Added canonical ObjectId refs, rename propagation, migration backfill/rollback script, and rehearsal tests in 64b1004 (3/3 pass); live mongod explain pending. |
-| 2026-12-14 | MC-016 | Done | Added City displayName, aliases, slug, countryCode, timezone, GeoJSON center, isActive, city service, /api/v1/cities alias, and 5 City tests (8/8 test:api pass, full build pass). |
+| 2026-12-14 | MC-016 | Done | Added City displayName, aliases, slug, countryCode, timezone, GeoJSON center, isActive, city service, /api/v1/cities alias, and 5 City tests in bb4800f (8/8 test:api pass, full build pass). |
+| 2026-12-14 | MC-017 | Done | Added Mall structured addressDetails, ordered unique floors[], location/directionsUrl, contact, images[], lifecycle status, verification, coverage, occupied-floor guard, overview API, and 5 Mall tests (13/13 test:api pass, full build pass). |
 
 ## Template for future tasks
 

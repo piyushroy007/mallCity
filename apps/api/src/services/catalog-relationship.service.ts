@@ -1,6 +1,21 @@
 import httpStatus from 'http-status';
 import { Types } from 'mongoose';
-import { GeoPointDTO, normalizeCityText, normalizeSlug } from '@mallcity/shared';
+import {
+  CATALOG_STATUSES,
+  CatalogAddressDTO,
+  CatalogContactDTO,
+  CatalogCoverage,
+  CatalogStatus,
+  CatalogVerificationDTO,
+  GeoPointDTO,
+  MallFloorDTO,
+  normalizeAndSortFloors,
+  normalizeCityText,
+  normalizeFloorCode,
+  normalizeSlug,
+  PUBLIC_VISIBLE_STATUSES,
+  VenueType,
+} from '@mallcity/shared';
 import { CityDocument, CityModel } from '../models/city.model';
 import { MallDocument, MallModel } from '../models/mall.model';
 import { ShopModel } from '../models/shop.model';
@@ -32,13 +47,27 @@ export interface CityUpdateInput {
 
 export interface MallUpdateInput {
   name?: string;
+  slug?: string;
   cityId?: string;
   city?: string;
   cityCode?: number;
   description?: string;
   noOffloor?: number;
+  floors?: MallFloorDTO[];
   address?: string;
+  addressDetails?: CatalogAddressDTO;
+  location?: GeoPointDTO | null;
+  contact?: CatalogContactDTO;
+  website?: string;
   mallImg?: string;
+  images?: string[];
+  venueType?: VenueType;
+  facilities?: string[];
+  status?: CatalogStatus;
+  closureReason?: string | null;
+  reopenAt?: Date | string | null;
+  verification?: CatalogVerificationDTO;
+  coverage?: CatalogCoverage;
 }
 
 /** Escape regex metacharacters before building case-insensitive MongoDB patterns. */
@@ -320,7 +349,8 @@ export async function updateCityAndSyncChildren(
 }
 
 /**
- * Update a Mall (including optional City reassignment) and propagate display fields to child shops.
+ * Update a Mall (including optional City reassignment, floor guard, and lifecycle tracking)
+ * and propagate display fields to child shops.
  */
 export async function updateMallAndSyncChildren(
   mallId: string,
@@ -336,25 +366,127 @@ export async function updateMallAndSyncChildren(
     throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
   }
 
-  const patch: Record<string, unknown> = { ...updateData };
   if (updateData.cityId || updateData.cityCode !== undefined || updateData.city) {
     const targetCity = await resolveCityReference({
       cityId: updateData.cityId,
       cityCode: updateData.cityCode,
       city: updateData.city,
     });
-    patch.cityId = targetCity._id;
-    patch.city = targetCity.name;
-    patch.cityCode = targetCity.cityCode;
+    existing.cityId = targetCity._id as Types.ObjectId;
+    existing.city = targetCity.name;
+    existing.cityCode = targetCity.cityCode;
   }
 
-  const updated = await MallModel.findByIdAndUpdate(objectId, patch, {
-    new: true,
-    runValidators: true,
-  });
-  if (!updated) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
+  if (updateData.floors !== undefined) {
+    const { floors, duplicateCodes } = normalizeAndSortFloors(updateData.floors);
+    if (duplicateCodes.length > 0) {
+      throw new ApiError(
+        httpStatus.BAD_REQUEST,
+        `Duplicate floor codes are not allowed within a mall: ${duplicateCodes.join(', ')}`,
+      );
+    }
+    const nextCodes = new Set(floors.map((floor) => floor.code));
+    const childShops = await ShopModel.find({
+      mallId: { $in: [existing._id, existing._id.toString()] },
+    })
+      .select('floorNo floorCodes status')
+      .lean();
+
+    const occupiedRemoved = new Set<string>();
+    for (const shop of childShops) {
+      const shopRecord = shop as unknown as {
+        floorNo?: string;
+        floorCodes?: string[];
+        status?: CatalogStatus;
+      };
+      if (
+        shopRecord.status === CATALOG_STATUSES.ARCHIVED ||
+        shopRecord.status === CATALOG_STATUSES.PERMANENTLY_CLOSED
+      ) {
+        continue;
+      }
+      const refs =
+        Array.isArray(shopRecord.floorCodes) && shopRecord.floorCodes.length > 0
+          ? shopRecord.floorCodes
+          : shopRecord.floorNo
+            ? [shopRecord.floorNo]
+            : [];
+      for (const ref of refs) {
+        const normalizedRef = normalizeFloorCode(ref);
+        if (normalizedRef && !nextCodes.has(normalizedRef)) {
+          occupiedRemoved.add(normalizedRef);
+        }
+      }
+    }
+
+    if (occupiedRemoved.size > 0) {
+      throw new ApiError(
+        httpStatus.CONFLICT,
+        `Cannot remove occupied floor(s): ${Array.from(occupiedRemoved).sort().join(', ')}`,
+      );
+    }
+
+    existing.floors = floors;
+    existing.noOffloor = floors.length;
+  } else if (updateData.noOffloor !== undefined) {
+    existing.noOffloor = updateData.noOffloor;
   }
+
+  if (updateData.name !== undefined) existing.name = updateData.name;
+  if (updateData.slug !== undefined) existing.slug = updateData.slug;
+  if (updateData.description !== undefined) existing.description = updateData.description;
+  if (updateData.address !== undefined) existing.address = updateData.address;
+  if (updateData.addressDetails !== undefined) existing.addressDetails = updateData.addressDetails;
+  if (updateData.location === null) {
+    existing.location = undefined;
+  } else if (updateData.location !== undefined) {
+    existing.location = updateData.location;
+  }
+  if (updateData.contact !== undefined) existing.contact = updateData.contact;
+  if (updateData.website !== undefined) existing.website = updateData.website;
+  if (updateData.mallImg !== undefined) existing.mallImg = updateData.mallImg;
+  if (updateData.images !== undefined) existing.images = updateData.images;
+  if (updateData.venueType !== undefined) existing.venueType = updateData.venueType;
+  if (updateData.facilities !== undefined) existing.facilities = updateData.facilities;
+  if (updateData.verification !== undefined) existing.verification = updateData.verification;
+  if (updateData.coverage !== undefined) existing.coverage = updateData.coverage;
+  if (updateData.closureReason === null) {
+    existing.closureReason = undefined;
+  } else if (updateData.closureReason !== undefined) {
+    existing.closureReason = updateData.closureReason;
+  }
+  if (updateData.reopenAt === null) {
+    existing.reopenAt = undefined;
+  } else if (updateData.reopenAt !== undefined) {
+    existing.reopenAt = updateData.reopenAt;
+  }
+
+  if (updateData.status !== undefined && updateData.status !== existing.status) {
+    if (updateData.status === CATALOG_STATUSES.ARCHIVED) {
+      existing.previousStatus = existing.status;
+    } else if (existing.status === CATALOG_STATUSES.ARCHIVED) {
+      existing.previousStatus = undefined;
+    }
+    existing.status = updateData.status;
+  }
+
+  await existing.validate();
+
+  if (existing.cityId && existing.slug) {
+    const slugConflict = await MallModel.findOne({
+      _id: { $ne: objectId },
+      cityId: existing.cityId,
+      slug: existing.slug,
+    });
+    if (slugConflict) {
+      throw new ApiError(
+        httpStatus.CONFLICT,
+        `Mall slug "${existing.slug}" already exists in ${existing.city}`,
+      );
+    }
+  }
+
+  const updated = await existing.save();
 
   const shopSyncResult = await ShopModel.updateMany(
     { mallId: { $in: [updated._id, updated._id.toString()] } },
@@ -368,14 +500,27 @@ export async function updateMallAndSyncChildren(
 }
 
 /**
- * Build a transition-safe Mongoose filter for listing Malls by cityId, cityCode, or city name.
+ * Build a transition-safe Mongoose filter for listing Malls by cityId, cityCode, city name/alias,
+ * and publication visibility.
  */
 export async function buildMallFilter(query: {
   city?: string;
   cityId?: string;
   cityCode?: number | string;
+  includeUnpublished?: boolean | string;
 }): Promise<Record<string, unknown>> {
   const clauses: Record<string, unknown>[] = [];
+  const includeUnpublished =
+    query.includeUnpublished === true || query.includeUnpublished === 'true';
+
+  if (!includeUnpublished) {
+    clauses.push({
+      $or: [
+        { status: { $in: [...PUBLIC_VISIBLE_STATUSES] } },
+        { status: { $exists: false } },
+      ],
+    });
+  }
 
   if (query.cityId) {
     const objectId = toObjectId(query.cityId);

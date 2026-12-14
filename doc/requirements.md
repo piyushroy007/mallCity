@@ -30,9 +30,9 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P03 | Type a city | V1 | API supports alias search (?q=Gurgaon), slug/alias check, and state/country disambiguation; homepage matches aliases/displayName. Full autocomplete UI in MC-034 | Partially implemented |
 | P04 | Malls by city | V1 | City query filters collection | Implemented |
 | P05 | Mall image and description | V1 | Mall fields and cards | Implemented |
-| P06 | Mall address | V1 | Mall card shows saved address | Implemented |
-| P07 | Floor count | V1 | Stored count shown on badge | Implemented |
-| P08 | Dedicated mall page | V1 | Mall click goes straight to shops | Missing |
+| P06 | Mall address | V1 | Mall card shows saved address; schema syncs structured street/locality/postalCode in addressDetails | Implemented |
+| P07 | Floor count | V1 | Stored count synced with ordered floors[] definitions and shown on badge | Implemented |
+| P08 | Dedicated mall page | V1 | API GET /malls/:mallId returns overview, ordered floors, and derived activeShopCount; Angular route pending in MC-036 | Partially implemented |
 | P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
 | P10 | Floor filtering | V1 | Fixed ground through third, text matching | Partially implemented |
 | P11 | Category filtering | V1 | Five fixed choices, one shopType | Partially implemented |
@@ -42,14 +42,14 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P15 | Shop details and contact actions | V1 | No outlet route | Missing |
 | P16 | Opening hours | V1 | No weekly schedules | Missing |
 | P17 | Open now | V1 | No time-based status | Missing |
-| P18 | Directions | V1 | No destination action | Missing |
+| P18 | Directions | V1 | Mall schema stores GeoJSON location and overview returns Google Maps directionsUrl; UI action pending in MC-042 | Partially implemented |
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
 | P20 | City-wide brand search | V1 | Homepage uses city shop names to list matching malls and filter the directory. Dedicated brand IDs pending | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
 | P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
-| P25 | Verification date | V1 | No verified timestamp | Missing |
+| P25 | Verification date | V1 | Mall verification fields added; UI and shop fields pending in MC-020/MC-063 | Partially implemented |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |
 
 ### Admin features
@@ -63,8 +63,8 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A05 | Activate or deactivate city | V1 | City schema and public filters enforce isActive; admin toggle UI pending in MC-024 | Partially implemented |
 | A06 | Add mall | V1 | Create form and POST | Implemented |
 | A07 | List malls | V1 | Admin table | Implemented |
-| A08 | Edit mall | V1 | No update route | Missing |
-| A09 | Delete or restore mall | V1 | No archive action | Missing |
+| A08 | Edit mall | V1 | API PUT/PATCH /malls/:mallId with child shop sync; admin edit UI pending in MC-025 | Partially implemented |
+| A09 | Delete or restore mall | V1 | Mall status/previousStatus lifecycle fields added; dedicated archive/restore actions pending in MC-025/MC-030 | Partially implemented |
 | A10 | Mall image upload | V1 | Multipart upload | Implemented |
 | A11 | Add shop | V1 | Create form and POST | Implemented |
 | A12 | List shops | V1 | Admin table | Implemented |
@@ -73,14 +73,14 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Categories duplicated in UI | Missing |
-| A18 | Floor management | V1 | Count plus free text | Missing |
+| A18 | Floor management | V1 | Mall schema enforces ordered unique floors[] and guards occupied levels on update; admin UI pending in MC-026 | Partially implemented |
 | A19 | Timing management | V1 | No hours editor | Missing |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | No closure state | Missing |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |
 | A23 | Brand management | V1 | No shared Brand model | Missing |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
-| A25 | Draft and publish | V1 | No publication workflow | Missing |
+| A25 | Draft and publish | V1 | Mall publication status lifecycle added on schema/queries; shop schema and workflow UI pending in MC-020/MC-062 | Partially implemented |
 | A26 | Offering assignment | V1 | Single category and free-text floor | Missing |
 
 ### Shared release requirements

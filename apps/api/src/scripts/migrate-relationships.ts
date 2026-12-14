@@ -58,6 +58,15 @@ async function reportQueryPlans(): Promise<void> {
       }).explain('executionStats'),
     },
     {
+      label: 'Mall lookup by cityId + visible status sorted by name',
+      explainPromise: MallModel.find({
+        cityId: sampleCity?._id ?? new mongoose.Types.ObjectId(),
+        status: { $in: ['ACTIVE', 'TEMPORARILY_CLOSED'] },
+      })
+        .sort({ name: 1, _id: 1 })
+        .explain('executionStats'),
+    },
+    {
       label: 'Mall lookup by cityId sorted by name',
       explainPromise: MallModel.find({
         cityId: sampleCity?._id ?? new mongoose.Types.ObjectId(),

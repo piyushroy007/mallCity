@@ -1,16 +1,6 @@
 import Joi from 'joi';
 import { isValidIanaTimezone } from '@mallcity/shared';
-
-const geoPointSchema = Joi.object({
-  type: Joi.string().valid('Point').required(),
-  coordinates: Joi.array()
-    .ordered(
-      Joi.number().min(-180).max(180).required(),
-      Joi.number().min(-90).max(90).required(),
-    )
-    .length(2)
-    .required(),
-});
+import { geoPointSchema, slugRule } from './common.validator';
 
 const timezoneRule = Joi.string()
   .trim()
@@ -20,11 +10,6 @@ const timezoneRule = Joi.string()
     }
     return value;
   });
-
-const slugRule = Joi.string()
-  .trim()
-  .lowercase()
-  .pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 export const listCitiesSchema = Joi.object({
   query: Joi.object({
