@@ -1,6 +1,12 @@
 import Joi from 'joi';
 import { AUDIENCE_CODES, CATALOG_STATUSES } from '@mallcity/shared';
-import { contactSchema, slugRule, verificationSchema } from './common.validator';
+import {
+  contactSchema,
+  exceptionsSchema,
+  openingHoursSchema,
+  slugRule,
+  verificationSchema,
+} from './common.validator';
 
 const objectIdHexRule = Joi.string().trim().pattern(/^[0-9a-fA-F]{24}$/);
 const stringOrStringArray = Joi.alternatives().try(
@@ -33,6 +39,8 @@ export const listShopsSchema = Joi.object({
     audience: stringOrStringArray.optional(),
     cuisine: stringOrStringArray.optional(),
     q: Joi.string().optional().trim().allow(''),
+    openNow: Joi.boolean().optional(),
+    at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),
   }).optional(),
 });
@@ -64,6 +72,9 @@ export const createShopSchema = Joi.object({
     closureReason: Joi.string().optional().trim().allow(''),
     reopenAt: Joi.date().optional(),
     verification: verificationSchema.optional(),
+    hoursMode: Joi.string().valid('INHERIT', 'OVERRIDE').optional(),
+    openingHours: openingHoursSchema.optional(),
+    exceptions: exceptionsSchema.optional(),
   })
     .or('mallId', 'mallName')
     .or('floorNo', 'floorCodes')
@@ -101,6 +112,9 @@ export const updateShopSchema = Joi.object({
     closureReason: Joi.string().optional().trim().allow('', null),
     reopenAt: Joi.date().allow(null).optional(),
     verification: verificationSchema.optional(),
+    hoursMode: Joi.string().valid('INHERIT', 'OVERRIDE').optional(),
+    openingHours: openingHoursSchema.optional(),
+    exceptions: exceptionsSchema.optional(),
   })
     .min(1)
     .required(),

@@ -8,12 +8,16 @@ import {
   MallDTO,
   normalizeAndSortFloors,
   normalizeSlug,
+  validateDatedExceptions,
+  validateWeeklySchedule,
 } from '@mallcity/shared';
 import {
   addressDetailsSchema,
   contactSchema,
+  datedExceptionSchema,
   geoPointSchema,
   verificationSchema,
+  weekdayScheduleSchema,
 } from './common.schemas';
 
 export interface MallDocument extends Document, Omit<MallDTO, 'id' | '_id' | 'cityId'> {
@@ -151,6 +155,14 @@ const mallSchema = new Schema<MallDocument>(
       enum: ['unknown', 'partial', 'verified'],
       default: 'unknown',
     },
+    openingHours: {
+      type: [weekdayScheduleSchema],
+      default: [],
+    },
+    exceptions: {
+      type: [datedExceptionSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -231,6 +243,20 @@ mallSchema.pre('validate', function (next) {
     };
   } else if (this.contact?.website && !this.website) {
     this.website = this.contact.website;
+  }
+
+  if (Array.isArray(this.openingHours) && this.openingHours.length > 0) {
+    const errors = validateWeeklySchedule(this.openingHours);
+    if (errors.length > 0) {
+      this.invalidate('openingHours', errors.join('; '));
+    }
+  }
+
+  if (Array.isArray(this.exceptions) && this.exceptions.length > 0) {
+    const errors = validateDatedExceptions(this.exceptions);
+    if (errors.length > 0) {
+      this.invalidate('exceptions', errors.join('; '));
+    }
   }
 
   next();

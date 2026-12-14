@@ -34,6 +34,8 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
     city,
     cityId,
     brandId,
+    openNow,
+    at,
     includeUnpublished,
   } = req.query;
 
@@ -50,6 +52,11 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
     audience: parseQueryList(audience),
     cuisine: parseQueryList(cuisine),
     q: typeof q === 'string' ? q : undefined,
+    openNow:
+      typeof openNow === 'boolean' || typeof openNow === 'string'
+        ? openNow
+        : undefined,
+    at: typeof at === 'string' ? at : undefined,
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
@@ -61,9 +68,10 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
 });
 
 export const getOneShop = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { mallId, includeUnpublished } = req.query;
+  const { mallId, at, includeUnpublished } = req.query;
   const detail = await getShopDetail(req.params.shopId, {
     mallId: typeof mallId === 'string' ? mallId : undefined,
+    at: typeof at === 'string' ? at : undefined,
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished

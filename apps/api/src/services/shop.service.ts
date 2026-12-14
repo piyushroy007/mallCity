@@ -7,6 +7,7 @@ import {
   buildGoogleMapsDirectionsUrl,
   CATALOG_STATUSES,
   CreateShopDTO,
+  evaluateOpeningStatus,
   MallDTO,
   normalizeFloorCode,
   normalizeSlug,
@@ -44,7 +45,18 @@ export interface ShopListQuery {
   audience?: string | string[];
   cuisine?: string | string[];
   q?: string;
+  openNow?: boolean | string;
+  at?: string | Date;
   includeUnpublished?: boolean | string;
+}
+
+function parseEvalDate(at?: string | Date): Date {
+  if (at instanceof Date) return at;
+  if (typeof at === 'string' && at.trim()) {
+    const parsed = new Date(at);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return new Date();
 }
 
 function toStringArray(value?: string | string[]): string[] {
@@ -161,7 +173,7 @@ async function resolveBrandObjectId(brandId?: string | null): Promise<Types.Obje
  * List shops with canonical mall/city refs, exact floorCodes membership,
  * $elemMatch category + audience filtering, cuisine, and text search.
  */
-export async function listShops(query: ShopListQuery = {}): Promise<ShopDocument[]> {
+export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
   const includeUnpublished =
     query.includeUnpublished === true || query.includeUnpublished === 'true';
 
@@ -280,16 +292,79 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDocument
   const finalFilter =
     clauses.length === 0 ? {} : clauses.length === 1 ? clauses[0] : { $and: clauses };
 
-  return ShopModel.find(finalFilter).sort({ name: 1, _id: 1 });
+  const shops = await ShopModel.find(finalFilter).sort({ name: 1, _id: 1 });
+  const now = parseEvalDate(query.at);
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  const mallIds = Array.from(
+    new Set(shops.map((s) => (s.mallId ? String(s.mallId) : '')).filter(Boolean)),
+  );
+  const mallById = new Map<string, MallDTO>();
+  const timezoneByCityId = new Map<string, string>();
+
+  if (mallIds.length > 0) {
+    const malls = await MallModel.find({
+      _id: { $in: mallIds.map((id) => new Types.ObjectId(id)) },
+    });
+    for (const mall of malls) {
+      mallById.set(String(mall._id), mall.toJSON() as unknown as MallDTO);
+    }
+
+    const cityIds = Array.from(
+      new Set(
+        malls.map((m) => (m.cityId ? String(m.cityId) : '')).filter(Boolean),
+      ),
+    );
+    if (cityIds.length > 0) {
+      const cities = await CityModel.find({
+        _id: { $in: cityIds.map((id) => new Types.ObjectId(id)) },
+      })
+        .select('_id timezone')
+        .lean();
+      for (const city of cities) {
+        if (city.timezone) {
+          timezoneByCityId.set(String(city._id), city.timezone);
+        }
+      }
+    }
+  }
+
+  const enriched: ShopDTO[] = [];
+  for (const shop of shops) {
+    const dto = shop.toJSON() as unknown as ShopDTO;
+    const parentMall = dto.mallId ? mallById.get(dto.mallId) : undefined;
+    const timezone = parentMall?.cityId ? timezoneByCityId.get(parentMall.cityId) : undefined;
+    const openingStatus = evaluateOpeningStatus({
+      now,
+      timezone,
+      entityStatus: dto.status,
+      mallStatus: parentMall?.status,
+      closureReason: dto.closureReason ?? parentMall?.closureReason,
+      hoursMode: dto.hoursMode,
+      outletWeeklyHours: dto.openingHours,
+      outletExceptions: dto.exceptions,
+      mallWeeklyHours: parentMall?.openingHours,
+      mallExceptions: parentMall?.exceptions,
+    });
+    if (wantOpenNow && openingStatus.status !== 'OPEN') {
+      continue;
+    }
+    enriched.push({
+      ...dto,
+      openingStatus,
+    });
+  }
+
+  return enriched;
 }
 
 /**
  * Retrieve full shop details along with parent mall destination, directions link,
- * and optional brand details.
+ * live openingStatus, and optional brand details.
  */
 export async function getShopDetail(
   identifier: string,
-  options: { mallId?: string; includeUnpublished?: boolean | string } = {},
+  options: { mallId?: string; at?: string | Date; includeUnpublished?: boolean | string } = {},
 ): Promise<ShopDetailResponseDTO> {
   const trimmed = identifier.trim();
   const includeUnpublished =
@@ -323,22 +398,22 @@ export async function getShopDetail(
   if (!shop) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
   }
+  if (!includeUnpublished && shop.status && !PUBLIC_VISIBLE_STATUSES.includes(shop.status)) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
+  }
 
   const mall = shop.mallId ? await MallModel.findById(shop.mallId) : null;
+  if (!includeUnpublished && mall?.status && !PUBLIC_VISIBLE_STATUSES.includes(mall.status)) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
+  }
 
-  if (!includeUnpublished) {
-    if (shop.status && !PUBLIC_VISIBLE_STATUSES.includes(shop.status)) {
+  let parentTimezone: string | undefined;
+  if (mall?.cityId) {
+    const city = await CityModel.findById(mall.cityId).select('isActive timezone').lean();
+    if (!includeUnpublished && city && city.isActive === false) {
       throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
     }
-    if (mall && mall.status && !PUBLIC_VISIBLE_STATUSES.includes(mall.status)) {
-      throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
-    }
-    if (mall?.cityId) {
-      const city = await CityModel.findById(mall.cityId).select('isActive').lean();
-      if (city && city.isActive === false) {
-        throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
-      }
-    }
+    parentTimezone = city?.timezone;
   }
 
   const brand = shop.brandId ? await BrandModel.findById(shop.brandId) : null;
@@ -346,9 +421,21 @@ export async function getShopDetail(
   const mallDto = mall ? (mall.toJSON() as unknown as MallDTO) : undefined;
   const brandDto = brand ? (brand.toJSON() as unknown as BrandDTO) : undefined;
   const directionsUrl = buildGoogleMapsDirectionsUrl(mallDto?.location);
+  const openingStatus = evaluateOpeningStatus({
+    now: parseEvalDate(options.at),
+    timezone: parentTimezone,
+    entityStatus: shopDto.status,
+    mallStatus: mallDto?.status,
+    closureReason: shopDto.closureReason ?? mallDto?.closureReason,
+    hoursMode: shopDto.hoursMode,
+    outletWeeklyHours: shopDto.openingHours,
+    outletExceptions: shopDto.exceptions,
+    mallWeeklyHours: mallDto?.openingHours,
+    mallExceptions: mallDto?.exceptions,
+  });
 
   return {
-    shop: shopDto,
+    shop: { ...shopDto, openingStatus },
     ...(mallDto ? { mall: mallDto } : {}),
     ...(brandDto ? { brand: brandDto } : {}),
     ...(directionsUrl ? { directionsUrl } : {}),
@@ -517,6 +604,15 @@ export async function updateShopRecord(
     existing.reopenAt = undefined;
   } else if (input.reopenAt !== undefined) {
     existing.reopenAt = input.reopenAt;
+  }
+  if (input.hoursMode !== undefined) {
+    existing.hoursMode = input.hoursMode;
+  }
+  if (input.openingHours !== undefined) {
+    existing.openingHours = input.openingHours;
+  }
+  if (input.exceptions !== undefined) {
+    existing.exceptions = input.exceptions;
   }
 
   if (input.status !== undefined && input.status !== existing.status) {

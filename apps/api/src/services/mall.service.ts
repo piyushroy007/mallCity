@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import {
   buildGoogleMapsDirectionsUrl,
   CreateMallDTO,
+  evaluateOpeningStatus,
   MallDTO,
   normalizeSlug,
   PUBLIC_VISIBLE_STATUSES,
@@ -21,18 +22,73 @@ export interface MallListQuery {
   city?: string;
   cityId?: string;
   cityCode?: number | string;
+  openNow?: boolean | string;
+  at?: string | Date;
   includeUnpublished?: boolean | string;
 }
 
-/** List malls using canonical city filters and deterministic name + ID sorting. */
-export async function listMalls(query: MallListQuery = {}): Promise<MallDocument[]> {
+function parseEvalDate(at?: string | Date): Date {
+  if (at instanceof Date) return at;
+  if (typeof at === 'string' && at.trim()) {
+    const parsed = new Date(at);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  return new Date();
+}
+
+/** List malls using canonical city filters, deterministic sorting, openingStatus, and optional openNow. */
+export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
   const filter = await buildMallFilter(query);
-  return MallModel.find(filter).sort({ name: 1, _id: 1 });
+  const malls = await MallModel.find(filter).sort({ name: 1, _id: 1 });
+  const now = parseEvalDate(query.at);
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  const cityIds = Array.from(
+    new Set(malls.map((m) => (m.cityId ? String(m.cityId) : '')).filter(Boolean)),
+  );
+  const timezoneByCityId = new Map<string, string>();
+  if (cityIds.length > 0) {
+    const cities = await CityModel.find({
+      _id: { $in: cityIds.map((id) => new Types.ObjectId(id)) },
+    })
+      .select('_id timezone')
+      .lean();
+    for (const city of cities) {
+      if (city.timezone) {
+        timezoneByCityId.set(String(city._id), city.timezone);
+      }
+    }
+  }
+
+  const enriched: MallDTO[] = [];
+  for (const mall of malls) {
+    const dto = mall.toJSON() as unknown as MallDTO;
+    const timezone = dto.cityId ? timezoneByCityId.get(dto.cityId) : undefined;
+    const openingStatus = evaluateOpeningStatus({
+      now,
+      timezone,
+      entityStatus: dto.status,
+      closureReason: dto.closureReason,
+      mallWeeklyHours: dto.openingHours,
+      mallExceptions: dto.exceptions,
+    });
+    if (wantOpenNow && openingStatus.status !== 'OPEN') {
+      continue;
+    }
+    const directionsUrl = buildGoogleMapsDirectionsUrl(dto.location);
+    enriched.push({
+      ...dto,
+      openingStatus,
+      ...(directionsUrl ? { directionsUrl } : {}),
+    });
+  }
+
+  return enriched;
 }
 
 /**
  * Fetch a single mall overview by ObjectId or slug, verifying visibility rules
- * and returning derived activeShopCount and directionsUrl.
+ * and returning derived activeShopCount, openingStatus, and directionsUrl.
  */
 export async function getMallOverview(
   identifier: string,
@@ -40,6 +96,7 @@ export async function getMallOverview(
     cityId?: string;
     city?: string;
     cityCode?: number | string;
+    at?: string | Date;
     includeUnpublished?: boolean | string;
   } = {},
 ): Promise<MallDTO> {
@@ -78,16 +135,17 @@ export async function getMallOverview(
     throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
   }
 
-  if (!includeUnpublished) {
-    if (mall.status && !PUBLIC_VISIBLE_STATUSES.includes(mall.status)) {
+  let parentCityTimezone: string | undefined;
+  if (mall.cityId) {
+    const parentCity = await CityModel.findById(mall.cityId).select('isActive timezone').lean();
+    if (!includeUnpublished && parentCity && parentCity.isActive === false) {
       throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
     }
-    if (mall.cityId) {
-      const parentCity = await CityModel.findById(mall.cityId).select('isActive').lean();
-      if (parentCity && parentCity.isActive === false) {
-        throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
-      }
-    }
+    parentCityTimezone = parentCity?.timezone;
+  }
+
+  if (!includeUnpublished && mall.status && !PUBLIC_VISIBLE_STATUSES.includes(mall.status)) {
+    throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
   }
 
   const activeShopCount = await ShopModel.countDocuments({
@@ -100,10 +158,19 @@ export async function getMallOverview(
 
   const serialized = mall.toJSON() as unknown as MallDTO;
   const directionsUrl = buildGoogleMapsDirectionsUrl(serialized.location);
+  const openingStatus = evaluateOpeningStatus({
+    now: parseEvalDate(options.at),
+    timezone: parentCityTimezone,
+    entityStatus: serialized.status,
+    closureReason: serialized.closureReason,
+    mallWeeklyHours: serialized.openingHours,
+    mallExceptions: serialized.exceptions,
+  });
 
   return {
     ...serialized,
     activeShopCount,
+    openingStatus,
     ...(directionsUrl ? { directionsUrl } : {}),
   };
 }

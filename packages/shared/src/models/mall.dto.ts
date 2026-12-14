@@ -8,6 +8,11 @@ import {
   VenueType,
 } from './catalog.types';
 import { GeoPointDTO } from './geo.dto';
+import {
+  DatedExceptionDTO,
+  OpeningStatusDTO,
+  WeekdayScheduleDTO,
+} from './hours.dto';
 
 export interface MallDTO {
   id?: string;
@@ -52,6 +57,12 @@ export interface MallDTO {
   reopenAt?: string | Date;
   verification?: CatalogVerificationDTO;
   coverage?: CatalogCoverage;
+  /** Weekly local opening hour intervals per weekday. */
+  openingHours?: WeekdayScheduleDTO[];
+  /** Dated local holiday/special-hours exceptions. */
+  exceptions?: DatedExceptionDTO[];
+  /** Computed live opening status in the parent city timezone. */
+  openingStatus?: OpeningStatusDTO;
   /** Derived active shop count returned on overview/list reads. */
   activeShopCount?: number;
   /** Derived Google Maps directions URL using verified lat,lng coordinates. */
@@ -83,6 +94,8 @@ export interface CreateMallDTO {
   reopenAt?: string | Date;
   verification?: CatalogVerificationDTO;
   coverage?: CatalogCoverage;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
 }
 
 export interface UpdateMallDTO {
@@ -108,4 +121,6 @@ export interface UpdateMallDTO {
   reopenAt?: string | Date | null;
   verification?: CatalogVerificationDTO;
   coverage?: CatalogCoverage;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
 }

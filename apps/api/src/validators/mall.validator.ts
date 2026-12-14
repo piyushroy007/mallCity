@@ -3,7 +3,9 @@ import { CATALOG_STATUSES } from '@mallcity/shared';
 import {
   addressDetailsSchema,
   contactSchema,
+  exceptionsSchema,
   geoPointSchema,
+  openingHoursSchema,
   slugRule,
   verificationSchema,
 } from './common.validator';
@@ -23,6 +25,8 @@ export const listMallsSchema = Joi.object({
     cityId: Joi.string().optional().trim().allow(''),
     city: Joi.string().optional().trim().allow(''),
     cityCode: Joi.number().integer().optional(),
+    openNow: Joi.boolean().optional(),
+    at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),
   }).optional(),
 });
@@ -51,6 +55,8 @@ export const createMallSchema = Joi.object({
     reopenAt: Joi.date().optional(),
     verification: verificationSchema.optional(),
     coverage: Joi.string().valid(...coverageValues).optional(),
+    openingHours: openingHoursSchema.optional(),
+    exceptions: exceptionsSchema.optional(),
   })
     .or('cityId', 'city', 'cityCode')
     .or('noOffloor', 'floors')
@@ -85,6 +91,8 @@ export const updateMallSchema = Joi.object({
     reopenAt: Joi.date().allow(null).optional(),
     verification: verificationSchema.optional(),
     coverage: Joi.string().valid(...coverageValues).optional(),
+    openingHours: openingHoursSchema.optional(),
+    exceptions: exceptionsSchema.optional(),
   })
     .min(1)
     .required(),

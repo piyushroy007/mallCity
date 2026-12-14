@@ -1,4 +1,5 @@
 import { Schema } from 'mongoose';
+import { WEEKDAYS } from '@mallcity/shared';
 
 export const geoPointSchema = new Schema(
   {
@@ -68,6 +69,68 @@ export const verificationSchema = new Schema(
     },
     reviewDueAt: {
       type: Date,
+    },
+  },
+  { _id: false },
+);
+
+export const timeIntervalSchema = new Schema(
+  {
+    open: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    close: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    endsNextDay: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { _id: false },
+);
+
+export const weekdayScheduleSchema = new Schema(
+  {
+    day: {
+      type: String,
+      enum: [...WEEKDAYS],
+      required: true,
+    },
+    isClosed: {
+      type: Boolean,
+      default: false,
+    },
+    intervals: {
+      type: [timeIntervalSchema],
+      default: [],
+    },
+  },
+  { _id: false },
+);
+
+export const datedExceptionSchema = new Schema(
+  {
+    date: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    isClosed: {
+      type: Boolean,
+      default: false,
+    },
+    intervals: {
+      type: [timeIntervalSchema],
+      default: [],
+    },
+    reason: {
+      type: String,
+      trim: true,
     },
   },
   { _id: false },

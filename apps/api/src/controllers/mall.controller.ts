@@ -14,11 +14,16 @@ import {
 } from '../services/mall.service';
 
 export const getAllMalls = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { city, cityId, cityCode, includeUnpublished } = req.query;
+  const { city, cityId, cityCode, openNow, at, includeUnpublished } = req.query;
   const malls = await listMalls({
     city: typeof city === 'string' ? city : undefined,
     cityId: typeof cityId === 'string' ? cityId : undefined,
     cityCode: typeof cityCode === 'string' ? cityCode : undefined,
+    openNow:
+      typeof openNow === 'boolean' || typeof openNow === 'string'
+        ? openNow
+        : undefined,
+    at: typeof at === 'string' ? at : undefined,
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
@@ -30,7 +35,7 @@ export const getAllMalls = catchAsync(async (req: Request, res: Response): Promi
 
 export const getMallsByCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const param = req.params.cityId;
-  const { includeUnpublished } = req.query;
+  const { openNow, at, includeUnpublished } = req.query;
   const cityDoc =
     /^[0-9a-fA-F]{24}$/.test(param)
       ? await resolveCityReference({ cityId: param })
@@ -40,6 +45,11 @@ export const getMallsByCity = catchAsync(async (req: Request, res: Response): Pr
 
   const malls = await listMalls({
     cityId: cityDoc.id,
+    openNow:
+      typeof openNow === 'boolean' || typeof openNow === 'string'
+        ? openNow
+        : undefined,
+    at: typeof at === 'string' ? at : undefined,
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
@@ -49,11 +59,12 @@ export const getMallsByCity = catchAsync(async (req: Request, res: Response): Pr
 });
 
 export const getOneMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { cityId, city, cityCode, includeUnpublished } = req.query;
+  const { cityId, city, cityCode, at, includeUnpublished } = req.query;
   const overview = await getMallOverview(req.params.mallId, {
     cityId: typeof cityId === 'string' ? cityId : undefined,
     city: typeof city === 'string' ? city : undefined,
     cityCode: typeof cityCode === 'string' ? cityCode : undefined,
+    at: typeof at === 'string' ? at : undefined,
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished

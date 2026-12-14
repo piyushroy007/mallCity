@@ -7,8 +7,15 @@ import {
   normalizeFloorCode,
   normalizeSlug,
   ShopDTO,
+  validateDatedExceptions,
+  validateWeeklySchedule,
 } from '@mallcity/shared';
-import { contactSchema, verificationSchema } from './common.schemas';
+import {
+  contactSchema,
+  datedExceptionSchema,
+  verificationSchema,
+  weekdayScheduleSchema,
+} from './common.schemas';
 
 export interface ShopOfferingDocument {
   categoryId: Types.ObjectId;
@@ -167,6 +174,19 @@ const shopSchema = new Schema<ShopDocument>(
       type: verificationSchema,
       default: undefined,
     },
+    hoursMode: {
+      type: String,
+      enum: ['INHERIT', 'OVERRIDE'],
+      default: 'INHERIT',
+    },
+    openingHours: {
+      type: [weekdayScheduleSchema],
+      default: [],
+    },
+    exceptions: {
+      type: [datedExceptionSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -277,6 +297,20 @@ shopSchema.pre('validate', function (next) {
     this.contactNumber = this.contact.phone;
   } else if (this.contactNumber && !this.contact?.phone) {
     this.contact = { ...(this.contact ?? {}), phone: this.contactNumber };
+  }
+
+  if (Array.isArray(this.openingHours) && this.openingHours.length > 0) {
+    const errors = validateWeeklySchedule(this.openingHours);
+    if (errors.length > 0) {
+      this.invalidate('openingHours', errors.join('; '));
+    }
+  }
+
+  if (Array.isArray(this.exceptions) && this.exceptions.length > 0) {
+    const errors = validateDatedExceptions(this.exceptions);
+    if (errors.length > 0) {
+      this.invalidate('exceptions', errors.join('; '));
+    }
   }
 
   next();

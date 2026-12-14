@@ -7,6 +7,7 @@ import {
   CatalogCoverage,
   CatalogStatus,
   CatalogVerificationDTO,
+  DatedExceptionDTO,
   GeoPointDTO,
   MallFloorDTO,
   normalizeAndSortFloors,
@@ -15,6 +16,7 @@ import {
   normalizeSlug,
   PUBLIC_VISIBLE_STATUSES,
   VenueType,
+  WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { CityDocument, CityModel } from '../models/city.model';
 import { MallDocument, MallModel } from '../models/mall.model';
@@ -68,6 +70,8 @@ export interface MallUpdateInput {
   reopenAt?: Date | string | null;
   verification?: CatalogVerificationDTO;
   coverage?: CatalogCoverage;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
 }
 
 /** Escape regex metacharacters before building case-insensitive MongoDB patterns. */
@@ -450,6 +454,8 @@ export async function updateMallAndSyncChildren(
   if (updateData.facilities !== undefined) existing.facilities = updateData.facilities;
   if (updateData.verification !== undefined) existing.verification = updateData.verification;
   if (updateData.coverage !== undefined) existing.coverage = updateData.coverage;
+  if (updateData.openingHours !== undefined) existing.openingHours = updateData.openingHours;
+  if (updateData.exceptions !== undefined) existing.exceptions = updateData.exceptions;
   if (updateData.closureReason === null) {
     existing.closureReason = undefined;
   } else if (updateData.closureReason !== undefined) {

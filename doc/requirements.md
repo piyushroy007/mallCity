@@ -40,8 +40,8 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P13 | Shop image and description | V1 | Shop cards | Implemented |
 | P14 | Contact number | V1 | Optional card text | Implemented |
 | P15 | Shop details and contact actions | V1 | API GET /shops/:shopId returns ShopDetailResponseDTO with mall, brand, and directionsUrl (MC-020); Angular outlet route pending in MC-039 | Partially implemented |
-| P16 | Opening hours | V1 | No weekly schedules | Missing |
-| P17 | Open now | V1 | No time-based status | Missing |
+| P16 | Opening hours | V1 | Mall/Shop weekly schedules, overnight spillover, dated exceptions, and mall inheritance evaluation/APIs implemented (MC-021); UI display pending in MC-036/MC-039 | Partially implemented |
+| P17 | Open now | V1 | Timezone-aware openingStatus computation and ?openNow=true / ?at= filters implemented across /malls and /shops (MC-021); UI filter pill pending in MC-036/MC-037 | Partially implemented |
 | P18 | Directions | V1 | Mall schema stores GeoJSON location and overview returns Google Maps directionsUrl; UI action pending in MC-042 | Partially implemented |
 | P19 | Directory search and share | V1 | Mall share copies the listing URL | Partially implemented |
 | P20 | City-wide brand search | V1 | Brand schema, Shop.brandId, and GET /api/v1/cities/:cityId/brands/:brandSlug/shops implemented (MC-019/MC-020); UI integration pending in MC-040 | Partially implemented |
@@ -74,7 +74,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, and cycle validation APIs implemented (MC-018); admin UI pending in MC-027 | Partially implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[] and guards occupied levels on update; admin UI pending in MC-026 | Partially implemented |
-| A19 | Timing management | V1 | No hours editor | Missing |
+| A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | Mall and Shop schema lifecycle statuses (TEMPORARILY_CLOSED, closureReason, reopenAt) added; admin UI pending in MC-031 | Partially implemented |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |

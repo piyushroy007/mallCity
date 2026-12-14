@@ -5,6 +5,12 @@ import {
 } from './catalog.types';
 import { ShopOfferingDTO } from './category.dto';
 import { BrandDTO } from './brand.dto';
+import {
+  DatedExceptionDTO,
+  HoursMode,
+  OpeningStatusDTO,
+  WeekdayScheduleDTO,
+} from './hours.dto';
 import { MallDTO } from './mall.dto';
 
 export interface ShopDTO {
@@ -54,6 +60,11 @@ export interface ShopDTO {
   closureReason?: string;
   reopenAt?: string | Date;
   verification?: CatalogVerificationDTO;
+  /** Whether outlet inherits mall hours or defines weekday overrides. */
+  hoursMode?: HoursMode;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
+  openingStatus?: OpeningStatusDTO;
   createdAt?: string | Date;
   updatedAt?: string | Date;
 }
@@ -90,6 +101,9 @@ export interface CreateShopDTO {
   closureReason?: string;
   reopenAt?: string | Date;
   verification?: CatalogVerificationDTO;
+  hoursMode?: HoursMode;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
 }
 
 export interface UpdateShopDTO {
@@ -117,4 +131,7 @@ export interface UpdateShopDTO {
   closureReason?: string | null;
   reopenAt?: string | Date | null;
   verification?: CatalogVerificationDTO;
+  hoursMode?: HoursMode;
+  openingHours?: WeekdayScheduleDTO[];
+  exceptions?: DatedExceptionDTO[];
 }

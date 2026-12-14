@@ -1,4 +1,9 @@
 import Joi from 'joi';
+import {
+  validateDatedExceptions,
+  validateWeeklySchedule,
+  WEEKDAYS,
+} from '@mallcity/shared';
 
 export const geoPointSchema = Joi.object({
   type: Joi.string().valid('Point').required(),
@@ -34,3 +39,42 @@ export const verificationSchema = Joi.object({
   lastVerifiedAt: Joi.date().optional(),
   reviewDueAt: Joi.date().optional(),
 });
+
+const timeIntervalSchema = Joi.object({
+  open: Joi.string().required().trim().pattern(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  close: Joi.string().required().trim().pattern(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  endsNextDay: Joi.boolean().optional(),
+});
+
+const weekdayScheduleItemSchema = Joi.object({
+  day: Joi.string().valid(...WEEKDAYS).required(),
+  isClosed: Joi.boolean().optional(),
+  intervals: Joi.array().items(timeIntervalSchema).default([]),
+});
+
+const datedExceptionItemSchema = Joi.object({
+  date: Joi.string().required().trim().pattern(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/),
+  isClosed: Joi.boolean().optional(),
+  intervals: Joi.array().items(timeIntervalSchema).optional(),
+  reason: Joi.string().optional().trim().allow(''),
+});
+
+export const openingHoursSchema = Joi.array()
+  .items(weekdayScheduleItemSchema)
+  .custom((value, helpers) => {
+    const errors = validateWeeklySchedule(value);
+    if (errors.length > 0) {
+      return helpers.message({ custom: errors.join('; ') });
+    }
+    return value;
+  });
+
+export const exceptionsSchema = Joi.array()
+  .items(datedExceptionItemSchema)
+  .custom((value, helpers) => {
+    const errors = validateDatedExceptions(value);
+    if (errors.length > 0) {
+      return helpers.message({ custom: errors.join('; ') });
+    }
+    return value;
+  });
