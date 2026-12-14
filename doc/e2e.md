@@ -1,6 +1,6 @@
 # End-to-end acceptance plan
 
-Each E2E ID maps to the same [requirement ID](requirements.md). Full scenarios remain pending unless recorded below. A browser smoke test covers part of P20, P23, Q01 and Q02. Future cases stay deferred until promoted. Change the case and automated spec with the feature. Record run date, commit, device, evidence and pass/fail/blocked outcome in the delivery task. Keep historical checkpoints in [memory](memory.md).
+Each E2E ID maps to the same [requirement ID](requirements.md). Full scenarios remain pending unless recorded below. A `@playwright/test` smoke suite ([e2e/smoke.spec.ts](../e2e/smoke.spec.ts)) covers guest discovery, city selection, brand search & reload, theme persistence, `/admin` auth guard, and phone/tablet/desktop viewport overflow (`P01`–`P02`, `P23`, `Q01`–`Q02`, `A01`–`A02`), wired to GitHub Actions CI with MongoDB 7 and `seed:gurgaon` (`MC-061`). Future cases stay deferred until promoted. Change the case and automated spec with the feature. Record run date, commit, device, evidence and pass/fail/blocked outcome in the delivery task. Keep historical checkpoints in [memory](memory.md).
 
 ## Harness and fixtures
 

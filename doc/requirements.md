@@ -93,7 +93,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | Q04 | SEO and stable URLs | V1 | Existing SPA uses query links | Missing |
 | Q05 | Resilience and accessibility | V1 | Some fallback and empty states | Partially implemented |
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
-| Q07 | Automated E2E coverage | V1 | Homepage browser smoke script. Full automation pending | Partially implemented |
+| Q07 | Automated E2E coverage | V1 | `@playwright/test` suite (`e2e/smoke.spec.ts`), static SPA runner (`e2e/serve-web.mjs`), and GitHub Actions CI workflow (`.github/workflows/ci.yml` with MongoDB 7 + `seed:gurgaon`) implemented (MC-061); expanded page/admin specs added per Phase 3–4 | Partially implemented |
 | Q08 | Server pagination | V1 | Shared `PaginationQueryDTO`/`PagedResponseDTO` and normalization helpers added (MC-022); endpoint and UI wiring pending in MC-008/MC-067 | Partially implemented |
 | Q09 | Validation and sessions | V1 | City, mall and shop write validation, reference checks and bearer auth exist | Partially implemented |
 

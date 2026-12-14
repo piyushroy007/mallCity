@@ -213,3 +213,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `apps/api/src/fixtures/gurgaon.fixtures.ts` and `apps/api/src/scripts/seed-gurgaon.ts`; added `seed:gurgaon` scripts to `apps/api/package.json` and root `package.json`; synchronized root `README.md` (`MC-069`); added `apps/api/tests/gurgaon.fixtures.test.ts`.
 - **Verification:** `npm run test:api` (27/27 tests passing across 9 suites, confirming double-run idempotency and all Mall directory fixture query assertions) and `npm run build` (`build:api` + `build:web`) all passed. Live MongoDB `npm run seed:gurgaon` execution pending on a MongoDB host.
 - **Blockers & next step:** Live `seed:gurgaon` run against local MongoDB pending on a host with `mongod`. Next: start `MC-061` (Playwright & CI workflow).
+
+## 2026-12-14 — MC-061 · Playwright harness and CI workflow
+
+- **Phase & status:** Data foundation (`MC-061` Done).
+- **Decisions:** Added `@playwright/test` with dual-mode execution (`E2E_MODE=live` against Express API + seeded MongoDB 7 in GitHub Actions CI, and fixture-backed offline smoke mode using local `Chrome`/Chromium against the production `apps/web/dist/mallcity-web` bundle). Replaced `wait-on` in CI with a dependency-free `curl` readiness check and configured trace/screenshot uploads on failure.
+- **Changes:** Added `playwright.config.ts`, `e2e/serve-web.mjs`, `e2e/fixtures/catalog-fixtures.ts`, `e2e/smoke.spec.ts`, `.github/workflows/ci.yml`, updated `.gitignore`, root `package.json`/`package-lock.json` (`test:e2e`, `test:e2e:smoke`), and `README.md` (`MC-069`).
+- **Verification:** `npm run test:e2e` passed 4/4 Playwright tests in local Chrome (`E2E-P01/P02/P23`, `E2E-Q02` theme persistence reload, `E2E-A01/A02` `/admin` auth redirect, `E2E-Q01` 360/768/1440px viewport overflow checks) in 5.6s against the production web build. Live MongoDB CI run (`e2e-seeded-mongodb`) will exercise live API + `seed:gurgaon` on push.
+- **Blockers & next step:** GitHub Actions live CI execution requires pushing the branch. Next: complete remaining Foundation items `MC-002`, `MC-003`, and `MC-004`.

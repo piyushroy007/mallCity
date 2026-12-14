@@ -68,7 +68,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-058 | Maps and live refresh | F14 | Deferred |
 | MC-059 | Shopping intent search | P21 | To do |
 | MC-060 | UI samples and approval | Q01–03 | Done |
-| MC-061 | Playwright and CI | Q07 | To do |
+| MC-061 | Playwright and CI | Q07 | Done |
 | MC-062 | Dashboard, hours and draft workflow | A19, A24–25 | To do |
 | MC-063 | Gurgaon verification and onboarding | P25 | To do |
 | MC-064 | Operations and analytics | Q05–06 | To do |
@@ -248,7 +248,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-021 | Done | Added local weekday hours, overnight intervals, dated exceptions, INHERIT/OVERRIDE mode, city IANA timezone openingStatus evaluation, ?openNow=true filters, and 4 Hours tests in 0ee1514 (24/24 test:api pass, full build pass). |
 | 2026-12-14 | MC-010 | Done | Eliminated all 42 explicit TypeScript `any` occurrences across `apps/api/src` (21 -> 0) and `apps/web/src` (21 -> 0) via shared DTOs, `unknown` narrowing, `Record<string, unknown>` transforms, and typed DOM `Event` handlers. |
 | 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests in aa7098d (26/26 test:api pass, full build pass, 0 `any`). |
-| 2026-12-14 | MC-023 | Done | Added deterministic Gurgaon + Bengaluru + Noida pilot catalog fixtures (4 cities, 7 category families, 9 brands, 6 malls, 17 outlets covering multi-floor, Shoes/Kids/L3 filters, overnight/override/holiday hours, temp closure, draft/archived, stale verification), idempotent `seed:gurgaon` script, README update (MC-069), and fixture test (27/27 test:api pass, full build pass). |
+| 2026-12-14 | MC-023 | Done | Added deterministic Gurgaon + Bengaluru + Noida pilot catalog fixtures (4 cities, 7 category families, 9 brands, 6 malls, 17 outlets covering multi-floor, Shoes/Kids/L3 filters, overnight/override/holiday hours, temp closure, draft/archived, stale verification), idempotent `seed:gurgaon` script, README update (MC-069), and fixture test in a7c4557 (27/27 test:api pass, full build pass). |
+| 2026-12-14 | MC-061 | Done | Installed `@playwright/test`, added `playwright.config.ts`, static SPA runner `e2e/serve-web.mjs`, fixture & live E2E smoke suite `e2e/smoke.spec.ts`, `.github/workflows/ci.yml` (MongoDB 7 seeded CI pipeline), and README update (MC-069); 4/4 Playwright smoke specs passed locally in Chrome. |
 
 ## Template for future tasks
 

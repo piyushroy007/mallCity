@@ -18,6 +18,8 @@
     "sync:indexes": "npm --workspace=@mallcity/api run sync:indexes",
     "migrate:relationships": "npm --workspace=@mallcity/api run migrate:relationships --",
     "test:api": "npm --workspace=@mallcity/api run test",
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "npm run build:web && playwright test",
     "lint": "echo \"Running monorepo linting...\"",
     "format": "npx prettier --write \"**/*.{ts,js,json,scss,html,md}\""
   },
@@ -34,6 +36,7 @@
   "author": "Piyush Roy",
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "prettier": "^3.3.3",
     "typescript": "^5.4.5"
   }

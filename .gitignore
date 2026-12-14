@@ -38,6 +38,10 @@ npm-debug.log*
 *.ntvs*
 *.njsproj
 *.sln
+
+# Playwright artifacts
+playwright-report/
+test-results/
 *.sw?
 Thumbs.db
 .DS_Store

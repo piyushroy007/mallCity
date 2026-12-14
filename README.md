@@ -126,6 +126,8 @@ This runs `npm run build:api` followed by `npm run build:web`. It does not rebui
 | `npm run sync:indexes` | Reconcile database indexes with Mongoose schemas. Check the target first because this can drop indexes. |
 | `npm run migrate:relationships` | Dry-run canonical `cityId`/`mallId` relationship audit (requires MongoDB; add `-- --apply`, `-- --rollback <file>`, or `-- --explain`). |
 | `npm run test:api` | Compile and run backend relationship and migration rehearsal tests (`apps/api/tests`). |
+| `npm run test:e2e` | Run Playwright browser specs in `e2e/` against `http://127.0.0.1:4200` (set `E2E_MODE=live` against running API + MongoDB, or fixture mode against built `apps/web/dist/mallcity-web`). |
+| `npm run test:e2e:smoke` | Build `apps/web` and run the Playwright browser smoke suite (`e2e/smoke.spec.ts`) locally. |
 | `npm run format` | Rewrite matching source and Markdown files with Prettier. |
 | `npm run lint` | Placeholder only. It currently prints a message. |
 

@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-tests-and-build:
+    name: Build workspaces & API unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared contracts
+        run: npm --workspace=@mallcity/shared run build
+
+      - name: Run API unit & schema tests
+        run: npm run test:api
+
+      - name: Build API and Web production bundles
+        run: npm run build
+
+  e2e-seeded-mongodb:
+    name: Playwright smoke suite against seeded MongoDB
+    runs-on: ubuntu-latest
+    needs: api-tests-and-build
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })' --quiet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      NODE_ENV: development
+      PORT: 5000
+      MONGO_URI: mongodb://127.0.0.1:27017/mallcity
+      JWT_SECRET: ci-disposable-jwt-secret-key
+      JWT_EXPIRES_IN: 1d
+      CLIENT_ORIGIN: http://127.0.0.1:4200,http://localhost:4200
+      ADMIN_NAME: CI Admin
+      ADMIN_USERNAME: ciadmin
+      ADMIN_EMAIL: admin@mallcity.com
+      ADMIN_PASSWORD: Admin@123456
+      E2E_MODE: live
+      E2E_BASE_URL: http://127.0.0.1:4200
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared contracts and app bundles
+        run: |
+          npm --workspace=@mallcity/shared run build
+          npm run build
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Seed admin account and deterministic Gurgaon pilot fixtures
+        run: |
+          npm run seed:admin
+          npm run seed:gurgaon -- --reset
+
+      - name: Start Express API and static Angular servers
+        run: |
+          node apps/api/dist/server.js &
+          node e2e/serve-web.mjs &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/api/v1/health >/dev/null && curl -sf http://127.0.0.1:4200 >/dev/null; then
+              echo "API and web servers are ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Timed out waiting for API or web server"
+          exit 1
+
+      - name: Run Playwright E2E smoke tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
