@@ -1,0 +1,191 @@
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="brands-panel glass-panel">
+      <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h4 class="m-0 d-flex align-items-center gap-2">
+          <mat-icon class="header-icon">sell</mat-icon>
+          <span>Shared Brands ({{ filteredBrands.length }} / {{ brands.length }})</span>
+        </h4>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="status-pills" role="group" aria-label="Filter brands by status">
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'ALL'"
+              (click)="setStatusFilter('ALL')"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'ACTIVE'"
+              (click)="setStatusFilter('ACTIVE')"
+            >
+              Active
+            </button>
+            <button
+              type="button"
+              class="status-pill"
+              [class.active]="statusFilter === 'ARCHIVED'"
+              (click)="setStatusFilter('ARCHIVED')"
+            >
+              Archived
+            </button>
+          </div>
+
+          <mat-form-field appearance="outline" class="brand-search-field">
+            <mat-label>Search brands</mat-label>
+            <input
+              matInput
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="applyFilter()"
+              placeholder="Name, alias, slug..."
+            />
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <div *ngIf="errorBanner" class="brand-error-banner" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorBanner }}</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table brands-table mb-0">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Default Categories</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let brand of filteredBrands">
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img
+                    [src]="logoUrl(brand.logo)"
+                    [alt]="brand.name"
+                    class="brand-logo-thumb"
+                    (error)="onLogoError($event)"
+                  />
+                  <div>
+                    <div class="brand-name">{{ brand.name }}</div>
+                    <div class="brand-meta">
+                      <span>/{{ brand.slug }}</span>
+                      <span *ngIf="brand.aliases?.length"> · {{ brand.aliases?.join(', ') }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <span *ngFor="let catName of categoryNamesFor(brand)" class="cat-tag">{{ catName }}</span>
+                  <span *ngIf="!brand.defaultCategoryIds?.length" class="text-muted small">None</span>
+                </div>
+              </td>
+              <td>
+                <span class="brand-status" [class.archived]="brand.isActive === false">
+                  {{ brand.isActive === false ? 'Archived' : 'Active' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-2">
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="onEdit(brand)"
+                    [attr.aria-label]="'Edit brand ' + brand.name"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    [color]="brand.isActive === false ? 'primary' : 'warn'"
+                    (click)="onArchiveToggle(brand)"
+                    [attr.aria-label]="(brand.isActive === false ? 'Restore brand ' : 'Archive brand ') + brand.name"
+                  >
+                    {{ brand.isActive === false ? 'Restore' : 'Archive' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredBrands.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">No matching brands found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="brand-form-card glass-panel p-4">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h3 class="m-0">{{ isEditMode ? 'Edit Brand' : 'Add Shared Brand' }}</h3>
+        <button *ngIf="isEditMode" type="button" mat-stroked-button color="warn" (click)="resetForm()">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form [formGroup]="brandForm" (ngSubmit)="onSubmit()" class="d-flex flex-column gap-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Brand Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Nike" />
+          <mat-error *ngIf="brandForm.get('name')?.hasError('required')">Brand name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Aliases (Comma-separated)</mat-label>
+          <input matInput formControlName="aliasesText" placeholder="e.g. Nike India, NIKE" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Default Categories</mat-label>
+          <mat-select formControlName="defaultCategoryIds" multiple>
+            <mat-option *ngFor="let cat of categories" [value]="cat.id || cat._id">
+              {{ cat.name }} ({{ cat.slug }})
+            </mat-option>
+          </mat-select>
+          <mat-hint>Outlets may override default brand categories.</mat-hint>
+        </mat-form-field>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Logo URL / Asset Path</mat-label>
+              <input matInput formControlName="logo" placeholder="assets/images/b2.jpg" />
+            </mat-form-field>
+          </div>
+          <div class="col-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>URL Slug (Optional)</mat-label>
+              <input matInput formControlName="slug" placeholder="auto-generated" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Official Website</mat-label>
+          <input matInput formControlName="website" placeholder="https://www.nike.com" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="2" formControlName="description" placeholder="Brand profile description..."></textarea>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-brand-btn" [disabled]="brandForm.invalid">
+          <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          <span>{{ isEditMode ? 'Update Brand' : 'Create Brand' }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

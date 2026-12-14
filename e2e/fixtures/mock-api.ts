@@ -1,6 +1,7 @@
 import { Page, Request as PwRequest } from '@playwright/test';
 import {
   AuthResponseDTO,
+  BrandDTO,
   CategoryDTO,
   CityDTO,
   MallDTO,
@@ -77,6 +78,9 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       { id: 'cat-sports-shoes', name: 'Sports shoes', slug: 'sports-shoes', aliases: ['Sneakers'], parentId: 'cat-footwear', isActive: true },
       { id: 'cat-clothing', name: 'Clothing', slug: 'clothing', aliases: ['Clothes'], parentId: 'cat-fashion', isActive: true },
     ] as CategoryDTO[],
+    brands: [
+      { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing'], logo: 'assets/images/b2.jpg', isActive: true },
+    ] as BrandDTO[],
   };
 
   await page.route('http://localhost:5000/api/**', async (route) => {
@@ -387,6 +391,68 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       }
       Object.assign(target, body);
       return route.fulfill({ json: { msg: 'Category Updated', data: target } });
+    }
+
+    if (pathname === '/api/v1/brands' || pathname === '/api/v1/brand') {
+      if (method === 'GET') {
+        const includeInactive = reqUrl.searchParams.get('includeInactive') === 'true';
+        const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+        const filtered = state.brands.filter((b) => {
+          if (!includeInactive && b.isActive === false) return false;
+          if (!q) return true;
+          return (
+            b.name.toLowerCase().includes(q) ||
+            b.slug.toLowerCase().includes(q) ||
+            (b.aliases || []).some((a) => a.toLowerCase().includes(q))
+          );
+        });
+        return route.fulfill({ json: filtered });
+      }
+      if (method === 'POST') {
+        const body = route.request().postDataJSON() as Partial<BrandDTO>;
+        const name = (body.name || '').trim();
+        const slug = (body.slug || name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const created: BrandDTO = {
+          id: `brand-${Date.now()}`,
+          name,
+          slug,
+          aliases: body.aliases || [],
+          logo: body.logo || 'assets/images/b2.jpg',
+          website: body.website,
+          description: body.description,
+          defaultCategoryIds: body.defaultCategoryIds || [],
+          isActive: body.isActive !== false,
+        };
+        state.brands.push(created);
+        return route.fulfill({ status: 201, json: { msg: 'Brand Added', name, data: created } });
+      }
+    }
+
+    const brandArchiveMatch = pathname.match(/^\/api\/v1\/brands?\/([^/]+)\/(archive|restore)$/);
+    if (brandArchiveMatch && method === 'POST') {
+      const [, brandId, action] = brandArchiveMatch;
+      const target = state.brands.find((b) => b.id === brandId || b._id === brandId);
+      if (!target) return route.fulfill({ status: 404, json: { message: 'Brand not found' } });
+      target.isActive = action === 'restore';
+      return route.fulfill({
+        json: { msg: action === 'archive' ? 'Brand Archived' : 'Brand Restored', data: target },
+      });
+    }
+
+    const brandItemMatch = pathname.match(/^\/api\/v1\/brands?\/([^/]+)$/);
+    if (brandItemMatch && (method === 'PUT' || method === 'PATCH')) {
+      const brandId = brandItemMatch[1];
+      const target = state.brands.find((b) => b.id === brandId || b._id === brandId);
+      if (!target) return route.fulfill({ status: 404, json: { message: 'Brand not found' } });
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      for (const [k, v] of Object.entries(body)) {
+        if (v === null) {
+          delete (target as unknown as Record<string, unknown>)[k];
+        } else {
+          (target as unknown as Record<string, unknown>)[k] = v;
+        }
+      }
+      return route.fulfill({ json: { msg: 'Brand Updated', data: target } });
     }
 
     if (pathname === '/api/v1/shop' || pathname === '/api/v1/shops') {

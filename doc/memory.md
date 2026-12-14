@@ -277,3 +277,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `apps/web/src/app/core/services/category.service.ts` and `apps/web/src/app/features/admin/components/categories/categories.component.{ts,html,scss}`; added `CATEGORY`/`BRAND` endpoints in `app.constant.ts`; wired into `app.module.ts` and `AdminHomeComponent`; expanded `e2e/fixtures/mock-api.ts` and added `e2e/admin-categories.spec.ts`.
 - **Verification:** `npm run build` (`build:api` + `build:web`) and `npm run test:e2e` (10/10 Playwright Chrome specs passing, including `E2E-A17`) passed cleanly.
 - **Blockers & next step:** Next: `MC-028` (Brand management UI).
+
+## 2026-12-14 — MC-028 · Admin Brand management UI
+
+- **Phase & status:** Admin operations (`MC-028` Done).
+- **Decisions:** Added `BrandService` (`listBrands`, `getCityBrandBranches`, `createBrand`, `updateBrand`, `archiveBrand`, `restoreBrand`) and `BrandsComponent` integrated under the Admin `Brands` tab supporting shared brand creation/editing, default categories assignment (non-destructive to outlet-level overrides), logo preview/fallback, and archive/restore filtering.
+- **Changes:** Added `apps/web/src/app/core/services/brand.service.ts` and `apps/web/src/app/features/admin/components/brands/brands.component.{ts,html,scss}`; wired into `app.module.ts` and `AdminHomeComponent`; expanded `e2e/fixtures/mock-api.ts` for `/api/v1/brands` and added `e2e/admin-brands.spec.ts`.
+- **Verification:** `npm run build:web` and `npm run test:e2e` (11/11 Playwright Chrome specs passing, including `E2E-A23`) passed cleanly.
+- **Blockers & next step:** Next: `MC-029` (Admin Outlet edit, move, image upload & offerings assignment UI).

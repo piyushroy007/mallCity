@@ -78,7 +78,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | Mall and Shop schema lifecycle statuses (TEMPORARILY_CLOSED, closureReason, reopenAt) added; admin UI pending in MC-031 | Partially implemented |
 | A22 | Admin activity history | V1 | Technical logging only | Missing |
-| A23 | Brand management | V1 | Brand CRUD, Shop.brandId, and defaultCategoryIds APIs implemented (MC-019/MC-020); admin UI pending in MC-028 | Partially implemented |
+| A23 | Brand management | V1 | Brand CRUD, Shop.brandId, defaultCategoryIds APIs, and Admin `BrandsComponent` UI with shared profile editing & archive/restore implemented (MC-019/MC-028) | Implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
 | A25 | Draft and publish | V1 | Mall and Shop publication status lifecycle implemented on schemas/queries; admin workflow UI pending in MC-062 | Partially implemented |
 | A26 | Offering assignment | V1 | Shop schema/API validates per-offering category+audiences and mall floorCodes (MC-020); admin UI pending in MC-029 | Partially implemented |

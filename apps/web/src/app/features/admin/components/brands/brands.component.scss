@@ -1,0 +1,133 @@
+.brands-panel {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+
+  .panel-header {
+    padding: calc(4 * var(--space)) calc(5 * var(--space));
+    border-bottom: var(--stroke);
+
+    h4 {
+      font-size: var(--card-title);
+      font-weight: var(--medium);
+      color: var(--text-primary);
+    }
+
+    .header-icon {
+      color: var(--color-primary);
+    }
+  }
+
+  .status-pills {
+    display: inline-flex;
+    gap: var(--space);
+  }
+
+  .status-pill {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border: var(--stroke);
+    border-radius: var(--radius-pill);
+    padding: var(--space) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    cursor: pointer;
+
+    &.active {
+      background: var(--color-secondary);
+      color: var(--on-action);
+      border-color: var(--color-secondary);
+    }
+  }
+
+  .brand-search-field {
+    width: var(--admin-search-width);
+    margin-bottom: -1.25em;
+  }
+
+  .brand-error-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    padding: calc(3 * var(--space)) calc(5 * var(--space));
+    background: var(--badge);
+    color: var(--danger);
+    border-bottom: var(--stroke);
+    font-size: var(--label-size);
+  }
+
+  .brands-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-muted);
+
+    th {
+      color: var(--text-muted);
+      font-size: var(--label-size);
+      font-weight: var(--medium);
+      border-bottom-color: var(--border-glass);
+      padding: calc(3 * var(--space)) calc(4 * var(--space));
+    }
+
+    td {
+      border-bottom-color: var(--border-glass);
+      padding: calc(2.5 * var(--space)) calc(4 * var(--space));
+      vertical-align: middle;
+    }
+
+    .brand-logo-thumb {
+      width: var(--control-height);
+      height: var(--control-height);
+      object-fit: cover;
+      border-radius: var(--radius-standard);
+      border: var(--stroke);
+    }
+
+    .brand-name {
+      color: var(--text-primary);
+      font-weight: var(--medium);
+    }
+
+    .brand-meta {
+      font-size: var(--small-size);
+      color: var(--text-muted);
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      background: var(--bg-soft);
+      border: var(--stroke);
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      color: var(--text-primary);
+    }
+
+    .brand-status {
+      display: inline-block;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+      background: var(--highlight);
+      color: var(--color-primary);
+
+      &.archived {
+        background: var(--badge);
+        color: var(--warning);
+      }
+    }
+  }
+}
+
+.brand-form-card {
+  border-radius: var(--radius-card);
+
+  h3 {
+    font-size: var(--card-title);
+    font-weight: var(--medium);
+    color: var(--text-primary);
+  }
+
+  .submit-brand-btn {
+    height: var(--control-height);
+  }
+}
