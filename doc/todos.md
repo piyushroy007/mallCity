@@ -30,7 +30,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-020 | Shop model | A13–14 | Done |
 | MC-021 | Hours model | P16–17 | Done |
 | MC-022 | Shared DTOs | MC-010 | Done |
-| MC-023 | Gurgaon fixtures | Q07 | To do |
+| MC-023 | Gurgaon fixtures | Q07 | Done |
 | MC-024 | City management | A03–05 | To do |
 | MC-025 | Mall management | A06–10 | To do |
 | MC-026 | Floor management | A18 | To do |
@@ -247,7 +247,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-020 | Done | Upgraded Shop schema (brandId, externalKey, floorCodes[], offerings[], lifecycle, no synthetic rating), $elemMatch & floor filters, detail/update/archive/restore APIs, and 2 Shop tests in 0489a2b (20/20 test:api pass, full build pass). |
 | 2026-12-14 | MC-021 | Done | Added local weekday hours, overnight intervals, dated exceptions, INHERIT/OVERRIDE mode, city IANA timezone openingStatus evaluation, ?openNow=true filters, and 4 Hours tests in 0ee1514 (24/24 test:api pass, full build pass). |
 | 2026-12-14 | MC-010 | Done | Eliminated all 42 explicit TypeScript `any` occurrences across `apps/api/src` (21 -> 0) and `apps/web/src` (21 -> 0) via shared DTOs, `unknown` narrowing, `Record<string, unknown>` transforms, and typed DOM `Event` handlers. |
-| 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests (26/26 test:api pass, full build pass, 0 `any`). |
+| 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests in aa7098d (26/26 test:api pass, full build pass, 0 `any`). |
+| 2026-12-14 | MC-023 | Done | Added deterministic Gurgaon + Bengaluru + Noida pilot catalog fixtures (4 cities, 7 category families, 9 brands, 6 malls, 17 outlets covering multi-floor, Shoes/Kids/L3 filters, overnight/override/holiday hours, temp closure, draft/archived, stale verification), idempotent `seed:gurgaon` script, README update (MC-069), and fixture test (27/27 test:api pass, full build pass). |
 
 ## Template for future tasks
 

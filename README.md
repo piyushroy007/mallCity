@@ -78,7 +78,15 @@ Public browsing needs no admin account. For local admin access, first check the 
 npm run seed:admin
 ```
 
-The seeder connects directly to MongoDB. It creates the administrator or **resets the password and grants admin privileges** to an existing account matching the configured email or username. The isolated development defaults are `admin@mallcity.com` and `Admin@123456`. Seeding does not add malls or shops.
+The seeder connects directly to MongoDB. It creates the administrator or **resets the password and grants admin privileges** to an existing account matching the configured email or username. The isolated development defaults are `admin@mallcity.com` and `Admin@123456`. Seeding the admin account alone does not add malls or shops.
+
+To load deterministic Gurgaon pilot fixtures (plus Bengaluru and Noida companion cities, the 7-family category tree, sample brands, schedules, and outlets for local testing and E2E):
+
+```bash
+npm run seed:gurgaon
+```
+
+Re-running `npm run seed:gurgaon` updates existing fixture records idempotently without creating duplicates. Only against an isolated disposable database, pass `-- --reset` to wipe existing catalog collections before seeding.
 
 ### Daily development
 
@@ -114,6 +122,7 @@ This runs `npm run build:api` followed by `npm run build:web`. It does not rebui
 | `npm run build:api` | Compile only the API. |
 | `npm run build:web` | Compile only the production web bundle. |
 | `npm --workspace=@mallcity/web run watch` | Recompile the development web bundle on changes. |
+| `npm run seed:gurgaon` | Idempotently seed deterministic Gurgaon pilot fixtures, categories, brands, malls, and outlets (add `-- --reset` only on disposable DBs). |
 | `npm run sync:indexes` | Reconcile database indexes with Mongoose schemas. Check the target first because this can drop indexes. |
 | `npm run migrate:relationships` | Dry-run canonical `cityId`/`mallId` relationship audit (requires MongoDB; add `-- --apply`, `-- --rollback <file>`, or `-- --explain`). |
 | `npm run test:api` | Compile and run backend relationship and migration rehearsal tests (`apps/api/tests`). |

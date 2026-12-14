@@ -14,6 +14,7 @@
     "build:web": "npm --workspace=@mallcity/web run build",
     "build": "npm run build:api && npm run build:web",
     "seed:admin": "npm --workspace=@mallcity/api run seed:admin",
+    "seed:gurgaon": "npm --workspace=@mallcity/api run seed:gurgaon --",
     "sync:indexes": "npm --workspace=@mallcity/api run sync:indexes",
     "migrate:relationships": "npm --workspace=@mallcity/api run migrate:relationships --",
     "test:api": "npm --workspace=@mallcity/api run test",
