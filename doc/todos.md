@@ -91,7 +91,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-001 · Separate NgRx feature states
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — City, mall and shop requests share one loading flag and error field in `apps/web/src/app/shared/store`. One response can clear another request's loading indicator.
 
@@ -266,6 +266,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-062 | Done | Added `GET /api/v1/admin/dashboard-summary` (`dashboard.service.ts` + `admin-ops.{controller,router}.ts`), incomplete Draft->Active publish guards on Mall and Outlet services, reusable `HoursEditorComponent` (weekly Mon–Sun schedule + dated exceptions + outlet `INHERIT`/`OVERRIDE` toggle), Admin `DashboardComponent` overview linking directly into status-filtered Malls/Stores tabs with live NgRx mutation refresh, quick `Publish` buttons on draft rows, `apps/api/tests/dashboard.draft.test.ts`, and `e2e/admin-dashboard-hours.spec.ts` in 1f842c4 (39/39 test:api, full build, 17/17 test:e2e pass). |
 | 2026-12-14 | MC-063 | Done | Added explicit verification service & endpoints (`verification.service.ts`, `POST /api/v1/admin/verify/:entityType/:entityId`, `GET /api/v1/admin/verification-report`) updating `verification.{source,verifiedBy,lastVerifiedAt,reviewDueAt}` + audit log while preserving verification timestamps on routine edits; added inline `Verify` action with source input on `MallAdminListComponent` & `StoreAdminListComponent` (`Dashboard` summary sync) and public `Verified <date>` / `Unverified` badge on `/shops`; added `apps/api/tests/verification.service.test.ts` and `e2e/admin-verification.spec.ts` in 142bd8d (40/40 test:api, full build, 18/18 test:e2e pass). |
 | 2026-12-14 | MC-065 | Done | Added shared `CUISINE_OPTIONS` & `formatCuisineLabel` in `packages/shared`, `cuisineIds` multi-select editor & display chips in Admin `StoresComponent`/`StoreAdminListComponent`, public `/dining` route (`ShopListComponent` presetting `food-and-beverages` descendant category filter) & header `Dining` link, live cuisine filter bar & card chips on `/dining` & `/shops`, `apps/api/tests/cuisine.dining.test.ts`, and `e2e/public-dining.spec.ts` (41/41 test:api, full build, 19/19 test:e2e pass). |
+| 2026-12-14 | MC-001 | Done | Split monolithic `globalState` NgRx store into isolated `city`, `mall`, and `shop` feature slices under `apps/web/src/app/shared/store/{city,mall,shop}` with shared `entity.utils.ts`, migrated `app.module.ts` and all 9 public/admin consumers to per-slice actions/selectors (`selectCityLoading`/`selectCityError`, `selectMallLoading`/`selectMallError`, `selectShopLoading`/`selectShopError`), added `npm run test:web` + `apps/web/tests/store-isolation.test.ts` (3/3 pass), added `e2e/store-isolation.spec.ts`, and updated README (`MC-069`). |
 
 ## Template for future tasks
 

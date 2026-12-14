@@ -3,8 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Subscription, Observable } from 'rxjs';
 import { formatCuisineLabel, ShopDTO } from '@mallcity/shared';
-import { getShopList } from '../../shared/store/app.action';
-import { selectShops, selectLoading } from '../../shared/store/app.selector';
+import { getShopList } from '../../shared/store/shop/shop.actions';
+import { selectShopLoading, selectShops } from '../../shared/store/shop/shop.selectors';
 
 @Component({
   selector: 'app-shop-list',
@@ -35,7 +35,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
   cuisines: string[] = [];
   selectedCuisine = 'ALL';
 
-  loading$: Observable<boolean> = this.store.select(selectLoading);
+  loading$: Observable<boolean> = this.store.select(selectShopLoading);
   private shopSub?: Subscription;
 
   ngOnInit(): void {

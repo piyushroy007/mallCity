@@ -18,6 +18,7 @@
     "sync:indexes": "npm --workspace=@mallcity/api run sync:indexes",
     "migrate:relationships": "npm --workspace=@mallcity/api run migrate:relationships --",
     "test:api": "npm --workspace=@mallcity/api run test",
+    "test:web": "npm --workspace=@mallcity/web run test",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "npm run build:web && playwright test",
     "lint": "echo \"Running monorepo linting...\"",

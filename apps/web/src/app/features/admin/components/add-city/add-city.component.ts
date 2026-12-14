@@ -12,8 +12,8 @@ import {
   toggleCityActive,
   updateCity,
   updateCitySuccess,
-} from '../../../../shared/store/app.action';
-import { selectAdminCities } from '../../../../shared/store/app.selector';
+} from '../../../../shared/store/city/city.actions';
+import { selectAdminCities } from '../../../../shared/store/city/city.selectors';
 
 function timezoneValidator(control: AbstractControl): ValidationErrors | null {
   const val = typeof control.value === 'string' ? control.value.trim() : '';

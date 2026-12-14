@@ -8,12 +8,9 @@ import {
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { ImportService } from '../../../../core/services/import.service';
-import {
-  getAdminMallList,
-  getAdminShopList,
-  getShopList,
-} from '../../../../shared/store/app.action';
-import { selectAdminMalls } from '../../../../shared/store/app.selector';
+import { getAdminMallList } from '../../../../shared/store/mall/mall.actions';
+import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
+import { getAdminShopList, getShopList } from '../../../../shared/store/shop/shop.actions';
 
 @Component({
   selector: 'app-import',

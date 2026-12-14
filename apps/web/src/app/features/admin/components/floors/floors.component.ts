@@ -15,8 +15,8 @@ import {
   updateMall,
   updateMallFailure,
   updateMallSuccess,
-} from '../../../../shared/store/app.action';
-import { selectAdminMalls } from '../../../../shared/store/app.selector';
+} from '../../../../shared/store/mall/mall.actions';
+import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
 
 @Component({
   selector: 'app-floors',

@@ -5,16 +5,20 @@ import { DashboardSummaryDTO } from '@mallcity/shared';
 import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import {
   addCityNameSuccess,
-  addMallSuccess,
-  addShopSuccess,
-  archiveMallSuccess,
-  archiveShopSuccess,
-  restoreMallSuccess,
-  restoreShopSuccess,
   updateCitySuccess,
+} from '../../../../shared/store/city/city.actions';
+import {
+  addMallSuccess,
+  archiveMallSuccess,
+  restoreMallSuccess,
   updateMallSuccess,
+} from '../../../../shared/store/mall/mall.actions';
+import {
+  addShopSuccess,
+  archiveShopSuccess,
+  restoreShopSuccess,
   updateShopSuccess,
-} from '../../../../shared/store/app.action';
+} from '../../../../shared/store/shop/shop.actions';
 
 export type DashboardTargetTab = 'cities' | 'malls' | 'stores' | 'categories' | 'brands';
 export type StatusPresetFilter = 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';

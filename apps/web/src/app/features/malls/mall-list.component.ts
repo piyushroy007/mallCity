@@ -2,8 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { getMallList } from '../../shared/store/app.action';
-import { selectMalls, selectLoading } from '../../shared/store/app.selector';
+import { getMallList } from '../../shared/store/mall/mall.actions';
+import { selectMallLoading, selectMalls } from '../../shared/store/mall/mall.selectors';
 import { MallDTO } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 
@@ -20,7 +20,7 @@ export class MallListComponent implements OnInit {
 
   selectedCity: string = '';
   malls$: Observable<MallDTO[]> = this.store.select(selectMalls);
-  loading$: Observable<boolean> = this.store.select(selectLoading);
+  loading$: Observable<boolean> = this.store.select(selectMallLoading);
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {

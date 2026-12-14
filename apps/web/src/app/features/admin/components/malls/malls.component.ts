@@ -14,18 +14,19 @@ import {
 import { ToastrService } from 'ngx-toastr';
 import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import { STATES } from '../../constant/stateList.constant';
+import { getAdminCityList } from '../../../../shared/store/city/city.actions';
+import { selectAdminCities } from '../../../../shared/store/city/city.selectors';
 import {
   addMall,
   addMallSuccess,
   archiveMall,
-  getAdminCityList,
   getAdminMallList,
   getMallList,
   restoreMall,
   updateMall,
   updateMallSuccess,
-} from '../../../../shared/store/app.action';
-import { selectAdminCities, selectAdminMalls } from '../../../../shared/store/app.selector';
+} from '../../../../shared/store/mall/mall.actions';
+import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
 
 @Component({
   selector: 'app-malls',

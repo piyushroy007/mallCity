@@ -25,25 +25,23 @@ import { ToastrService } from 'ngx-toastr';
 import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import { BrandService } from '../../../../core/services/brand.service';
 import { CategoryService } from '../../../../core/services/category.service';
+import { getAdminCityList } from '../../../../shared/store/city/city.actions';
+import { selectAdminCities } from '../../../../shared/store/city/city.selectors';
+import { getAdminMallList } from '../../../../shared/store/mall/mall.actions';
+import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
 import {
   addShop,
   addShopFailure,
   addShopSuccess,
   archiveShop,
-  getAdminCityList,
-  getAdminMallList,
   getAdminShopList,
   getShopList,
   restoreShop,
   updateShop,
   updateShopFailure,
   updateShopSuccess,
-} from '../../../../shared/store/app.action';
-import {
-  selectAdminCities,
-  selectAdminMalls,
-  selectAdminShops,
-} from '../../../../shared/store/app.selector';
+} from '../../../../shared/store/shop/shop.actions';
+import { selectAdminShops } from '../../../../shared/store/shop/shop.selectors';
 
 export interface OfferingDraftRow {
   categoryId: string;

@@ -12,8 +12,15 @@ import { JwtModule } from '@auth0/angular-jwt';
 // NgRx
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { AppReducer } from './shared/store/app.reducers';
-import { AppEffects } from './shared/store/app.effects';
+import { CITY_FEATURE_KEY } from './shared/store/city/city.state';
+import { cityReducer } from './shared/store/city/city.reducer';
+import { CityEffects } from './shared/store/city/city.effects';
+import { MALL_FEATURE_KEY } from './shared/store/mall/mall.state';
+import { mallReducer } from './shared/store/mall/mall.reducer';
+import { MallEffects } from './shared/store/mall/mall.effects';
+import { SHOP_FEATURE_KEY } from './shared/store/shop/shop.state';
+import { shopReducer } from './shared/store/shop/shop.reducer';
+import { ShopEffects } from './shared/store/shop/shop.effects';
 import { loggerMetaReducer } from './shared/store/meta-reducers/logger.metareducer';
 
 // Routing & Shell
@@ -99,10 +106,14 @@ export function tokenGetter() {
       },
     }),
     StoreModule.forRoot(
-      { globalState: AppReducer },
-      { metaReducers: [loggerMetaReducer] }
+      {
+        [CITY_FEATURE_KEY]: cityReducer,
+        [MALL_FEATURE_KEY]: mallReducer,
+        [SHOP_FEATURE_KEY]: shopReducer,
+      },
+      { metaReducers: [loggerMetaReducer] },
     ),
-    EffectsModule.forRoot([AppEffects]),
+    EffectsModule.forRoot([CityEffects, MallEffects, ShopEffects]),
   ],
   providers: [
     {

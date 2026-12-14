@@ -3,8 +3,8 @@ import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { CityDTO, MallDTO, normalizeCityText, ShopDTO } from '@mallcity/shared';
-import { getCityList } from '../../shared/store/app.action';
-import { selectCities, selectError, selectLoading } from '../../shared/store/app.selector';
+import { getCityList } from '../../shared/store/city/city.actions';
+import { selectCities, selectCityError, selectCityLoading } from '../../shared/store/city/city.selectors';
 import { MallService } from '../../core/services/mall.service';
 import { ShopService } from '../../core/services/shop.service';
 
@@ -30,8 +30,8 @@ export class HomeComponent implements OnInit {
   private malls = inject(MallService);
   private shops = inject(ShopService);
   private requests = new Subject<string>();
-  readonly loading$ = this.store.select(selectLoading);
-  readonly error$ = this.store.select(selectError);
+  readonly loading$ = this.store.select(selectCityLoading);
+  readonly error$ = this.store.select(selectCityError);
   readonly suggestions = ['Nike', 'Adidas', 'Zara', 'Croma', 'Starbucks', 'H&M'];
   readonly icons = [
     'M8 3Q12 9 16 3l6 4-3 5-3-2v11H8V10l-3 2-3-5Z',
