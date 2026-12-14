@@ -1,0 +1,187 @@
+<div class="import-wrapper glass-panel p-4">
+  <div class="mb-3">
+    <h4 class="m-0 d-flex align-items-center gap-2">
+      <mat-icon class="header-icon">upload_file</mat-icon>
+      <span>Bulk CSV / Excel Outlet Import</span>
+    </h4>
+    <p class="text-muted small m-0 mt-1">
+      Download a single-mall template, validate every row with Dry Run preview, export errors if needed, and commit idempotently.
+    </p>
+  </div>
+
+  <div *ngIf="errorBanner" class="import-error-banner mb-3" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorBanner }}</span>
+  </div>
+
+  <div class="controls-grid mb-4">
+    <mat-form-field appearance="outline" class="mall-select-field">
+      <mat-label>Target Mall</mat-label>
+      <mat-select [(value)]="selectedMallId" (selectionChange)="onMallChange()" aria-label="Target mall">
+        <mat-option *ngFor="let mall of malls" [value]="mall.id || mall._id">
+          {{ mall.name }} ({{ mall.city }})
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        type="button"
+        mat-stroked-button
+        color="primary"
+        class="download-csv-btn"
+        [disabled]="!selectedMallId"
+        (click)="downloadTemplate('csv')"
+      >
+        <mat-icon class="me-1">download</mat-icon>
+        <span>CSV Template</span>
+      </button>
+
+      <button
+        type="button"
+        mat-stroked-button
+        color="primary"
+        class="download-xlsx-btn"
+        [disabled]="!selectedMallId"
+        (click)="downloadTemplate('xlsx')"
+      >
+        <mat-icon class="me-1">table_view</mat-icon>
+        <span>XLSX Template</span>
+      </button>
+    </div>
+
+    <div class="upload-box">
+      <label for="importFileUpload" class="upload-trigger">
+        <mat-icon class="me-1">attach_file</mat-icon>
+        <span>{{ selectedFile ? selectedFile.name : 'Choose .csv or .xlsx spreadsheet' }}</span>
+      </label>
+      <input
+        id="importFileUpload"
+        type="file"
+        accept=".csv,.xlsx"
+        (change)="onFileSelected($event)"
+        class="d-none"
+      />
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        type="button"
+        mat-flat-button
+        color="primary"
+        class="preview-import-btn"
+        [disabled]="!selectedMallId || !selectedFile || loading"
+        (click)="runPreview()"
+      >
+        <mat-icon class="me-1">fact_check</mat-icon>
+        <span>Preview Dry Run</span>
+      </button>
+
+      <button
+        type="button"
+        mat-flat-button
+        color="accent"
+        class="commit-import-btn"
+        [disabled]="!preview || (preview.createCount + preview.updateCount === 0) || loading"
+        (click)="commitImport()"
+      >
+        <mat-icon class="me-1">cloud_done</mat-icon>
+        <span>Confirm Import</span>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="commitResult" class="commit-banner mb-3" role="status">
+    <mat-icon>check_circle</mat-icon>
+    <span>
+      Committed for <strong>{{ commitResult.mallName }}</strong>:
+      {{ commitResult.createdCount }} created,
+      {{ commitResult.updatedCount }} updated,
+      {{ commitResult.unchangedCount }} unchanged,
+      {{ commitResult.skippedCount }} skipped.
+    </span>
+  </div>
+
+  <ng-container *ngIf="preview">
+    <div class="summary-bar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex flex-wrap gap-2">
+        <span class="summary-pill">Total: {{ preview.totalRows }}</span>
+        <span class="summary-pill pill-create">Create: {{ preview.createCount }}</span>
+        <span class="summary-pill pill-update">Update: {{ preview.updateCount }}</span>
+        <span class="summary-pill">Unchanged: {{ preview.unchangedCount }}</span>
+        <span class="summary-pill" [class.pill-error]="preview.errorCount > 0">Errors: {{ preview.errorCount }}</span>
+      </div>
+
+      <button
+        *ngIf="preview.errorCount > 0"
+        type="button"
+        mat-stroked-button
+        color="warn"
+        class="export-errors-btn"
+        (click)="exportIssuesCsv()"
+      >
+        <mat-icon class="me-1">error</mat-icon>
+        <span>Export Error CSV</span>
+      </button>
+    </div>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="preview.rows" class="import-preview-table w-100">
+        <ng-container matColumnDef="rowNumber">
+          <th mat-header-cell *matHeaderCellDef>Row</th>
+          <td mat-cell *matCellDef="let row">#{{ row.rowNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="externalKey">
+          <th mat-header-cell *matHeaderCellDef>External Key</th>
+          <td mat-cell *matCellDef="let row"><code>{{ row.externalKey || '—' }}</code></td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Outlet</th>
+          <td mat-cell *matCellDef="let row">
+            <strong>{{ row.name || '—' }}</strong>
+            <small *ngIf="row.shopNumber" class="text-muted ms-1">({{ row.shopNumber }})</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="floorCodes">
+          <th mat-header-cell *matHeaderCellDef>Floors</th>
+          <td mat-cell *matCellDef="let row">{{ row.floorCodes?.join(', ') || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="audiences">
+          <th mat-header-cell *matHeaderCellDef>Audiences</th>
+          <td mat-cell *matCellDef="let row">{{ row.audiences?.join(', ') || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Preview Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span
+              class="row-status-pill"
+              [class.status-create]="row.status === 'CREATE'"
+              [class.status-update]="row.status === 'UPDATE'"
+              [class.status-error]="row.status === 'ERROR'"
+            >
+              {{ row.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="errors">
+          <th mat-header-cell *matHeaderCellDef>Validation</th>
+          <td mat-cell *matCellDef="let row">
+            <span *ngIf="row.errors?.length === 0" class="text-muted small">Valid</span>
+            <ul *ngIf="row.errors?.length > 0" class="error-list m-0 ps-3 small">
+              <li *ngFor="let err of row.errors">{{ err }}</li>
+            </ul>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  </ng-container>
+</div>

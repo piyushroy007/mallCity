@@ -1,0 +1,102 @@
+.import-wrapper {
+  border-radius: var(--radius-card);
+
+  .header-icon {
+    color: var(--color-primary);
+  }
+
+  .controls-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(3 * var(--space));
+
+    .mall-select-field {
+      min-width: 260px;
+      margin-bottom: -1.25em;
+    }
+
+    .upload-box {
+      border: var(--stroke);
+      border-style: dashed;
+      border-radius: var(--radius-standard);
+      background: var(--bg-soft);
+      padding: calc(1.5 * var(--space)) calc(3 * var(--space));
+
+      .upload-trigger {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        color: var(--color-primary);
+        font-size: var(--label-size);
+        font-weight: var(--medium);
+      }
+    }
+  }
+
+  .import-error-banner,
+  .commit-banner {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--space));
+    padding: calc(2.5 * var(--space)) calc(3 * var(--space));
+    border-radius: var(--radius-standard);
+    border: var(--stroke);
+    background: var(--badge);
+    font-size: var(--label-size);
+  }
+
+  .import-error-banner {
+    color: var(--warning);
+  }
+
+  .commit-banner {
+    color: var(--color-primary);
+  }
+
+  .summary-pill,
+  .row-status-pill {
+    display: inline-block;
+    border-radius: var(--radius-pill);
+    background: var(--bg-soft);
+    border: var(--stroke);
+    padding: var(--space) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    color: var(--text-primary);
+  }
+
+  .pill-create,
+  .status-create,
+  .pill-update,
+  .status-update {
+    background: var(--badge);
+    color: var(--color-primary);
+  }
+
+  .pill-error,
+  .status-error {
+    background: var(--badge);
+    color: var(--warning);
+  }
+
+  .import-preview-table {
+    background: transparent;
+
+    th {
+      color: var(--text-muted);
+      font-size: var(--label-size);
+      border-bottom-color: var(--border-glass);
+    }
+
+    td {
+      color: var(--text-primary);
+      border-bottom-color: var(--border-glass);
+      vertical-align: middle;
+    }
+
+    .error-list {
+      color: var(--warning);
+    }
+  }
+}

@@ -1,5 +1,10 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { Page, Request as PwRequest } from '@playwright/test';
 import {
+  AUDIENCE_CODES,
+  AudienceCode,
   AuditAction,
   AuditEntityType,
   AuditLogDTO,
@@ -8,11 +13,17 @@ import {
   buildDefaultFloors,
   CategoryDTO,
   CityDTO,
+  ImportCommitResponseDTO,
+  ImportPreviewResponseDTO,
+  ImportPreviewRowDTO,
+  ImportRowIssueDTO,
   MallDTO,
   normalizeFloorCode,
   ShopDTO,
   ShopOfferingDTO,
   USER_ROLES,
+  validateWeeklySchedule,
+  Weekday,
   wouldCreateCategoryCycle,
 } from '@mallcity/shared';
 import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures';
@@ -43,6 +54,64 @@ function parseRequestFields(request: PwRequest): Record<string, string> {
     out[fieldName] = part.slice(bodyStart + 4).replace(/\r\n$/, '');
   }
   return out;
+}
+
+function parseUploadedFileBody(request: PwRequest): string {
+  const buf = request.postDataBuffer();
+  const raw = buf ? buf.toString('utf8') : request.postData() || '';
+  const contentType = request.headers()['content-type'] || '';
+  const matchBoundary = contentType.match(/boundary=([^\s;]+)/);
+  if (!matchBoundary) return raw;
+  const boundary = `--${matchBoundary[1]}`;
+  for (const part of raw.split(boundary)) {
+    if (!part.includes('filename=')) continue;
+    const bodyStart = part.indexOf('\r\n\r\n');
+    const altStart = bodyStart !== -1 ? bodyStart + 4 : part.indexOf('\n\n') + 2;
+    if (altStart >= 2) {
+      const extracted = part.slice(altStart).replace(/\r?\n--$/, '').replace(/\r?\n$/, '');
+      if (extracted) return extracted;
+    }
+    const fnMatch = part.match(/filename="([^"]+)"/);
+    if (fnMatch) {
+      const candidate = path.join(os.tmpdir(), path.basename(fnMatch[1]));
+      if (fs.existsSync(candidate)) {
+        return fs.readFileSync(candidate, 'utf8');
+      }
+    }
+  }
+  return '';
+}
+
+function splitCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      out.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function csvCell(val: string): string {
+  return /[",\r\n]/.test(val) ? `"${val.replace(/"/g, '""')}"` : val;
 }
 
 function base64UrlEncode(obj: Record<string, unknown>): string {
@@ -791,6 +860,366 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         return true;
       });
       return route.fulfill({ json: filtered });
+    }
+
+    const importTemplateMatch = pathname.match(/^\/api\/v1\/imports\/malls\/([^/]+)\/template$/);
+    if (importTemplateMatch && method === 'GET') {
+      const mallId = importTemplateMatch[1];
+      const format = reqUrl.searchParams.get('format') === 'csv' ? 'csv' : 'xlsx';
+      const mall = state.malls.find((m) => (m.id || m._id) === mallId);
+      if (!mall) return route.fulfill({ status: 404, json: { message: 'Target mall not found' } });
+      const mallSlug = mall.slug || mall.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const mallShops = state.shops.filter(
+        (s) => s.mallId === (mall.id || mall._id) && s.status !== 'ARCHIVED',
+      );
+      const headers = [
+        'externalKey',
+        'mallSlug',
+        'name',
+        'brandSlug',
+        'shopNumber',
+        'floorCodes',
+        'zone',
+        'categorySlugs',
+        'audiences',
+        'phone',
+        'email',
+        'status',
+        'hoursOverride',
+        'description',
+      ];
+      const csvRows = [
+        headers.join(','),
+        ...mallShops.map((s) => {
+          const extKey = s.externalKey || `${mallSlug}-${s.slug || s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+          const floors = (s.floorCodes?.length ? s.floorCodes : [s.floorNo || 'G']).join(';');
+          const cats =
+            s.offerings?.length
+              ? s.offerings.map((o) => o.categorySlug || o.categoryName || o.categoryId).join(';')
+              : (s.shopType || 'clothing').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const auds = Array.from(new Set((s.offerings || []).flatMap((o) => o.audiences || []))).join(';');
+          return [
+            extKey,
+            mallSlug,
+            s.name,
+            '',
+            s.shopNumber || '',
+            floors,
+            s.zone || '',
+            cats,
+            auds,
+            s.contact?.phone || s.contactNumber || '',
+            s.contact?.email || '',
+            s.status || 'ACTIVE',
+            '',
+            s.description || '',
+          ]
+            .map(csvCell)
+            .join(',');
+        }),
+      ].join('\r\n');
+
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'Content-Type':
+            format === 'csv'
+              ? 'text/csv; charset=utf-8'
+              : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': `attachment; filename="${mallSlug}-outlets-template.${format}"`,
+        },
+        body: Buffer.from(csvRows, 'utf8'),
+      });
+    }
+
+    const importActionMatch = pathname.match(/^\/api\/v1\/imports\/malls\/([^/]+)\/(preview|commit)$/);
+    if (importActionMatch && method === 'POST') {
+      const [, mallId, action] = importActionMatch;
+      const mall = state.malls.find((m) => (m.id || m._id) === mallId);
+      if (!mall) return route.fulfill({ status: 404, json: { message: 'Target mall not found' } });
+      const mallSlug = mall.slug || mall.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const validFloors = new Set(
+        (mall.floors?.length ? mall.floors : buildDefaultFloors(mall.noOffloor || 1)).map((f) =>
+          normalizeFloorCode(f.code),
+        ),
+      );
+      const csvText = parseUploadedFileBody(route.request());
+      const lines = csvText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const headers = splitCsvLine(lines[0] || '');
+      const idx = (col: string) => headers.findIndex((h) => h.toLowerCase() === col.toLowerCase());
+
+      const mallShops = state.shops.filter((s) => s.mallId === (mall.id || mall._id));
+      const shopByExtKey = new Map<string, ShopDTO>();
+      for (const s of mallShops) {
+        const key = s.externalKey || `${mallSlug}-${s.slug || s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+        shopByExtKey.set(key.toLowerCase(), s);
+      }
+
+      const previewRows: ImportPreviewRowDTO[] = [];
+      const issues: ImportRowIssueDTO[] = [];
+      let createCount = 0;
+      let updateCount = 0;
+      let unchangedCount = 0;
+      let errorCount = 0;
+
+      interface PendingCommitItem {
+        status: 'CREATE' | 'UPDATE';
+        existing?: ShopDTO;
+        extKey: string;
+        name: string;
+        shopNumber: string;
+        floorCodes: string[];
+        zone: string;
+        offerings: ShopOfferingDTO[];
+        phone: string;
+        email: string;
+        shopStatus: ShopDTO['status'];
+        description: string;
+      }
+      const pending: PendingCommitItem[] = [];
+
+      for (let i = 1; i < lines.length; i += 1) {
+        const cells = splitCsvLine(lines[i]);
+        const get = (col: string) => {
+          const c = idx(col);
+          return c >= 0 ? (cells[c] || '').trim() : '';
+        };
+        const rowNumber = i + 1;
+        const extKey = get('externalKey');
+        const rowMallSlug = get('mallSlug');
+        const name = get('name');
+        const shopNumber = get('shopNumber');
+        const floorCodes = get('floorCodes')
+          .split(/[;,]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map(normalizeFloorCode);
+        const zone = get('zone');
+        const catSlugs = get('categorySlugs')
+          .split(/[;,]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const auds = get('audiences')
+          .split(/[;,]/)
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean) as AudienceCode[];
+        const phone = get('phone');
+        const email = get('email');
+        const shopStatus = (get('status') || 'ACTIVE') as ShopDTO['status'];
+        const hoursOverride = get('hoursOverride');
+        const description = get('description') || `${name} at ${mall.name}`;
+
+        const errs: string[] = [];
+        if (!extKey) errs.push('externalKey is required');
+        if (!name) errs.push('name is required');
+        if (rowMallSlug && rowMallSlug.toLowerCase() !== mallSlug) {
+          errs.push(`Row targets "${rowMallSlug}" instead of "${mall.name}"`);
+        }
+        const badFloors = floorCodes.filter((f) => !validFloors.has(f));
+        if (floorCodes.length === 0) errs.push('floorCodes required');
+        else if (badFloors.length > 0) errs.push(`Unknown floor code(s): ${badFloors.join(', ')}`);
+
+        const badAud = auds.filter((a) => !(AUDIENCE_CODES as readonly string[]).includes(a));
+        if (badAud.length > 0) errs.push(`Invalid audiences: ${badAud.join(', ')}`);
+
+        const offerings: ShopOfferingDTO[] = [];
+        for (const cSlug of catSlugs) {
+          const cat = state.categories.find(
+            (c) => c.slug === cSlug.toLowerCase() || c.name.toLowerCase() === cSlug.toLowerCase(),
+          );
+          if (!cat) errs.push(`Unknown category "${cSlug}"`);
+          else {
+            offerings.push({
+              categoryId: cat.id || cat._id || cSlug,
+              categorySlug: cat.slug,
+              categoryName: cat.name,
+              audiences: auds,
+            });
+          }
+        }
+        if (hoursOverride) {
+          const m = hoursOverride.match(
+            /^(MON|TUE|WED|THU|FRI|SAT|SUN)\s+([0-2]\d:[0-5]\d)\s*-\s*([0-2]\d:[0-5]\d)$/i,
+          );
+          if (!m) errs.push(`Malformed hoursOverride "${hoursOverride}"`);
+          else {
+            const sch = [{ day: m[1].toUpperCase() as Weekday, intervals: [{ open: m[2], close: m[3] }] }];
+            if (validateWeeklySchedule(sch).length > 0) errs.push('Invalid hours schedule');
+          }
+        }
+
+        const existing = extKey ? shopByExtKey.get(extKey.toLowerCase()) : undefined;
+        if (errs.length > 0) {
+          errorCount += 1;
+          errs.forEach((message) => issues.push({ rowNumber, message }));
+          previewRows.push({
+            rowNumber,
+            externalKey: extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            audiences: auds,
+            status: 'ERROR',
+            errors: errs,
+          });
+          continue;
+        }
+
+        const same =
+          existing &&
+          existing.name === name &&
+          (existing.shopNumber || '') === shopNumber &&
+          (existing.floorCodes || [existing.floorNo]).join(',') === floorCodes.join(',') &&
+          (existing.contact?.phone || existing.contactNumber || '') === phone &&
+          (existing.description || '') === description;
+
+        if (!existing) {
+          createCount += 1;
+          previewRows.push({
+            rowNumber,
+            externalKey: extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            audiences: auds,
+            status: 'CREATE',
+            errors: [],
+          });
+          pending.push({
+            status: 'CREATE',
+            extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            zone,
+            offerings,
+            phone,
+            email,
+            shopStatus,
+            description,
+          });
+        } else if (same) {
+          unchangedCount += 1;
+          previewRows.push({
+            rowNumber,
+            externalKey: extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            audiences: auds,
+            status: 'UNCHANGED',
+            existingShopId: existing.id,
+            errors: [],
+          });
+        } else {
+          updateCount += 1;
+          previewRows.push({
+            rowNumber,
+            externalKey: extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            audiences: auds,
+            status: 'UPDATE',
+            existingShopId: existing.id,
+            errors: [],
+          });
+          pending.push({
+            status: 'UPDATE',
+            existing,
+            extKey,
+            name,
+            shopNumber,
+            floorCodes,
+            zone,
+            offerings,
+            phone,
+            email,
+            shopStatus,
+            description,
+          });
+        }
+      }
+
+      if (action === 'preview') {
+        const response: ImportPreviewResponseDTO = {
+          mallId: mall.id || mallId,
+          mallName: mall.name,
+          dryRun: true,
+          totalRows: previewRows.length,
+          createCount,
+          updateCount,
+          unchangedCount,
+          errorCount,
+          rows: previewRows,
+          issues,
+        };
+        return route.fulfill({ json: response });
+      }
+
+      let committedCreated = 0;
+      let committedUpdated = 0;
+      for (const item of pending) {
+        if (item.status === 'CREATE') {
+          state.shops.push({
+            id: `shop-imp-${Date.now()}-${committedCreated + 1}`,
+            externalKey: item.extKey,
+            name: item.name,
+            slug: item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            city: mall.city,
+            mallId: mall.id,
+            mallName: mall.name,
+            shopNumber: item.shopNumber || undefined,
+            floorCodes: item.floorCodes,
+            floorNo: item.floorCodes[0] || 'G',
+            zone: item.zone || undefined,
+            offerings: item.offerings,
+            shopType: item.offerings[0]?.categoryName || 'General',
+            contact: item.phone || item.email ? { phone: item.phone, email: item.email } : undefined,
+            contactNumber: item.phone || undefined,
+            status: item.shopStatus,
+            description: item.description,
+            shopImg: 'assets/images/m1.jpg',
+          });
+          committedCreated += 1;
+        } else if (item.existing) {
+          item.existing.externalKey = item.extKey;
+          item.existing.name = item.name;
+          item.existing.shopNumber = item.shopNumber || undefined;
+          item.existing.floorCodes = item.floorCodes;
+          item.existing.floorNo = item.floorCodes[0] || 'G';
+          item.existing.zone = item.zone || undefined;
+          item.existing.offerings = item.offerings;
+          item.existing.shopType = item.offerings[0]?.categoryName || item.existing.shopType;
+          item.existing.contact =
+            item.phone || item.email ? { phone: item.phone, email: item.email } : undefined;
+          item.existing.contactNumber = item.phone || undefined;
+          item.existing.status = item.shopStatus;
+          item.existing.description = item.description;
+          committedUpdated += 1;
+        }
+      }
+
+      pushAudit({
+        entityType: 'Import',
+        entityId: mall.id || mallId,
+        entityName: mall.name,
+        action: 'IMPORT_COMMIT',
+        summary: `Bulk import commit for ${mall.name}: ${committedCreated} created, ${committedUpdated} updated`,
+      });
+
+      const commitRes: ImportCommitResponseDTO = {
+        mallId: mall.id || mallId,
+        mallName: mall.name,
+        createdCount: committedCreated,
+        updatedCount: committedUpdated,
+        unchangedCount,
+        skippedCount: errorCount,
+      };
+      return route.fulfill({ json: commitRes });
     }
 
     if ((pathname === '/api/v1/audit-logs' || pathname === '/api/v1/audit-log') && method === 'GET') {

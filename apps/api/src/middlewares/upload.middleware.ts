@@ -42,3 +42,24 @@ export const upload = multer({
   limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
   fileFilter,
 });
+
+const spreadsheetMimeTypes = new Set([
+  'text/csv',
+  'application/csv',
+  'text/plain',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+]);
+
+export const uploadSpreadsheet = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (ext === '.csv' || ext === '.xlsx' || spreadsheetMimeTypes.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new ApiError(httpStatus.BAD_REQUEST, 'Only .csv and .xlsx spreadsheet files are allowed'));
+    }
+  },
+});

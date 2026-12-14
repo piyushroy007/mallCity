@@ -20,7 +20,7 @@ export class AdminHomeComponent {
   }
 
   onTabChanged(event: MatTabChangeEvent): void {
-    if (event.tab.textLabel === 'Activity' || this.selectedTabIndex === 6) {
+    if (event.tab.textLabel === 'Activity' || this.selectedTabIndex === 7) {
       this.activityComponent?.loadLogs();
     }
   }

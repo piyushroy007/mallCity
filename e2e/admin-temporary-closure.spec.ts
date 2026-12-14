@@ -22,7 +22,11 @@ test.describe('MC-031 Admin Temporary Closure and Reopen (E2E-A21)', () => {
     await expect(adidasRow).toBeVisible();
 
     await page.locator('button[aria-label="Edit outlet Adidas"]').click();
-    await page.locator('app-stores mat-select[formcontrolname="status"]').click({ force: true });
+    await page
+      .locator('app-stores mat-form-field', {
+        has: page.locator('mat-select[formcontrolname="status"]'),
+      })
+      .click();
     await page.getByRole('option', { name: 'TEMPORARILY_CLOSED', exact: true }).click();
 
     await page.locator('app-stores input[formcontrolname="closureReason"]').fill('Renovation upgrade');
