@@ -1,0 +1,95 @@
+.floors-panel {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+
+  .panel-header {
+    padding: calc(4 * var(--space)) calc(5 * var(--space));
+    border-bottom: var(--stroke);
+
+    h4 {
+      font-size: var(--card-title);
+      font-weight: var(--medium);
+      color: var(--text-primary);
+    }
+
+    .header-icon {
+      color: var(--color-primary);
+    }
+  }
+
+  .mall-selector {
+    min-width: var(--admin-search-width);
+    margin-bottom: -1.25em;
+  }
+
+  .floor-error-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    padding: calc(3 * var(--space)) calc(5 * var(--space));
+    background: var(--badge);
+    color: var(--danger);
+    border-bottom: var(--stroke);
+    font-size: var(--label-size);
+    font-weight: var(--medium);
+  }
+
+  .floors-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-muted);
+
+    th {
+      color: var(--text-muted);
+      font-size: var(--label-size);
+      font-weight: var(--medium);
+      border-bottom-color: var(--border-glass);
+      padding: calc(3 * var(--space)) calc(4 * var(--space));
+    }
+
+    td {
+      border-bottom-color: var(--border-glass);
+      padding: calc(2.5 * var(--space)) calc(4 * var(--space));
+      vertical-align: middle;
+    }
+
+    .order-chip {
+      font-weight: var(--medium);
+      color: var(--text-muted);
+    }
+
+    .code-chip {
+      display: inline-block;
+      padding: var(--space) calc(2.5 * var(--space));
+      background: var(--highlight);
+      color: var(--color-primary);
+      border-radius: var(--radius-standard);
+      font-weight: var(--bold);
+      font-size: var(--small-size);
+    }
+
+    .floor-name-cell {
+      color: var(--text-primary);
+      font-weight: var(--medium);
+    }
+  }
+
+  .panel-footer {
+    padding: calc(4 * var(--space)) calc(5 * var(--space));
+    border-top: var(--stroke);
+    background: var(--bg-soft);
+  }
+}
+
+.floor-form-card {
+  border-radius: var(--radius-card);
+
+  h3 {
+    font-size: var(--card-title);
+    font-weight: var(--medium);
+    color: var(--text-primary);
+  }
+
+  .add-floor-btn {
+    height: var(--control-height);
+  }
+}

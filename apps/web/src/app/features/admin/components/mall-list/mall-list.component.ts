@@ -26,6 +26,7 @@ export class MallAdminListComponent implements AfterViewInit {
   }
 
   @Output() editMall = new EventEmitter<MallDTO>();
+  @Output() manageFloors = new EventEmitter<MallDTO>();
   @Output() toggleArchive = new EventEmitter<MallDTO>();
 
   ngAfterViewInit(): void {
@@ -64,6 +65,10 @@ export class MallAdminListComponent implements AfterViewInit {
 
   handleEdit(mall: MallDTO): void {
     this.editMall.emit(mall);
+  }
+
+  handleManageFloors(mall: MallDTO): void {
+    this.manageFloors.emit(mall);
   }
 
   handleToggleArchive(mall: MallDTO): void {

@@ -24,6 +24,15 @@ import {
 import { initialState } from './app.state';
 import { AppStateModel } from './app.model';
 
+function sameEntityId(
+  a: { id?: string; _id?: string },
+  b: { id?: string; _id?: string },
+): boolean {
+  const idA = a.id || a._id;
+  const idB = b.id || b._id;
+  return Boolean(idA && idB && idA === idB);
+}
+
 export const appReducer = createReducer(
   initialState,
 
@@ -69,8 +78,8 @@ export const appReducer = createReducer(
   })),
   on(updateCitySuccess, (state, { city }): AppStateModel => ({
     ...state,
-    cities: state.cities.map((c) => (c.id === city.id || c._id === city._id ? city : c)),
-    adminCities: state.adminCities.map((c) => (c.id === city.id || c._id === city._id ? city : c)),
+    cities: state.cities.map((c) => (sameEntityId(c, city) ? city : c)),
+    adminCities: state.adminCities.map((c) => (sameEntityId(c, city) ? city : c)),
   })),
 
   // Malls
@@ -101,7 +110,7 @@ export const appReducer = createReducer(
   })),
   on(updateMallSuccess, archiveMallSuccess, restoreMallSuccess, (state, { mall }): AppStateModel => ({
     ...state,
-    adminMalls: state.adminMalls.map((m) => (m.id === mall.id || m._id === mall._id ? mall : m)),
+    adminMalls: state.adminMalls.map((m) => (sameEntityId(m, mall) ? mall : m)),
   })),
 
   // Shops

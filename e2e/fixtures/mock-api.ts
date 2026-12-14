@@ -249,19 +249,44 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     const mallItemMatch = pathname.match(/^\/api\/v1\/malls?\/([^/]+)$/);
     if (mallItemMatch && (method === 'PUT' || method === 'PATCH')) {
       const mallId = mallItemMatch[1];
-      const fields = parseRequestFields(route.request());
+      const fields = parseRequestFields(route.request()) as unknown as Record<string, unknown>;
       const existing = state.malls.find((m) => m.id === mallId || m._id === mallId);
       if (!existing) {
         return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
       }
-      if (fields.name) existing.name = fields.name;
-      if (fields.city) existing.city = fields.city;
-      if (fields.cityId) existing.cityId = fields.cityId;
-      if (fields.address) existing.address = fields.address;
-      if (fields.description) existing.description = fields.description;
-      if (fields.noOffloor) existing.noOffloor = Number(fields.noOffloor);
-      if (fields.coverage) existing.coverage = fields.coverage as MallDTO['coverage'];
-      if (fields.status) existing.status = fields.status as MallDTO['status'];
+      if (Array.isArray(fields.floors)) {
+        const nextFloors = (fields.floors as Array<{ code: string; name: string; order: number }>)
+          .map((f) => ({ code: f.code.trim().toUpperCase(), name: f.name.trim(), order: Number(f.order) }))
+          .sort((a, b) => a.order - b.order);
+        const nextCodes = new Set(nextFloors.map((f) => f.code));
+        const occupiedRemoved = new Set<string>();
+        for (const shop of state.shops) {
+          if (shop.mallId !== existing.id) continue;
+          if (shop.status === 'ARCHIVED' || shop.status === 'PERMANENTLY_CLOSED') continue;
+          const codes = shop.floorCodes?.length ? shop.floorCodes : shop.floorNo ? [shop.floorNo] : [];
+          for (const c of codes) {
+            if (!nextCodes.has(c.toUpperCase())) occupiedRemoved.add(c.toUpperCase());
+          }
+        }
+        if (occupiedRemoved.size > 0) {
+          return route.fulfill({
+            status: 409,
+            json: {
+              message: `Cannot remove occupied floor(s): ${Array.from(occupiedRemoved).sort().join(', ')}`,
+            },
+          });
+        }
+        existing.floors = nextFloors;
+        existing.noOffloor = nextFloors.length;
+      }
+      if (typeof fields.name === 'string') existing.name = fields.name;
+      if (typeof fields.city === 'string') existing.city = fields.city;
+      if (typeof fields.cityId === 'string') existing.cityId = fields.cityId;
+      if (typeof fields.address === 'string') existing.address = fields.address;
+      if (typeof fields.description === 'string') existing.description = fields.description;
+      if (fields.noOffloor !== undefined) existing.noOffloor = Number(fields.noOffloor);
+      if (typeof fields.coverage === 'string') existing.coverage = fields.coverage as MallDTO['coverage'];
+      if (typeof fields.status === 'string') existing.status = fields.status as MallDTO['status'];
       return route.fulfill({
         json: { msg: 'Mall Updated', data: existing },
       });

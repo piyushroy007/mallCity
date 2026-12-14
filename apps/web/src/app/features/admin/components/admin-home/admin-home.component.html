@@ -17,7 +17,7 @@
   </div>
 
   <!-- Tabbed Interface -->
-  <mat-tab-group animationDuration="150ms" class="admin-tabs glass-panel">
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" animationDuration="150ms" class="admin-tabs glass-panel">
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon class="me-2">location_city</mat-icon>
@@ -34,7 +34,17 @@
         <span>Malls</span>
       </ng-template>
       <div class="tab-content-wrapper p-4">
-        <app-malls></app-malls>
+        <app-malls (manageFloors)="openFloorsForMall($event)"></app-malls>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="me-2">layers</mat-icon>
+        <span>Floors</span>
+      </ng-template>
+      <div class="tab-content-wrapper p-4">
+        <app-floors [preselectedMallId]="selectedMallIdForFloors"></app-floors>
       </div>
     </mat-tab>
 

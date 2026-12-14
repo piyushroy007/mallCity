@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -55,6 +55,8 @@ export class MallsComponent implements OnInit, OnDestroy {
   isEditMode = false;
   editingMallId: string | null = null;
   editingHasCustomFloors = false;
+
+  @Output() manageFloors = new EventEmitter<MallDTO>();
 
   ngOnInit(): void {
     this.initForm();
@@ -149,6 +151,10 @@ export class MallsComponent implements OnInit, OnDestroy {
       },
       { emitEvent: false },
     );
+  }
+
+  onManageFloors(mall: MallDTO): void {
+    this.manageFloors.emit(mall);
   }
 
   onArchiveToggle(mall: MallDTO): void {

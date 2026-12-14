@@ -124,6 +124,16 @@
             <button
               type="button"
               mat-stroked-button
+              (click)="handleManageFloors(element)"
+              class="action-btn"
+              [attr.aria-label]="'Manage floors for ' + element.name"
+            >
+              <mat-icon class="me-1">layers</mat-icon>
+              <span>Floors</span>
+            </button>
+            <button
+              type="button"
+              mat-stroked-button
               color="primary"
               (click)="handleEdit(element)"
               class="action-btn"

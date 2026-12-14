@@ -73,7 +73,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, and cycle validation APIs implemented (MC-018); admin UI pending in MC-027 | Partially implemented |
-| A18 | Floor management | V1 | Mall schema enforces ordered unique floors[] and guards occupied levels on update; admin UI pending in MC-026 | Partially implemented |
+| A18 | Floor management | V1 | Mall schema enforces ordered unique floors[], occupied-level guard blocks unsafe removal with 409 Conflict, and Admin `FloorsComponent` UI is implemented (MC-026) | Implemented |
 | A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | Mall and Shop schema lifecycle statuses (TEMPORARILY_CLOSED, closureReason, reopenAt) added; admin UI pending in MC-031 | Partially implemented |

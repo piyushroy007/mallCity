@@ -4,6 +4,7 @@
     <app-mall-admin-list
       [mallListInput]="(malls$ | async) || []"
       (editMall)="onEditMall($event)"
+      (manageFloors)="onManageFloors($event)"
       (toggleArchive)="onArchiveToggle($event)"
     ></app-mall-admin-list>
   </div>

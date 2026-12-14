@@ -261,3 +261,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Updated `validate.middleware.ts`, `mall.validator.ts`, `mall.service.ts`, `shop.service.ts`, `mall.controller.ts`, `mall.router.ts`; updated `MallService`, NgRx `adminMalls`/`updateMall`/`archiveMall`/`restoreMall`, `MallsComponent`, and `MallAdminListComponent` (status pills, edit mode, error-preserving reset, archive/restore); added `apps/api/tests/mall.lifecycle.test.ts`, expanded `e2e/fixtures/mock-api.ts`, and added `e2e/admin-malls.spec.ts`.
 - **Verification:** `npm run test:api` (35/35 passing across 13 suites), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (8/8 Playwright Chrome specs passing, including E2E-A06 to E2E-A10) all passed.
 - **Blockers & next step:** Next: `MC-026` (Floor management UI & API integration).
+
+## 2026-12-14 — MC-026 · Admin Floor management UI & NgRx ID matching fix
+
+- **Phase & status:** Admin operations (`MC-026` Done).
+- **Decisions:** Added dedicated `FloorsComponent` integrated into `AdminHomeComponent` tabs (`Dashboard -> Cities -> Malls -> Floors -> Stores`) with direct jump links from each Mall table row, using `@mallcity/shared` `normalizeAndSortFloors` / `normalizeFloorCode`, inline 409 Conflict error display + `Revert`, and standard `LG / G / L1 / L2` preset helper. Fixed a real NgRx reducer bug (`sameEntityId` in `app.reducers.ts`) where missing `_id` fields caused `undefined === undefined` to overwrite all rows temporarily during `updateCitySuccess` and `updateMallSuccess`/`restoreMallSuccess`.
+- **Changes:** Added `apps/web/src/app/features/admin/components/floors/floors.component.{ts,html,scss}`; updated `app.module.ts`, `AdminHomeComponent`, `MallsComponent`, `MallAdminListComponent`, `app.reducers.ts`; updated `e2e/fixtures/mock-api.ts` (occupied-floor 409 guard) and added `e2e/admin-floors.spec.ts`.
+- **Verification:** `npm run build` (`build:api` + `build:web`) and `npm run test:e2e` (9/9 Playwright Chrome specs passing, including `E2E-A18`) both passed cleanly.
+- **Blockers & next step:** Next: `MC-027` (Category management UI).

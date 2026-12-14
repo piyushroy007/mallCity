@@ -1,0 +1,125 @@
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="floors-panel glass-panel">
+      <div class="panel-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <h4 class="m-0 d-flex align-items-center gap-2">
+            <mat-icon class="header-icon">layers</mat-icon>
+            <span>Ordered Mall Floors ({{ draftFloors.length }})</span>
+          </h4>
+          <p class="text-muted m-0 mt-1 small">Basements, mezzanines, and numbered levels sorted by numeric order.</p>
+        </div>
+
+        <mat-form-field appearance="outline" class="mall-selector">
+          <mat-label>Target Mall</mat-label>
+          <mat-select [value]="selectedMallId" (selectionChange)="selectMall($event.value)">
+            <mat-option *ngFor="let mall of malls" [value]="mall.id || mall._id">
+              {{ mall.name }} · {{ mall.city }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div *ngIf="saveError" class="floor-error-banner" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ saveError }}</span>
+      </div>
+
+      <div class="table-responsive" *ngIf="selectedMallId; else noMallSelected">
+        <table class="table floors-table mb-0">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Code</th>
+              <th>Display Name</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let floor of draftFloors">
+              <td><span class="order-chip">{{ floor.order }}</span></td>
+              <td><span class="code-chip">{{ floor.code }}</span></td>
+              <td class="floor-name-cell">{{ floor.name }}</td>
+              <td class="text-end">
+                <button
+                  type="button"
+                  mat-stroked-button
+                  color="warn"
+                  (click)="removeFloor(floor.code)"
+                  [attr.aria-label]="'Remove floor ' + floor.code"
+                >
+                  <mat-icon class="me-1">delete_outline</mat-icon>
+                  <span>Remove</span>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="draftFloors.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">No floors defined yet. Add one on the right.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #noMallSelected>
+        <div class="p-4 text-center text-muted">Register a mall first to manage its floors.</div>
+      </ng-template>
+
+      <div class="panel-footer d-flex flex-wrap align-items-center justify-content-between gap-2" *ngIf="selectedMallId">
+        <button type="button" mat-stroked-button (click)="applyStandardPreset()">
+          Add LG / G / L1 / L2 Preset
+        </button>
+
+        <div class="d-flex gap-2">
+          <button *ngIf="isDirty" type="button" mat-stroked-button (click)="discardChanges()">
+            Revert
+          </button>
+          <button
+            type="button"
+            mat-flat-button
+            color="primary"
+            class="save-floors-btn"
+            [disabled]="!isDirty || draftFloors.length === 0"
+            (click)="saveFloors()"
+          >
+            <mat-icon class="me-1">save</mat-icon>
+            <span>Save Floor Structure</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="floor-form-card glass-panel p-4">
+      <h3 class="m-0 mb-2">Add Floor Level</h3>
+      <p class="text-muted small mb-3">
+        Use negative integers for basements/lower ground (e.g. -1 for LG, 0 for G, 1 for L1).
+      </p>
+
+      <form [formGroup]="addFloorForm" (ngSubmit)="addFloor()" class="d-flex flex-column gap-2">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Floor Code</mat-label>
+          <input matInput formControlName="code" placeholder="e.g. LG, G, M1, L1" />
+          <mat-error *ngIf="addFloorForm.get('code')?.hasError('required')">Code is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Display Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Lower Ground, First Floor" />
+          <mat-error *ngIf="addFloorForm.get('name')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Sort Order</mat-label>
+          <input matInput type="number" formControlName="order" placeholder="e.g. -1, 0, 1" />
+          <mat-error *ngIf="addFloorForm.get('order')?.hasError('required')">Order is required</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" class="w-100 py-2 add-floor-btn">
+          <mat-icon class="me-1">add</mat-icon>
+          <span>Add Floor to List</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
