@@ -1,16 +1,15 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { CityModel } from '../models/city.model';
-import { ApiError } from '../utils/ApiError';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
 import path from 'path';
 import fs from 'fs';
-import { CheckCityResponseDTO } from '@mallcity/shared';
+import { updateCityAndSyncChildren } from '../services/catalog-relationship.service';
 import {
-  exactCaseInsensitiveRegex,
-  updateCityAndSyncChildren,
-} from '../services/catalog-relationship.service';
+  createCityRecord,
+  findCityForCheck,
+  listCities,
+} from '../services/city.service';
 
 // Load Indian cities dataset safely
 let citiesData: { cities: any[] } = { cities: [] };
@@ -24,55 +23,27 @@ try {
 }
 
 export const getAllCities = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const cities = await CityModel.find().sort({ name: 1 });
+  const { q, countryCode, state, includeInactive } = req.query;
+  const cities = await listCities({
+    q: typeof q === 'string' ? q : undefined,
+    countryCode: typeof countryCode === 'string' ? countryCode : undefined,
+    state: typeof state === 'string' ? state : undefined,
+    includeInactive:
+      typeof includeInactive === 'boolean' || typeof includeInactive === 'string'
+        ? includeInactive
+        : undefined,
+  });
   logger.info(`Fetched ${cities.length} cities`);
   res.status(httpStatus.OK).json(cities);
 });
 
 export const getOneCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { cityId } = req.params;
-
-  let city = null;
-  if (!isNaN(Number(cityId))) {
-    city = await CityModel.findOne({ cityCode: Number(cityId) });
-  } else if (cityId.match(/^[0-9a-fA-F]{24}$/)) {
-    city = await CityModel.findById(cityId);
-  }
-
-  if (city) {
-    const response: CheckCityResponseDTO = {
-      value: true,
-      msg: 'City Already Present',
-      name: city.name,
-      state: city.state,
-      cityCode: city.cityCode,
-      id: city.id,
-    };
-    res.status(httpStatus.OK).json(response);
-  } else {
-    const response: CheckCityResponseDTO = {
-      value: false,
-      msg: 'cityId is new',
-      name: '',
-      state: '',
-      cityCode: isNaN(Number(cityId)) ? 0 : Number(cityId),
-    };
-    res.status(httpStatus.OK).json(response);
-  }
+  const response = await findCityForCheck(req.params.cityId);
+  res.status(httpStatus.OK).json(response);
 });
 
 export const createCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { name, cityCode, state } = req.body;
-
-  const existingCity = await CityModel.findOne({
-    $or: [{ cityCode }, { name: exactCaseInsensitiveRegex(name) }],
-  });
-
-  if (existingCity) {
-    throw new ApiError(httpStatus.CONFLICT, `City with code ${cityCode} or name "${name}" already exists`);
-  }
-
-  const newCity = await CityModel.create({ name, cityCode, state });
+  const newCity = await createCityRecord(req.body);
   logger.info(`New city created: ${newCity.name} (${newCity.cityCode}) by admin`);
 
   res.status(httpStatus.CREATED).json({

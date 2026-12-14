@@ -44,6 +44,13 @@ async function reportQueryPlans(): Promise<void> {
       explainPromise: CityModel.find({}).sort({ name: 1 }).explain('executionStats'),
     },
     {
+      label: 'City lookup by normalized alias',
+      explainPromise: CityModel.find({
+        normalizedAliases: /^gurgaon/,
+        isActive: { $ne: false },
+      }).explain('executionStats'),
+    },
+    {
       label: 'City lookup by name + state',
       explainPromise: CityModel.find({
         name: sampleCity?.name ?? 'Gurgaon',

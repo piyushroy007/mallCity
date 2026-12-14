@@ -12,6 +12,7 @@ const router = Router();
 router.use('/v1/auth', authRouter);
 router.use('/v1/admin', authRouter); // backward compatibility alias for auth
 router.use('/v1/city', cityRouter);
+router.use('/v1/cities', cityRouter);
 router.use('/v1/mall', mallRouter);
 router.use('/v1/shop', shopRouter);
 router.use('/v1/shared/malls', mallRouter);

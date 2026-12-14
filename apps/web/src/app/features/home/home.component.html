@@ -7,7 +7,7 @@
       aria-label="Choose city"
     >
       <option *ngFor="let location of cities" [value]="location.name">
-        {{ location.name }} · {{ location.state }}
+        {{ location.displayName || location.name }} · {{ location.state }}
       </option>
     </select>
     <span *ngIf="!cities.length">MallCity</span> / City guide
@@ -27,7 +27,7 @@
       list="options"
     />
     <datalist id="options">
-      <option *ngFor="let c of cities" [value]="c.name"></option>
+      <option *ngFor="let c of cities" [value]="c.displayName || c.name"></option>
       <option *ngFor="let name of brands" [value]="name"></option>
     </datalist>
     <button class="mc-action" aria-label="Search"><span>Search</span> →</button>
@@ -55,7 +55,7 @@
 </div>
 <div id="matches" tabindex="-1">
   <div class="heading">
-    <h2>{{ query ? 'Results for “' + query + '”' : 'Malls' }}{{ city ? ' in ' + city : '' }}</h2>
+    <h2>{{ query ? 'Results for “' + query + '”' : 'Malls' }}{{ cityLabel ? ' in ' + cityLabel : '' }}</h2>
     <button *ngIf="query" (click)="search('')">Clear search</button>
     <a *ngIf="!query && city" routerLink="/malls" [queryParams]="{ city: city }">View all →</a>
   </div>

@@ -1,13 +1,17 @@
 import { Router } from 'express';
 import * as cityController from '../controllers/city.controller';
 import { validate } from '../middlewares/validate.middleware';
-import { createCitySchema, updateCitySchema } from '../validators/city.validator';
+import {
+  createCitySchema,
+  listCitiesSchema,
+  updateCitySchema,
+} from '../validators/city.validator';
 import { verifyToken, requireRole } from '../middlewares/auth.middleware';
 import { USER_ROLES } from '@mallcity/shared';
 
 const router = Router();
 
-router.get('/', cityController.getAllCities);
+router.get('/', validate(listCitiesSchema), cityController.getAllCities);
 router.post('/', verifyToken, requireRole(USER_ROLES.ADMIN), validate(createCitySchema), cityController.createCity);
 
 router.get('/indianCities', cityController.getIndianCities);
@@ -16,5 +20,6 @@ router.get('/indianCities/district/:district', cityController.getIndianCitiesByD
 
 router.get('/:cityId', cityController.getOneCity);
 router.put('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);
+router.patch('/:cityId', verifyToken, requireRole(USER_ROLES.ADMIN), validate(updateCitySchema), cityController.updateCity);
 
 export default router;

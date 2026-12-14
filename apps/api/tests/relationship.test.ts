@@ -362,10 +362,21 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     const mallId = new Types.ObjectId();
     const shopId = new Types.ObjectId();
 
-    const cities: Array<Record<string, unknown>> = [
-      { _id: gurgaonId, id: gurgaonId.toHexString(), name: 'Gurgaon', cityCode: 101, state: 'Haryana' },
-      { _id: bengaluruId, id: bengaluruId.toHexString(), name: 'Bengaluru', cityCode: 102, state: 'Karnataka' },
-    ];
+    const gurgaonDoc = new CityModel({
+      _id: gurgaonId,
+      name: 'Gurgaon',
+      cityCode: 101,
+      state: 'Haryana',
+    });
+    const bengaluruDoc = new CityModel({
+      _id: bengaluruId,
+      name: 'Bengaluru',
+      cityCode: 102,
+      state: 'Karnataka',
+    });
+    const cities = [gurgaonDoc, bengaluruDoc];
+    gurgaonDoc.save = async () => gurgaonDoc;
+    bengaluruDoc.save = async () => bengaluruDoc;
     const malls: Array<Record<string, unknown>> = [
       {
         _id: mallId,
@@ -412,9 +423,11 @@ describe('MC-015 & MC-006 schema, relationships, and migration rehearsal', () =>
     (CityModel as unknown as Record<string, unknown>).findById = async (id: unknown) =>
       cities.find((c) => String(c._id) === String(id)) ?? null;
     (CityModel as unknown as Record<string, unknown>).findOne = async (query: Record<string, unknown>) =>
-      cities.find((c) => matchesCondition(c, query)) ?? null;
+      cities.find((c) => matchesCondition(c as unknown as Record<string, unknown>, query)) ?? null;
     (CityModel as unknown as Record<string, unknown>).find = (query: Record<string, unknown>) =>
-      makeQueryResult(cities.filter((c) => matchesCondition(c, query)));
+      makeQueryResult(
+        cities.filter((c) => matchesCondition(c as unknown as Record<string, unknown>, query)),
+      );
     (CityModel as unknown as Record<string, unknown>).findByIdAndUpdate = async (
       id: unknown,
       patch: Record<string, unknown>,

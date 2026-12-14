@@ -1,5 +1,6 @@
 import httpStatus from 'http-status';
 import { Types } from 'mongoose';
+import { GeoPointDTO, normalizeCityText, normalizeSlug } from '@mallcity/shared';
 import { CityDocument, CityModel } from '../models/city.model';
 import { MallDocument, MallModel } from '../models/mall.model';
 import { ShopModel } from '../models/shop.model';
@@ -18,8 +19,15 @@ export interface MallRefInput extends CityRefInput {
 
 export interface CityUpdateInput {
   name?: string;
+  displayName?: string;
+  aliases?: string[];
+  slug?: string;
   cityCode?: number;
   state?: string;
+  countryCode?: string;
+  timezone?: string;
+  center?: GeoPointDTO | null;
+  isActive?: boolean;
 }
 
 export interface MallUpdateInput {
@@ -97,10 +105,26 @@ export async function resolveCityReference(input: CityRefInput): Promise<CityDoc
   }
 
   const byCode = cityCode !== undefined ? await CityModel.findOne({ cityCode }) : null;
-  const byName = cityName ? await CityModel.find({ name: exactCaseInsensitiveRegex(cityName) }) : [];
+  const normalizedName = cityName ? normalizeCityText(cityName) : '';
+  const slugName = cityName ? normalizeSlug(cityName) : '';
+  const byName = cityName
+    ? await CityModel.find({
+        $or: [
+          { name: exactCaseInsensitiveRegex(cityName) },
+          { displayName: exactCaseInsensitiveRegex(cityName) },
+          ...(slugName ? [{ slug: slugName }] : []),
+          { normalizedAliases: normalizedName },
+        ],
+      })
+    : [];
 
   if (byCode) {
-    if (cityName && byCode.name.trim().toLowerCase() !== cityName.toLowerCase()) {
+    if (
+      cityName &&
+      !(byCode.normalizedAliases ?? []).includes(normalizedName) &&
+      byCode.name.trim().toLowerCase() !== cityName.toLowerCase() &&
+      byCode.displayName?.trim().toLowerCase() !== cityName.toLowerCase()
+    ) {
       throw new ApiError(httpStatus.CONFLICT, 'cityCode and city name refer to different cities');
     }
     return byCode;
@@ -230,27 +254,46 @@ export async function updateCityAndSyncChildren(
     }
   }
 
-  const nextName = (updateData.name ?? existing.name).trim();
-  const nextState = (updateData.state ?? existing.state).trim();
-  const nameStateConflict = await CityModel.findOne({
+  const previousName = existing.name;
+  if (updateData.name !== undefined) existing.name = updateData.name;
+  if (updateData.displayName !== undefined) {
+    existing.displayName = updateData.displayName;
+  } else if (updateData.name !== undefined && existing.displayName === previousName) {
+    existing.displayName = undefined;
+  }
+  if (updateData.aliases !== undefined) {
+    existing.aliases = updateData.aliases;
+  } else if (updateData.name !== undefined && previousName) {
+    existing.aliases = [...(existing.aliases ?? []), previousName];
+  }
+  if (updateData.slug !== undefined) existing.slug = updateData.slug;
+  if (updateData.cityCode !== undefined) existing.cityCode = updateData.cityCode;
+  if (updateData.state !== undefined) existing.state = updateData.state;
+  if (updateData.countryCode !== undefined) existing.countryCode = updateData.countryCode;
+  if (updateData.timezone !== undefined) existing.timezone = updateData.timezone;
+  if (updateData.center === null) {
+    existing.center = undefined;
+  } else if (updateData.center !== undefined) {
+    existing.center = updateData.center;
+  }
+  if (updateData.isActive !== undefined) existing.isActive = updateData.isActive;
+
+  await existing.validate();
+
+  const regionSlugConflict = await CityModel.findOne({
     _id: { $ne: objectId },
-    name: exactCaseInsensitiveRegex(nextName),
-    state: exactCaseInsensitiveRegex(nextState),
+    countryCode: existing.countryCode,
+    stateKey: existing.stateKey,
+    slug: existing.slug,
   });
-  if (nameStateConflict) {
+  if (regionSlugConflict) {
     throw new ApiError(
       httpStatus.CONFLICT,
-      `City "${nextName}" in "${nextState}" already exists`,
+      `City "${existing.name}" in "${existing.state}" (${existing.countryCode}) already exists`,
     );
   }
 
-  const updated = await CityModel.findByIdAndUpdate(objectId, updateData, {
-    new: true,
-    runValidators: true,
-  });
-  if (!updated) {
-    throw new ApiError(httpStatus.NOT_FOUND, 'City not found');
-  }
+  const updated = await existing.save();
 
   const mallSyncResult = await MallModel.updateMany(
     { cityId: updated._id },
@@ -359,12 +402,26 @@ export async function buildMallFilter(query: {
 
   if (query.city && query.city.trim()) {
     const cityRegex = exactCaseInsensitiveRegex(query.city);
-    const matchingCities = await CityModel.find({ name: cityRegex }).select('_id').lean();
+    const normalized = normalizeCityText(query.city);
+    const slugCandidate = normalizeSlug(query.city);
+    const matchingCities = await CityModel.find({
+      $or: [
+        { name: cityRegex },
+        { displayName: cityRegex },
+        ...(slugCandidate ? [{ slug: slugCandidate }] : []),
+        { normalizedAliases: normalized },
+      ],
+    })
+      .select('_id isActive')
+      .lean();
     if (matchingCities.length > 0) {
+      const activeIds = matchingCities
+        .filter((c) => c.isActive !== false)
+        .map((c) => c._id);
       clauses.push({
         $or: [
-          { cityId: { $in: matchingCities.map((c) => c._id) } },
-          { cityId: { $exists: false }, city: cityRegex },
+          { cityId: { $in: activeIds } },
+          ...(activeIds.length > 0 ? [{ cityId: { $exists: false }, city: cityRegex }] : []),
         ],
       });
     } else {
@@ -411,13 +468,27 @@ export async function buildShopFilter(query: {
 
   if (query.city && query.city.trim()) {
     const cityRegex = exactCaseInsensitiveRegex(query.city);
-    const matchingCities = await CityModel.find({ name: cityRegex }).select('_id').lean();
+    const normalized = normalizeCityText(query.city);
+    const slugCandidate = normalizeSlug(query.city);
+    const matchingCities = await CityModel.find({
+      $or: [
+        { name: cityRegex },
+        { displayName: cityRegex },
+        ...(slugCandidate ? [{ slug: slugCandidate }] : []),
+        { normalizedAliases: normalized },
+      ],
+    })
+      .select('_id isActive')
+      .lean();
+    const activeCityIds = matchingCities
+      .filter((c) => c.isActive !== false)
+      .map((c) => c._id);
     const mallMatchFilter =
       matchingCities.length > 0
         ? {
             $or: [
-              { cityId: { $in: matchingCities.map((c) => c._id) } },
-              { cityId: { $exists: false }, city: cityRegex },
+              { cityId: { $in: activeCityIds } },
+              ...(activeCityIds.length > 0 ? [{ cityId: { $exists: false }, city: cityRegex }] : []),
             ],
           }
         : { city: cityRegex };

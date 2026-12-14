@@ -27,7 +27,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 |---|---|---|---|---|
 | P01 | Home and public browsing | V1 | Landing page and public catalog routes | Implemented |
 | P02 | City selection | V1 | API-backed dropdown shows state | Implemented |
-| P03 | Type a city | V1 | Type a city or select it, with Gurgaon and Bangalore aliases. Duplicate names still need region IDs | Partially implemented |
+| P03 | Type a city | V1 | API supports alias search (?q=Gurgaon), slug/alias check, and state/country disambiguation; homepage matches aliases/displayName. Full autocomplete UI in MC-034 | Partially implemented |
 | P04 | Malls by city | V1 | City query filters collection | Implemented |
 | P05 | Mall image and description | V1 | Mall fields and cards | Implemented |
 | P06 | Mall address | V1 | Mall card shows saved address | Implemented |
@@ -60,7 +60,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A02 | Role enforcement | V1 | Angular guards and API role checks | Implemented |
 | A03 | Add city | V1 | Create form and API | Implemented |
 | A04 | Edit city | V1 | Edit mode and PUT route | Implemented |
-| A05 | Activate or deactivate city | V1 | No lifecycle | Missing |
+| A05 | Activate or deactivate city | V1 | City schema and public filters enforce isActive; admin toggle UI pending in MC-024 | Partially implemented |
 | A06 | Add mall | V1 | Create form and POST | Implemented |
 | A07 | List malls | V1 | Admin table | Implemented |
 | A08 | Edit mall | V1 | No update route | Missing |

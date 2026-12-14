@@ -2,17 +2,23 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
-import { CityDTO, MallDTO, ShopDTO } from '@mallcity/shared';
+import { CityDTO, MallDTO, normalizeCityText, ShopDTO } from '@mallcity/shared';
 import { getCityList } from '../../shared/store/app.action';
 import { selectCities, selectError, selectLoading } from '../../shared/store/app.selector';
 import { MallService } from '../../core/services/mall.service';
 import { ShopService } from '../../core/services/shop.service';
 
-const normalize = (name: string) => name.trim().toLowerCase();
+const normalize = (name: string) => normalizeCityText(name);
 const cityKey = (name: string) =>
   normalize(name)
     .replace(/^gurugram$/, 'gurgaon')
     .replace(/^bangalore$/, 'bengaluru');
+const matchesCityTerm = (city: CityDTO, term: string) => {
+  const key = cityKey(term);
+  if (!key) return false;
+  const candidates = [city.name, city.displayName, city.slug, ...(city.aliases ?? [])];
+  return candidates.some((candidate) => typeof candidate === 'string' && cityKey(candidate) === key);
+};
 
 @Component({
   selector: 'app-home',
@@ -55,6 +61,11 @@ export class HomeComponent implements OnInit {
   pending = false;
   failed = false;
 
+  get cityLabel(): string {
+    const selected = this.cities.find((c) => c.name === this.city);
+    return selected?.displayName || selected?.name || this.city;
+  }
+
   constructor() {
     this.requests
       .pipe(
@@ -85,7 +96,7 @@ export class HomeComponent implements OnInit {
         if (cities.length)
           this.choose(
             cities.find((c) => c.name === this.city)?.name ??
-              cities.find((c) => cityKey(c.name) === 'gurgaon')?.name ??
+              cities.find((c) => matchesCityTerm(c, 'gurgaon'))?.name ??
               cities[0].name,
           );
       });
@@ -107,7 +118,7 @@ export class HomeComponent implements OnInit {
     this.requests.next(city);
   }
   search(term: string) {
-    const city = this.cities.find((c) => cityKey(c.name) === cityKey(term));
+    const city = this.cities.find((c) => matchesCityTerm(c, term));
     if (city) this.choose(city.name);
     else {
       this.selectedBrand = this.input = this.query = term.trim();
