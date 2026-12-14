@@ -39,7 +39,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-029 | Edit and move outlets | A11–13, A15, A26 | Done |
 | MC-030 | Archive and restore | A14 | Done |
 | MC-031 | Temporary closure | A21 | Done |
-| MC-032 | Audit log | A22 | To do |
+| MC-032 | Audit log | A22 | Done |
 | MC-033 | Excel and CSV import | A20 | To do |
 | MC-034 | Home and autocomplete | P01–03, P23 | To do |
 | MC-035 | Mall discovery | P04–07, P24 | To do |
@@ -260,7 +260,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-028 | Done | Added Angular `BrandService` and `BrandsComponent` (`Brands` tab) with shared brand CRUD, aliases, default categories selector, logo preview/fallback, archive/restore toggle, and `e2e/admin-brands.spec.ts` in 812c5cb (35/35 test:api, full build, 11/11 test:e2e pass). |
 | 2026-12-14 | MC-029 | Done | Upgraded Admin `StoresComponent` (`Stores` tab) & `StoreAdminListComponent` with multi-floor picker (`floorCodes`), shared `brandId` auto-defaults, dynamic `offerings` (`categoryId` + `MEN`/`WOMEN`/`KIDS`), `shopNumber`/`zone`/`contact` fields, outlet edit/move across malls with invalid floor pruning, status filters, `shop.validator.ts` `$hasFile` update support, and `e2e/admin-outlets.spec.ts` in 45f9587 (35/35 test:api, full build, 12/12 test:e2e pass). |
 | 2026-12-14 | MC-030 | Done | Added explicit inline archive confirmation + Cancel, Restore action, and Trash/Archived filter verification across `StoreAdminListComponent` & `StoresComponent` reusing `/archive` and `/restore` APIs across outlets & malls; added `e2e/admin-archive-restore.spec.ts` verifying public visibility removal on archive and prior-status restoration for both `ACTIVE` and `DRAFT` outlets in 7cba0cc (35/35 test:api, full build, 13/13 test:e2e pass). |
-| 2026-12-14 | MC-031 | Done | Added `closureReason` & `reopenAt` form controls/UI, `Temp Closed` filter pill on Malls, closure reason display, and one-click `Reopen` JSON action preserving weekly hours/inheritance across Malls & Outlets (`MallsComponent`, `MallAdminListComponent`, `StoresComponent`, `StoreAdminListComponent`); added public `Temporarily closed` badge/reason banners on `/malls` & `/shops`; added backend cleanup & hours-preservation test in `hours.schema.test.ts`; fixed Material outlined label pointer-events hit testing in `styles.scss`; added `e2e/admin-temporary-closure.spec.ts` (35/35 test:api, full build, 14/14 test:e2e pass). |
+| 2026-12-14 | MC-031 | Done | Added `closureReason` & `reopenAt` form controls/UI, `Temp Closed` filter pill on Malls, closure reason display, and one-click `Reopen` JSON action preserving weekly hours/inheritance across Malls & Outlets (`MallsComponent`, `MallAdminListComponent`, `StoresComponent`, `StoreAdminListComponent`); added public `Temporarily closed` badge/reason banners on `/malls` & `/shops`; added backend cleanup & hours-preservation test in `hours.schema.test.ts`; fixed Material outlined label pointer-events hit testing in `styles.scss`; added `e2e/admin-temporary-closure.spec.ts` in b3aceff (35/35 test:api, full build, 14/14 test:e2e pass). |
+| 2026-12-14 | MC-032 | Done | Added `AuditLogModel`, secret-scrubbing `audit-log.service.ts` (`sanitizeAuditChanges`, `recordAuditLog`, `listAuditLogs`), `updateShopWithDiff` transition action detection (`MOVE`/`TEMP_CLOSE`/`REOPEN`/`PUBLISH`/`UPDATE`), controller audit instrumentation across City/Mall/Category/Brand/Shop mutations, admin-only `GET /api/v1/audit-logs`, Angular `AuditLogService` & `ActivityComponent` (`Activity` tab), `apps/api/tests/audit-log.test.ts`, and `e2e/admin-activity.spec.ts` (37/37 test:api, full build, 15/15 test:e2e pass). |
 
 ## Template for future tasks
 

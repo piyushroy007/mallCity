@@ -41,6 +41,7 @@ import { MallAdminListComponent } from './features/admin/components/mall-list/ma
 import { FloorsComponent } from './features/admin/components/floors/floors.component';
 import { CategoriesComponent } from './features/admin/components/categories/categories.component';
 import { BrandsComponent } from './features/admin/components/brands/brands.component';
+import { ActivityComponent } from './features/admin/components/activity/activity.component';
 import { StoresComponent } from './features/admin/components/stores/stores.component';
 import { StoreAdminListComponent } from './features/admin/components/store-list/store-list.component';
 
@@ -68,6 +69,7 @@ export function tokenGetter() {
     FloorsComponent,
     CategoriesComponent,
     BrandsComponent,
+    ActivityComponent,
     StoresComponent,
     StoreAdminListComponent,
   ],

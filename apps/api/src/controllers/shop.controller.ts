@@ -4,12 +4,16 @@ import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
 import {
+  buildRequestChangeSummary,
+  recordAuditLog,
+} from '../services/audit-log.service';
+import {
   archiveShopRecord,
   createShopRecord,
   getShopDetail,
   listShops,
   restoreShopRecord,
-  updateShopRecord,
+  updateShopWithDiff,
 } from '../services/shop.service';
 
 function parseQueryList(value: unknown): string | string[] | undefined {
@@ -89,6 +93,15 @@ export const createShop = catchAsync(async (req: Request, res: Response): Promis
 
     const newShop = await createShopRecord(shopInput);
     logger.info(`Shop created: ${newShop.name} in ${newShop.mallName} (${newShop.mallId?.toString()})`);
+    await recordAuditLog({
+      entityType: 'Shop',
+      entityId: String(newShop.id || newShop._id),
+      entityName: newShop.name,
+      action: 'CREATE',
+      actor: req.user,
+      summary: `Created outlet ${newShop.name} in ${newShop.mallName}`,
+      changes: buildRequestChangeSummary(shopInput as Record<string, unknown>),
+    });
 
     res.status(httpStatus.CREATED).json({
       msg: 'Shop Added',
@@ -110,8 +123,20 @@ export const updateShop = catchAsync(async (req: Request, res: Response): Promis
       updateInput.shopImg = `/uploads/shop/${req.file.filename}`;
     }
 
-    const updatedShop = await updateShopRecord(req.params.shopId, updateInput);
+    const { shop: updatedShop, derivedAction } = await updateShopWithDiff(
+      req.params.shopId,
+      updateInput,
+    );
     logger.info(`Shop updated: ${updatedShop.name} (${updatedShop.id})`);
+    await recordAuditLog({
+      entityType: 'Shop',
+      entityId: String(updatedShop.id || updatedShop._id),
+      entityName: updatedShop.name,
+      action: derivedAction,
+      actor: req.user,
+      summary: `${derivedAction} outlet ${updatedShop.name} in ${updatedShop.mallName}`,
+      changes: buildRequestChangeSummary(updateInput as Record<string, unknown>),
+    });
 
     res.status(httpStatus.OK).json({
       msg: 'Shop Updated',
@@ -128,6 +153,14 @@ export const updateShop = catchAsync(async (req: Request, res: Response): Promis
 export const archiveShop = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const archived = await archiveShopRecord(req.params.shopId);
   logger.info(`Shop archived: ${archived.name} (${archived.id})`);
+  await recordAuditLog({
+    entityType: 'Shop',
+    entityId: String(archived.id || archived._id),
+    entityName: archived.name,
+    action: 'ARCHIVE',
+    actor: req.user,
+    summary: `Archived outlet ${archived.name} (${archived.mallName})`,
+  });
   res.status(httpStatus.OK).json({
     msg: 'Shop Archived',
     data: archived,
@@ -137,6 +170,14 @@ export const archiveShop = catchAsync(async (req: Request, res: Response): Promi
 export const restoreShop = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const restored = await restoreShopRecord(req.params.shopId);
   logger.info(`Shop restored: ${restored.name} (${restored.id})`);
+  await recordAuditLog({
+    entityType: 'Shop',
+    entityId: String(restored.id || restored._id),
+    entityName: restored.name,
+    action: 'RESTORE',
+    actor: req.user,
+    summary: `Restored outlet ${restored.name} (${restored.status})`,
+  });
   res.status(httpStatus.OK).json({
     msg: 'Shop Restored',
     data: restored,

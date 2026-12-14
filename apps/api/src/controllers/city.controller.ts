@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
+import { buildRequestChangeSummary, recordAuditLog } from '../services/audit-log.service';
 import { updateCityAndSyncChildren } from '../services/catalog-relationship.service';
 import {
   createCityRecord,
@@ -35,6 +36,15 @@ export const getOneCity = catchAsync(async (req: Request, res: Response): Promis
 export const createCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const newCity = await createCityRecord(req.body);
   logger.info(`New city created: ${newCity.name} (${newCity.cityCode}) by admin`);
+  await recordAuditLog({
+    entityType: 'City',
+    entityId: String(newCity.id || newCity._id),
+    entityName: newCity.name,
+    action: 'CREATE',
+    actor: req.user,
+    summary: `Created city ${newCity.name} (${newCity.state})`,
+    changes: buildRequestChangeSummary(req.body as Record<string, unknown>),
+  });
 
   res.status(httpStatus.CREATED).json({
     msg: 'City Added',
@@ -53,6 +63,15 @@ export const updateCity = catchAsync(async (req: Request, res: Response): Promis
   logger.info(
     `City updated: ${updatedCity.name} (${updatedCity.id}); synced ${syncedMallsCount} malls and ${syncedShopsCount} shops`,
   );
+  await recordAuditLog({
+    entityType: 'City',
+    entityId: String(updatedCity.id || updatedCity._id),
+    entityName: updatedCity.name,
+    action: 'UPDATE',
+    actor: req.user,
+    summary: `Updated city ${updatedCity.name} (synced ${syncedMallsCount} malls, ${syncedShopsCount} shops)`,
+    changes: buildRequestChangeSummary(req.body as Record<string, unknown>),
+  });
   res.status(httpStatus.OK).json({
     msg: 'City Updated',
     data: updatedCity,

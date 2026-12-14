@@ -83,6 +83,7 @@ Audit of current source models (`apps/api/src/models/`) and shared DTOs (`packag
 | `Brand` | `_id` (`id: string` in DTO) | `defaultCategoryIds: ObjectId[]` → `Category._id` | `normalizedAliases` (internal) | `MC-019` added `BrandModel` (`name`, unique `slug`, `aliases`, `logo`, `description`, `website`, `defaultCategoryIds`, `isActive`) and city-wide brand branch lookup (`GET /api/v1/cities/:cityId/brands/:brandSlug/shops`). |
 | `Shop` | `_id` (`id: string` in DTO) | `mallId: ObjectId` → `Mall._id` (plus optional `brandId: ObjectId` → `Brand._id`) | `mallName: string`, `city: string`, `floorNo`, `shopType` (synced) | `MC-020` added `brandId`, `externalKey`, `slug`, `shopNumber`, `floorCodes[]`, `zone`, `offerings[]`, `cuisineIds[]`, `images[]`, `contact`, `status`/`previousStatus`, `closureReason`, `reopenAt`, `verification`, and removed synthetic `rating` default (`4.5`). `MC-021` added `hoursMode` (`INHERIT`/`OVERRIDE`), `openingHours`, dated `exceptions`, and inherited/overridden `openingStatus`. |
 | `User` | `_id` (`id: string` in DTO) | — | — | Registration role restriction (`MC-066`) tracked separately. |
+| `AuditLog` | `_id` (`id: string` in DTO) | `entityType`, `entityId` | `entityName`, `actorEmail`, `action`, `summary`, `changes` | `MC-032` added immutable audit log collection (`createdAt` desc, `entityType`/`entityId`, `action` indexes) scrubbing credentials/tokens from `changes`. |
 
 ### Transition rules before V2 schema rollout (`MC-016`–`MC-022`)
 

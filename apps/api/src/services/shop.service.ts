@@ -525,10 +525,15 @@ export async function createShopRecord(input: CreateShopDTO): Promise<ShopDocume
   return doc.save();
 }
 
-export async function updateShopRecord(
+export interface ShopUpdateOutcome {
+  shop: ShopDocument;
+  derivedAction: 'UPDATE' | 'MOVE' | 'TEMP_CLOSE' | 'REOPEN' | 'PUBLISH';
+}
+
+export async function updateShopWithDiff(
   shopId: string,
   input: UpdateShopDTO,
-): Promise<ShopDocument> {
+): Promise<ShopUpdateOutcome> {
   const objectId = toObjectId(shopId);
   if (!objectId) {
     throw new ApiError(httpStatus.BAD_REQUEST, 'Invalid shopId format');
@@ -538,6 +543,10 @@ export async function updateShopRecord(
   if (!existing) {
     throw new ApiError(httpStatus.NOT_FOUND, 'Shop not found');
   }
+
+  const prevStatus = existing.status;
+  const prevMallId = existing.mallId ? String(existing.mallId) : '';
+  const prevFloors = [...(existing.floorCodes || [])].sort().join(',');
 
   let targetMall: MallDocument | null = null;
   if (input.mallId || input.mallName) {
@@ -650,7 +659,36 @@ export async function updateShopRecord(
     );
   }
 
-  return existing.save();
+  const saved = await existing.save();
+  const nextMallId = saved.mallId ? String(saved.mallId) : '';
+  const nextFloors = [...(saved.floorCodes || [])].sort().join(',');
+
+  let derivedAction: ShopUpdateOutcome['derivedAction'] = 'UPDATE';
+  if (
+    saved.status === CATALOG_STATUSES.TEMPORARILY_CLOSED &&
+    prevStatus !== CATALOG_STATUSES.TEMPORARILY_CLOSED
+  ) {
+    derivedAction = 'TEMP_CLOSE';
+  } else if (
+    prevStatus === CATALOG_STATUSES.TEMPORARILY_CLOSED &&
+    saved.status === CATALOG_STATUSES.ACTIVE
+  ) {
+    derivedAction = 'REOPEN';
+  } else if (prevStatus === CATALOG_STATUSES.DRAFT && saved.status === CATALOG_STATUSES.ACTIVE) {
+    derivedAction = 'PUBLISH';
+  } else if (nextMallId !== prevMallId || nextFloors !== prevFloors) {
+    derivedAction = 'MOVE';
+  }
+
+  return { shop: saved, derivedAction };
+}
+
+export async function updateShopRecord(
+  shopId: string,
+  input: UpdateShopDTO,
+): Promise<ShopDocument> {
+  const { shop } = await updateShopWithDiff(shopId, input);
+  return shop;
 }
 
 export async function archiveShopRecord(shopId: string): Promise<ShopDocument> {

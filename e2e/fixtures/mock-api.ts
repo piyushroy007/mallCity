@@ -1,5 +1,8 @@
 import { Page, Request as PwRequest } from '@playwright/test';
 import {
+  AuditAction,
+  AuditEntityType,
+  AuditLogDTO,
   AuthResponseDTO,
   BrandDTO,
   buildDefaultFloors,
@@ -85,6 +88,24 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     brands: [
       { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing'], logo: 'assets/images/b2.jpg', isActive: true },
     ] as BrandDTO[],
+    auditLogs: [] as AuditLogDTO[],
+  };
+
+  const pushAudit = (entry: {
+    entityType: AuditEntityType;
+    entityId: string;
+    entityName?: string;
+    action: AuditAction;
+    summary: string;
+  }) => {
+    state.auditLogs.unshift({
+      id: `audit-${Date.now()}-${state.auditLogs.length + 1}`,
+      ...entry,
+      actorId: 'fixture-admin-1',
+      actorEmail: 'admin@mallcity.com',
+      actorRole: USER_ROLES.ADMIN,
+      createdAt: new Date().toISOString(),
+    });
   };
 
   await page.route('http://localhost:5000/api/**', async (route) => {
@@ -172,6 +193,13 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           isActive: body.isActive !== false,
         };
         state.cities.push(created);
+        pushAudit({
+          entityType: 'City',
+          entityId: String(created.id),
+          entityName: created.name,
+          action: 'CREATE',
+          summary: `Created city ${created.name}`,
+        });
         return route.fulfill({
           status: 201,
           json: { msg: 'City Added', name: created.name, data: created },
@@ -188,6 +216,13 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         return route.fulfill({ status: 404, json: { message: 'City not found' } });
       }
       Object.assign(existing, body);
+      pushAudit({
+        entityType: 'City',
+        entityId: String(existing.id || targetId),
+        entityName: existing.name,
+        action: 'UPDATE',
+        summary: `Updated city ${existing.name}`,
+      });
       return route.fulfill({
         json: { msg: 'City Updated', data: existing },
       });
@@ -490,6 +525,13 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
             : 'ACTIVE';
         existing.previousStatus = undefined;
       }
+      pushAudit({
+        entityType: 'Shop',
+        entityId: String(existing.id || shopId),
+        entityName: existing.name,
+        action: action === 'archive' ? 'ARCHIVE' : 'RESTORE',
+        summary: `${action === 'archive' ? 'Archived' : 'Restored'} outlet ${existing.name}`,
+      });
       return route.fulfill({
         json: { msg: action === 'archive' ? 'Shop Archived' : 'Shop Restored', data: existing },
       });
@@ -605,7 +647,26 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         delete existing.closureReason;
         delete existing.reopenAt;
       }
+      const prevStatus = existing.status;
+      const prevMall = existing.mallId;
+      const prevFloors = (existing.floorCodes || []).join(',');
       if (rawFields.__uploadedFilename) existing.shopImg = 'assets/images/m2.jpg';
+
+      const action: AuditAction =
+        existing.status === 'TEMPORARILY_CLOSED' && prevStatus !== 'TEMPORARILY_CLOSED'
+          ? 'TEMP_CLOSE'
+          : prevStatus === 'TEMPORARILY_CLOSED' && existing.status === 'ACTIVE'
+            ? 'REOPEN'
+            : existing.mallId !== prevMall || (existing.floorCodes || []).join(',') !== prevFloors
+              ? 'MOVE'
+              : 'UPDATE';
+      pushAudit({
+        entityType: 'Shop',
+        entityId: String(existing.id || shopId),
+        entityName: existing.name,
+        action,
+        summary: `${action} outlet ${existing.name}`,
+      });
 
       return route.fulfill({ json: { msg: 'Shop Updated', data: existing } });
     }
@@ -687,6 +748,13 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
             : {}),
         };
         state.shops.push(created);
+        pushAudit({
+          entityType: 'Shop',
+          entityId: String(created.id),
+          entityName: created.name,
+          action: 'CREATE',
+          summary: `Created outlet ${created.name}`,
+        });
         return route.fulfill({ status: 201, json: { msg: 'Shop Added', data: created } });
       }
 
@@ -723,6 +791,22 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         return true;
       });
       return route.fulfill({ json: filtered });
+    }
+
+    if ((pathname === '/api/v1/audit-logs' || pathname === '/api/v1/audit-log') && method === 'GET') {
+      const entityType = reqUrl.searchParams.get('entityType') || '';
+      const action = reqUrl.searchParams.get('action') || '';
+      const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+      const filtered = state.auditLogs.filter((entry) => {
+        if (entityType && entry.entityType !== entityType) return false;
+        if (action && entry.action !== action) return false;
+        if (q) {
+          const hay = `${entry.entityName || ''} ${entry.summary} ${entry.actorEmail || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      return route.fulfill({ json: { items: filtered, total: filtered.length } });
     }
 
     if (pathname === '/api/v1/logs' && method === 'POST') {

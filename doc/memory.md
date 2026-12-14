@@ -307,6 +307,14 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Phase & status:** Admin operations (`MC-031` Done).
 - **Decisions:** Added conditional `closureReason` and `reopenAt` date inputs on both Mall and Outlet admin editors, one-click JSON `Reopen` table actions clearing `closureReason`/`reopenAt` without touching `openingHours`/`hoursMode`, `Temp Closed` filter pill on `MallAdminListComponent`, and public closure notices on `MallListComponent` & `ShopListComponent`. Fixed `.mdc-floating-label` / `.mdc-notched-outline` `pointer-events: none` in `styles.scss` so Material outlined selects do not intercept clicks.
 - **Changes:** Updated `apps/api/src/services/{shop,catalog-relationship}.service.ts`, `apps/api/tests/hours.schema.test.ts`, `apps/web/src/styles.scss`, `apps/web/src/app/features/admin/components/{malls,mall-list,stores,store-list}/*`, `apps/web/src/app/features/{malls,shops}/*`, `e2e/fixtures/mock-api.ts`, and `e2e/admin-temporary-closure.spec.ts` (plus hardened `e2e/admin-archive-restore.spec.ts`).
-- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (14/14 Playwright Chrome specs passing, including `E2E-A21`) passed cleanly.
+- **Verification:** `npm run test:api` (35/35 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (14/14 Playwright Chrome specs passing, including `E2E-A21`) passed cleanly in `b3aceff`.
 - **Blockers & next step:** Next: `MC-032` (Audit log model, instrumentation, API, and Activity UI).
+
+## 2026-12-14 — MC-032 · Admin Audit Log Model, API, Instrumentation, and Activity Tab
+
+- **Phase & status:** Admin operations (`MC-032` Done).
+- **Decisions:** Added `AuditLogModel` (`createdAt`, `entityType`, `entityId`, `action` indexes) and `audit-log.service.ts` with secret-stripping (`password`/`token`/`secret`/`hash`), `updateShopWithDiff` accurate transition classification (`MOVE`/`TEMP_CLOSE`/`REOPEN`/`PUBLISH`/`UPDATE`), and admin-only `GET /api/v1/audit-logs`. Built `AuditLogService` + `ActivityComponent` under Admin `Activity` tab auto-refreshing on tab switch.
+- **Changes:** Added `apps/api/src/models/audit-log.model.ts`, `apps/api/src/services/audit-log.service.ts`, `apps/api/src/validators/audit-log.validator.ts`, `apps/api/src/controllers/audit-log.controller.ts`, `apps/api/src/routers/audit-log.router.ts`, `apps/api/tests/audit-log.test.ts`; instrumented `city`, `mall`, `shop`, `category`, `brand` controllers + `shop.service.ts` `updateShopWithDiff`; added `apps/web/src/app/core/services/audit-log.service.ts`, `apps/web/src/app/features/admin/components/activity/*`, `AdminHomeComponent` tab + `mock-api.ts` + `e2e/admin-activity.spec.ts`.
+- **Verification:** `npm run test:api` (37/37 pass), `npm run build` (`build:api` + `build:web`), and `npm run test:e2e` (15/15 Playwright Chrome specs passing, including `E2E-A22`) passed cleanly.
+- **Blockers & next step:** Next: `MC-033` (Excel & CSV bulk import workflow).
 - **Blockers & next step:** Next: `MC-029` (Admin Outlet edit, move, image upload & offerings assignment UI).

@@ -12,5 +12,6 @@ export const APIS = {
   ADMIN: '/v1/auth',
   LOGIN: '/login',
   LOGS: '/v1/logs',
+  AUDIT_LOGS: '/v1/audit-logs',
   HEALTH: '/v1/health',
 };

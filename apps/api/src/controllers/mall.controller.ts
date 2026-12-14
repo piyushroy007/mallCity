@@ -4,6 +4,11 @@ import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
 import {
+  buildRequestChangeSummary,
+  deriveEntityUpdateAction,
+  recordAuditLog,
+} from '../services/audit-log.service';
+import {
   resolveCityReference,
   updateMallAndSyncChildren,
 } from '../services/catalog-relationship.service';
@@ -84,6 +89,15 @@ export const createMall = catchAsync(async (req: Request, res: Response): Promis
 
     const newMall = await createMallRecord(mallInput);
     logger.info(`Mall created: ${newMall.name} in ${newMall.city} (${newMall.cityId?.toString()})`);
+    await recordAuditLog({
+      entityType: 'Mall',
+      entityId: String(newMall.id || newMall._id),
+      entityName: newMall.name,
+      action: 'CREATE',
+      actor: req.user,
+      summary: `Created mall ${newMall.name} in ${newMall.city}`,
+      changes: buildRequestChangeSummary(mallInput as Record<string, unknown>),
+    });
 
     res.status(httpStatus.CREATED).json({
       msg: 'Mall Added',
@@ -110,6 +124,16 @@ export const updateMall = catchAsync(async (req: Request, res: Response): Promis
       updateInput,
     );
     logger.info(`Mall updated: ${updatedMall.name} (${updatedMall.id}); synced ${syncedShopsCount} shops`);
+    const action = deriveEntityUpdateAction(updateInput as Record<string, unknown>, 'Mall');
+    await recordAuditLog({
+      entityType: 'Mall',
+      entityId: String(updatedMall.id || updatedMall._id),
+      entityName: updatedMall.name,
+      action,
+      actor: req.user,
+      summary: `${action} mall ${updatedMall.name} (synced ${syncedShopsCount} shops)`,
+      changes: buildRequestChangeSummary(updateInput as Record<string, unknown>),
+    });
 
     res.status(httpStatus.OK).json({
       msg: 'Mall Updated',
@@ -126,6 +150,14 @@ export const updateMall = catchAsync(async (req: Request, res: Response): Promis
 export const archiveMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const archived = await archiveMallRecord(req.params.mallId);
   logger.info(`Mall archived: ${archived.name} (${archived.id})`);
+  await recordAuditLog({
+    entityType: 'Mall',
+    entityId: String(archived.id || archived._id),
+    entityName: archived.name,
+    action: 'ARCHIVE',
+    actor: req.user,
+    summary: `Archived mall ${archived.name}`,
+  });
   res.status(httpStatus.OK).json({
     msg: 'Mall Archived',
     data: archived,
@@ -135,6 +167,14 @@ export const archiveMall = catchAsync(async (req: Request, res: Response): Promi
 export const restoreMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const restored = await restoreMallRecord(req.params.mallId);
   logger.info(`Mall restored: ${restored.name} (${restored.id})`);
+  await recordAuditLog({
+    entityType: 'Mall',
+    entityId: String(restored.id || restored._id),
+    entityName: restored.name,
+    action: 'RESTORE',
+    actor: req.user,
+    summary: `Restored mall ${restored.name} (${restored.status})`,
+  });
   res.status(httpStatus.OK).json({
     msg: 'Mall Restored',
     data: restored,

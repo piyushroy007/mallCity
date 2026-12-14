@@ -17,7 +17,12 @@
   </div>
 
   <!-- Tabbed Interface -->
-  <mat-tab-group [(selectedIndex)]="selectedTabIndex" animationDuration="150ms" class="admin-tabs glass-panel">
+  <mat-tab-group
+    [(selectedIndex)]="selectedTabIndex"
+    (selectedTabChange)="onTabChanged($event)"
+    animationDuration="150ms"
+    class="admin-tabs glass-panel"
+  >
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon class="me-2">location_city</mat-icon>
@@ -75,6 +80,16 @@
       </ng-template>
       <div class="tab-content-wrapper p-4">
         <app-stores></app-stores>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="me-2">history</mat-icon>
+        <span>Activity</span>
+      </ng-template>
+      <div class="tab-content-wrapper p-4">
+        <app-activity></app-activity>
       </div>
     </mat-tab>
   </mat-tab-group>

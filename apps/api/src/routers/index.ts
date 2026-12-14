@@ -6,6 +6,7 @@ import shopRouter from './shop.router';
 import categoryRouter from './category.router';
 import brandRouter from './brand.router';
 import logRouter from './log.router';
+import auditLogRouter from './audit-log.router';
 import healthRouter from './health.router';
 
 const router = Router();
@@ -26,6 +27,8 @@ router.use('/v1/brands', brandRouter);
 router.use('/v1/shared/malls', mallRouter);
 router.use('/v1/shared/shops', shopRouter);
 router.use('/v1/logs', logRouter);
+router.use('/v1/audit-logs', auditLogRouter);
+router.use('/v1/audit-log', auditLogRouter);
 router.use('/v1/health', healthRouter);
 router.use('/health', healthRouter);
 

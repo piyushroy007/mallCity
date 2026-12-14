@@ -77,7 +77,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, and hoursMode override/inherit validation & update APIs implemented (MC-021); admin hours editor UI pending in MC-062 | Partially implemented |
 | A20 | Bulk Excel and CSV import | V1 | Single entry only | Missing |
 | A21 | Temporary closures | V1 | Mall and Shop closure status (`TEMPORARILY_CLOSED`), `closureReason`, `reopenAt`, public closure notice banners, and one-click Admin Reopen preserving weekly hours implemented across backend & Admin/Public UI (MC-031) | Implemented |
-| A22 | Admin activity history | V1 | Technical logging only | Missing |
+| A22 | Admin activity history | V1 | `AuditLogModel`, secret-scrubbing audit recording on City/Mall/Category/Brand/Shop mutations, admin-only `GET /api/v1/audit-logs`, and Admin `ActivityComponent` filterable history view implemented (MC-032) | Implemented |
 | A23 | Brand management | V1 | Brand CRUD, Shop.brandId, defaultCategoryIds APIs, and Admin `BrandsComponent` UI with shared profile editing & archive/restore implemented (MC-019/MC-028) | Implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
 | A25 | Draft and publish | V1 | Mall and Shop publication status lifecycle implemented on schemas/queries; admin workflow UI pending in MC-062 | Partially implemented |

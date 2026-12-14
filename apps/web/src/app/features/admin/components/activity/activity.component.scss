@@ -1,0 +1,91 @@
+.activity-wrapper {
+  border-radius: var(--radius-card);
+
+  .header-icon {
+    color: var(--color-primary);
+  }
+
+  .filter-field {
+    width: 155px;
+    margin-bottom: -1.25em;
+  }
+
+  .search-input-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--bg-soft);
+    border: var(--stroke);
+    border-radius: var(--radius-standard);
+    padding: 0 calc(2 * var(--space));
+    min-width: var(--admin-search-width);
+
+    .search-icon {
+      font-size: var(--icon-small);
+      width: var(--icon-small);
+      height: var(--icon-small);
+      color: var(--text-muted);
+      margin-right: calc(1.5 * var(--space));
+    }
+
+    .admin-search-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: var(--label-size);
+      padding: calc(1.5 * var(--space)) 0;
+      width: 100%;
+    }
+  }
+
+  .activity-error-banner {
+    display: flex;
+    align-items: center;
+    gap: calc(2 * var(--space));
+    padding: calc(2.5 * var(--space)) calc(3 * var(--space));
+    border-radius: var(--radius-standard);
+    border: var(--stroke);
+    background: var(--badge);
+    color: var(--warning);
+    font-size: var(--label-size);
+  }
+
+  .activity-table {
+    background: transparent;
+
+    th {
+      color: var(--text-muted);
+      font-size: var(--label-size);
+      border-bottom-color: var(--border-glass);
+    }
+
+    td {
+      color: var(--text-primary);
+      border-bottom-color: var(--border-glass);
+      vertical-align: middle;
+    }
+
+    .entity-chip,
+    .action-badge {
+      display: inline-block;
+      background: var(--bg-soft);
+      border: var(--stroke);
+      border-radius: var(--radius-pill);
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+    }
+
+    .action-badge {
+      &.badge-warn {
+        background: var(--badge);
+        color: var(--warning);
+      }
+
+      &.badge-good {
+        background: var(--badge);
+        color: var(--color-primary);
+      }
+    }
+  }
+}

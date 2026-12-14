@@ -1,0 +1,114 @@
+<div class="activity-wrapper glass-panel p-4">
+  <div class="activity-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+      <h4 class="m-0 d-flex align-items-center gap-2">
+        <mat-icon class="header-icon">history</mat-icon>
+        <span>Activity History ({{ logs.length }} / {{ total }})</span>
+      </h4>
+      <p class="text-muted small m-0 mt-1">Audit trail of admin create, update, move, archive, closure, and import events.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Entity</mat-label>
+        <mat-select [(value)]="entityFilter" (selectionChange)="loadLogs()" aria-label="Filter by entity">
+          <mat-option value="">All entities</mat-option>
+          <mat-option *ngFor="let et of entityTypes" [value]="et">{{ et }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Action</mat-label>
+        <mat-select [(value)]="actionFilter" (selectionChange)="loadLogs()" aria-label="Filter by action">
+          <mat-option value="">All actions</mat-option>
+          <mat-option *ngFor="let act of actions" [value]="act">{{ act }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <div class="search-input-wrapper">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="loadLogs()"
+          placeholder="Search target, actor, summary..."
+          class="admin-search-input"
+        />
+      </div>
+
+      <button type="button" mat-stroked-button color="primary" (click)="loadLogs()" class="refresh-activity-btn">
+        <mat-icon class="me-1">refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="errorBanner" class="activity-error-banner mb-3" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ errorBanner }}</span>
+  </div>
+
+  <div class="table-responsive">
+    <table mat-table [dataSource]="logs" class="activity-table w-100">
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Time</th>
+        <td mat-cell *matCellDef="let element">
+          <small>{{ element.createdAt | date:'short' }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entityType">
+        <th mat-header-cell *matHeaderCellDef>Entity</th>
+        <td mat-cell *matCellDef="let element">
+          <span class="entity-chip">{{ element.entityType }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let element">
+          <span
+            class="action-badge"
+            [class.badge-warn]="element.action === 'ARCHIVE' || element.action === 'TEMP_CLOSE' || element.action === 'CATEGORY_RETIRE'"
+            [class.badge-good]="element.action === 'CREATE' || element.action === 'RESTORE' || element.action === 'REOPEN' || element.action === 'PUBLISH'"
+          >
+            {{ element.action }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entityName">
+        <th mat-header-cell *matHeaderCellDef>Target</th>
+        <td mat-cell *matCellDef="let element">
+          <strong>{{ element.entityName || element.entityId }}</strong>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actorEmail">
+        <th mat-header-cell *matHeaderCellDef>Actor</th>
+        <td mat-cell *matCellDef="let element">
+          <small class="text-muted">{{ element.actorEmail || 'system' }}</small>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="summary">
+        <th mat-header-cell *matHeaderCellDef>Summary</th>
+        <td mat-cell *matCellDef="let element">
+          <div>{{ element.summary }}</div>
+          <small *ngIf="changedFieldNames(element)" class="text-muted">
+            Fields: {{ changedFieldNames(element) }}
+          </small>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell text-center py-4 text-muted" colspan="6">
+          <span>No audit events match the active filters.</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
