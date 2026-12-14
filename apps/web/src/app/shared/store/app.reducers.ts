@@ -1,4 +1,4 @@
-import { createReducer, on } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 import {
   getCityList,
   getCityListSuccess,
@@ -89,6 +89,6 @@ export const appReducer = createReducer(
   }))
 );
 
-export function AppReducer(state: any, action: any) {
+export function AppReducer(state: AppStateModel | undefined, action: Action) {
   return appReducer(state, action);
 }

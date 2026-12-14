@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASEURL, APIS } from '../../constant/app.constant';
-import { ShopDTO } from '@mallcity/shared';
+import { MutationResponseDTO, ShopDTO } from '@mallcity/shared';
 
 @Injectable({
   providedIn: 'root',
@@ -32,7 +32,7 @@ export class ShopService {
     return this.http.get<ShopDTO[]>(this.baseUrl, { params });
   }
 
-  createShop(formData: FormData): Observable<any> {
-    return this.http.post<any>(this.baseUrl, formData);
+  createShop(formData: FormData): Observable<MutationResponseDTO<ShopDTO>> {
+    return this.http.post<MutationResponseDTO<ShopDTO>>(this.baseUrl, formData);
   }
 }

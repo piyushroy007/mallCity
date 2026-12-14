@@ -29,7 +29,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-019 | Brands | P20 | Done |
 | MC-020 | Shop model | A13–14 | Done |
 | MC-021 | Hours model | P16–17 | Done |
-| MC-022 | Shared DTOs | MC-010 | To do |
+| MC-022 | Shared DTOs | MC-010 | Done |
 | MC-023 | Gurgaon fixtures | Q07 | To do |
 | MC-024 | City management | A03–05 | To do |
 | MC-025 | Mall management | A06–10 | To do |
@@ -185,13 +185,13 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-010 · Reduce TypeScript any usage
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — Untyped controller filters and responses such as `Observable<any>` in MallService hide contract mismatches.
 
 **Proposed solution** — Inventory explicit any usage. Start with shared response DTOs and typed Mongoose filters. Narrow unknown input at runtime and replace remaining cases incrementally.
 
-**Done when** — Both workspaces build, the before and after counts are recorded, and remaining exceptions have documented reasons.
+**Done when** — Both workspaces build, the before and after counts are recorded, and remaining exceptions have documented reasons. (Before: 42 explicit `any` occurrences across `packages/shared`, `apps/api`, and `apps/web`; After: 0.)
 
 ### MC-011 · Organize project documentation
 
@@ -245,7 +245,9 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-018 | Done | Added Category schema/taxonomy tree, AUDIENCE_CODES, cycle & retirement-reassignment guards, /api/v1/categories endpoints, and 3 Category tests in d5c9d96 (16/16 test:api pass, full build pass). |
 | 2026-12-14 | MC-019 | Done | Added Brand schema, /api/v1/brands CRUD/archive/restore, GET /cities/:cityId/brands/:brandSlug/shops, and 2 Brand tests in c2f32f2 (18/18 test:api pass, full build pass). |
 | 2026-12-14 | MC-020 | Done | Upgraded Shop schema (brandId, externalKey, floorCodes[], offerings[], lifecycle, no synthetic rating), $elemMatch & floor filters, detail/update/archive/restore APIs, and 2 Shop tests in 0489a2b (20/20 test:api pass, full build pass). |
-| 2026-12-14 | MC-021 | Done | Added local weekday hours, overnight intervals, dated exceptions, INHERIT/OVERRIDE mode, city IANA timezone openingStatus evaluation, ?openNow=true filters, and 4 Hours tests (24/24 test:api pass, full build pass). |
+| 2026-12-14 | MC-021 | Done | Added local weekday hours, overnight intervals, dated exceptions, INHERIT/OVERRIDE mode, city IANA timezone openingStatus evaluation, ?openNow=true filters, and 4 Hours tests in 0ee1514 (24/24 test:api pass, full build pass). |
+| 2026-12-14 | MC-010 | Done | Eliminated all 42 explicit TypeScript `any` occurrences across `apps/api/src` (21 -> 0) and `apps/web/src` (21 -> 0) via shared DTOs, `unknown` narrowing, `Record<string, unknown>` transforms, and typed DOM `Event` handlers. |
+| 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests (26/26 test:api pass, full build pass, 0 `any`). |
 
 ## Template for future tasks
 

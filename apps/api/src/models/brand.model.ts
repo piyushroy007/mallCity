@@ -61,8 +61,8 @@ const brandSchema = new Schema<BrandDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
-        ret.id = ret._id ? ret._id.toString() : '';
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret.id = ret._id ? String(ret._id) : '';
         ret.defaultCategoryIds = Array.isArray(ret.defaultCategoryIds)
           ? ret.defaultCategoryIds.map((id: unknown) => String(id))
           : [];

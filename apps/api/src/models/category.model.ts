@@ -54,9 +54,9 @@ const categorySchema = new Schema<CategoryDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
-        ret.id = ret._id ? ret._id.toString() : '';
-        ret.parentId = ret.parentId ? ret.parentId.toString() : null;
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret.id = ret._id ? String(ret._id) : '';
+        ret.parentId = ret.parentId ? String(ret.parentId) : null;
         delete ret._id;
         delete ret.__v;
         delete ret.normalizedAliases;

@@ -90,8 +90,11 @@ export class ShopListComponent implements OnInit, OnDestroy {
     });
   }
 
-  onShopImageError(event: any): void {
-    event.target.src = 'assets/images/m1.jpg';
+  onShopImageError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img) {
+      img.src = 'assets/images/m1.jpg';
+    }
   }
 
   goBack(): void {

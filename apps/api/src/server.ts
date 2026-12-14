@@ -17,14 +17,14 @@ const startServer = async () => {
   });
 };
 
-process.on('unhandledRejection', (err: any) => {
+process.on('unhandledRejection', (err: unknown) => {
   logger.error('Unhandled Rejection encountered:', err);
   server.close(() => {
     process.exit(1);
   });
 });
 
-process.on('uncaughtException', (err: any) => {
+process.on('uncaughtException', (err: unknown) => {
   logger.error('Uncaught Exception encountered:', err);
   process.exit(1);
 });

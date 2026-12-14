@@ -58,8 +58,9 @@ export class MallsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onImageSelected(event: any): void {
-    const file = event.target.files?.[0];
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/')) {
         this.toastr.error('Please choose a valid image file', 'Unsupported File');
@@ -69,7 +70,7 @@ export class MallsComponent implements OnInit, OnDestroy {
       const maxBytes = 15 * 1024 * 1024; // 15MB
       if (file.size > maxBytes) {
         this.toastr.error('Image size exceeds 15MB. Please select a smaller photo.', 'File Too Large');
-        event.target.value = '';
+        if (input) input.value = '';
         this.selectedFile = null;
         this.previewUrl = null;
         return;

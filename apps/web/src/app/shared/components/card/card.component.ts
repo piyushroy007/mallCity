@@ -12,7 +12,10 @@ export class CardComponent {
   @Input() content: string = '';
   @Input() badge: string = '';
 
-  onImageError(event: any) {
-    event.target.src = 'assets/images/m1.jpg'; // fallback
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img) {
+      img.src = 'assets/images/m1.jpg'; // fallback
+    }
   }
 }

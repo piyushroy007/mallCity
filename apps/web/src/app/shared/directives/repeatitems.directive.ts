@@ -5,7 +5,7 @@ import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
 })
 export class RepeatitemsDirective {
   constructor(
-    private templateRef: TemplateRef<any>,
+    private templateRef: TemplateRef<{ index: number }>,
     private viewContainer: ViewContainerRef
   ) {}
 

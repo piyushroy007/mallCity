@@ -1,6 +1,6 @@
 import { ActionReducer } from '@ngrx/store';
 
-export function loggerMetaReducer(reducer: ActionReducer<any>): ActionReducer<any> {
+export function loggerMetaReducer<S>(reducer: ActionReducer<S>): ActionReducer<S> {
   return (state, action) => {
     if (typeof window !== 'undefined') {
       console.groupCollapsed(`[NgRx Action] ${action.type}`);

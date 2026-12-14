@@ -55,7 +55,10 @@ export class MallAdminListComponent implements AfterViewInit {
     return path;
   }
 
-  onImageError(event: any) {
-    event.target.src = 'assets/images/m1.jpg';
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img) {
+      img.src = 'assets/images/m1.jpg';
+    }
   }
 }

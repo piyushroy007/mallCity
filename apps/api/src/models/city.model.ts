@@ -92,8 +92,8 @@ const citySchema = new Schema<CityDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
-        ret.id = ret._id ? ret._id.toString() : '';
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret.id = ret._id ? String(ret._id) : '';
         delete ret._id;
         delete ret.__v;
         delete ret.stateKey;

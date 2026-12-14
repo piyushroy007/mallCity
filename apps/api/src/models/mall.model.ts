@@ -168,10 +168,10 @@ const mallSchema = new Schema<MallDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
-        ret.id = ret._id ? ret._id.toString() : '';
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret.id = ret._id ? String(ret._id) : '';
         if (ret.cityId) {
-          ret.cityId = ret.cityId.toString();
+          ret.cityId = String(ret.cityId);
         }
         delete ret._id;
         delete ret.__v;

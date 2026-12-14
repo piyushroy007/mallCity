@@ -192,16 +192,16 @@ const shopSchema = new Schema<ShopDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
-        ret.id = ret._id ? ret._id.toString() : '';
+      transform: (_doc, ret: Record<string, unknown>) => {
+        ret.id = ret._id ? String(ret._id) : '';
         if (ret.mallId) {
-          ret.mallId = ret.mallId.toString();
+          ret.mallId = String(ret.mallId);
         }
         if (ret.brandId) {
-          ret.brandId = ret.brandId.toString();
+          ret.brandId = String(ret.brandId);
         }
         if (Array.isArray(ret.offerings)) {
-          ret.offerings = ret.offerings.map((item: any) => ({
+          ret.offerings = ret.offerings.map((item: Record<string, unknown>) => ({
             ...item,
             categoryId: item?.categoryId ? String(item.categoryId) : item?.categoryId,
           }));

@@ -25,8 +25,9 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
     const decoded = jwt.verify(token, config.jwt.secret) as JwtPayload;
     req.user = decoded;
     next();
-  } catch (error: any) {
-    logger.warn(`Failed token verification: ${error.message}`);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    logger.warn(`Failed token verification: ${message}`);
     return next(new ApiError(httpStatus.FORBIDDEN, 'Invalid or expired token'));
   }
 };

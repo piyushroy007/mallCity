@@ -5,6 +5,7 @@ import { logger } from '../configs/logger';
 import path from 'path';
 import fs from 'fs';
 import { updateCityAndSyncChildren } from '../services/catalog-relationship.service';
+import { IndianCitiesPayloadDTO, IndianCityReferenceDTO } from '@mallcity/shared';
 import {
   createCityRecord,
   findCityForCheck,
@@ -12,14 +13,15 @@ import {
 } from '../services/city.service';
 
 // Load Indian cities dataset safely
-let citiesData: { cities: any[] } = { cities: [] };
+let citiesData: IndianCitiesPayloadDTO = { cities: [] };
 try {
   const dataPath = path.resolve(__dirname, '../assets/cities.json');
   if (fs.existsSync(dataPath)) {
-    citiesData = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
+    citiesData = JSON.parse(fs.readFileSync(dataPath, 'utf-8')) as IndianCitiesPayloadDTO;
   }
-} catch (err: any) {
-  logger.warn(`Could not load cities.json: ${err.message}`);
+} catch (err: unknown) {
+  const message = err instanceof Error ? err.message : String(err);
+  logger.warn(`Could not load cities.json: ${message}`);
 }
 
 export const getAllCities = catchAsync(async (req: Request, res: Response): Promise<void> => {
@@ -75,12 +77,16 @@ export const getIndianCities = catchAsync(async (req: Request, res: Response): P
 
 export const getIndianCitiesByState = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const state = req.params.state.toLowerCase();
-  const filtered = citiesData.cities.filter((c: any) => c.State && c.State.toLowerCase() === state);
+  const filtered = citiesData.cities.filter(
+    (c: IndianCityReferenceDTO) => Boolean(c.State) && c.State.toLowerCase() === state,
+  );
   res.status(httpStatus.OK).json(filtered);
 });
 
 export const getIndianCitiesByDistrict = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const district = req.params.district.toLowerCase();
-  const filtered = citiesData.cities.filter((c: any) => c.District && c.District.toLowerCase() === district);
+  const filtered = citiesData.cities.filter(
+    (c: IndianCityReferenceDTO) => Boolean(c.District) && c.District.toLowerCase() === district,
+  );
   res.status(httpStatus.OK).json(filtered);
 });

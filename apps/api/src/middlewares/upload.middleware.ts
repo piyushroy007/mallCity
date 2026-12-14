@@ -1,3 +1,4 @@
+import { Request } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -28,11 +29,11 @@ const storage = multer.diskStorage({
   },
 });
 
-const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
+const fileFilter = (_req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new ApiError(httpStatus.BAD_REQUEST, 'Only image files are allowed!') as any, false);
+    cb(new ApiError(httpStatus.BAD_REQUEST, 'Only image files are allowed!'));
   }
 };
 

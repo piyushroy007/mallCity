@@ -11,7 +11,7 @@ import { AuthResponseDTO, JwtPayload, USER_ROLES, UserDTO, UserRole } from '@mal
 const generateToken = (userId: string, email: string, role: UserRole): string => {
   const payload: JwtPayload = { userId, email, role };
   return jwt.sign(payload, config.jwt.secret, {
-    expiresIn: config.jwt.expiresIn as any,
+    expiresIn: config.jwt.expiresIn as jwt.SignOptions['expiresIn'],
   });
 };
 

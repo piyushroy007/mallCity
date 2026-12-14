@@ -44,9 +44,9 @@ const userSchema = new Schema<UserDocument>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (doc, ret: any) => {
+      transform: (_doc, ret: Record<string, unknown>) => {
         delete ret.password;
-        ret.id = ret._id ? ret._id.toString() : '';
+        ret.id = ret._id ? String(ret._id) : '';
         delete ret._id;
         delete ret.__v;
         return ret;
@@ -62,8 +62,8 @@ userSchema.pre('save', async function (next) {
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
     next();
-  } catch (err: any) {
-    next(err);
+  } catch (err: unknown) {
+    next(err instanceof Error ? err : new Error(String(err)));
   }
 });
 
