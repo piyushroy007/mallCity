@@ -237,3 +237,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Updated `validate.middleware.ts`, `city.validator.ts`, `mall.validator.ts`, `shop.validator.ts`, `category.validator.ts`, `brand.validator.ts`, added `log.validator.ts`, wired `validate(...)` in all 6 routers (`city`, `mall`, `shop`, `category`, `brand`, `log`), and added `apps/api/tests/validation.mc003.test.ts`.
 - **Verification:** `npm run test:api` (32/32 tests passing across 11 suites) and `npm run build` (`build:api` + `build:web`) all passed.
 - **Blockers & next step:** Next: complete `MC-004` (Review JWT storage & session lifecycle policy + lifecycle tests).
+
+## 2026-12-14 — MC-004 · Session lifecycle policy (ADR 007) and E2E tests
+
+- **Phase & status:** Data foundation (`MC-004` Done) — **Foundation Phase 2 complete (`MC-015`–`MC-023`, `MC-061`, `MC-002`–`MC-004`, `MC-006`, `MC-010`)**.
+- **Decisions:** Documented ADR 007 in `doc/doc.md` tracing login, reload, expiry, logout, and admin access, comparing `localStorage` bearer JWT, pure `HttpOnly` cookie sessions, and the recommended target hybrid (`HttpOnly` refresh cookie + short-lived in-memory access token) with deployment constraints (`Access-Control-Allow-Credentials`, proxy `trust proxy`, `SameSite`), CSRF controls, and token revocation (`tokenVersion`). Recorded concrete implementation follow-ups (`verifyToken` returning `401` instead of `403` for expired tokens, stale `currentUser` clearing, refresh cookie endpoint) directly under linked `MC-066`. Extracted shared Playwright mock API fixture helper into `e2e/fixtures/mock-api.ts`.
+- **Changes:** Added ADR 007 to `doc/doc.md`; added `apps/api/tests/auth.lifecycle.test.ts` and `e2e/session-lifecycle.spec.ts` plus shared `e2e/fixtures/mock-api.ts`; refactored `e2e/smoke.spec.ts` to share `attachApiFixturesIfOffline`.
+- **Verification:** `npm run test:api` (33/33 tests passing across 12 suites) and `npm run test:e2e` (6/6 Playwright tests passing in local Chrome across reload, expiry, logout, regular-user denial, and responsive smoke journeys) both passed cleanly.
+- **Blockers & next step:** Next: begin **Admin Operations Phase 3** with `MC-024` (City management UI & API enhancements).

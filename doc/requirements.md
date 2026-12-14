@@ -95,7 +95,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
 | Q07 | Automated E2E coverage | V1 | `@playwright/test` suite (`e2e/smoke.spec.ts`), static SPA runner (`e2e/serve-web.mjs`), and GitHub Actions CI workflow (`.github/workflows/ci.yml` with MongoDB 7 + `seed:gurgaon`) implemented (MC-061); expanded page/admin specs added per Phase 3–4 | Partially implemented |
 | Q08 | Server pagination | V1 | Shared `PaginationQueryDTO`/`PagedResponseDTO` and normalization helpers added (MC-022); endpoint and UI wiring pending in MC-008/MC-067 | Partially implemented |
-| Q09 | Validation and sessions | V1 | Strict Joi validation across catalog, auth, params, queries, and log routes with temp upload cleanup on error (MC-003); session lifecycle & HttpOnly migration policy in MC-004/MC-066 | Partially implemented |
+| Q09 | Validation and sessions | V1 | Strict Joi validation across routes with temp upload cleanup (MC-003) and documented ADR 007 JWT session lifecycle policy & E2E lifecycle coverage (MC-004); HttpOnly/401/hardening tracked in MC-066 | Partially implemented |
 
 ### Future feature inventory
 
