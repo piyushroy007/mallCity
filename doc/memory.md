@@ -221,3 +221,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `playwright.config.ts`, `e2e/serve-web.mjs`, `e2e/fixtures/catalog-fixtures.ts`, `e2e/smoke.spec.ts`, `.github/workflows/ci.yml`, updated `.gitignore`, root `package.json`/`package-lock.json` (`test:e2e`, `test:e2e:smoke`), and `README.md` (`MC-069`).
 - **Verification:** `npm run test:e2e` passed 4/4 Playwright tests in local Chrome (`E2E-P01/P02/P23`, `E2E-Q02` theme persistence reload, `E2E-A01/A02` `/admin` auth redirect, `E2E-Q01` 360/768/1440px viewport overflow checks) in 5.6s against the production web build. Live MongoDB CI run (`e2e-seeded-mongodb`) will exercise live API + `seed:gurgaon` on push.
 - **Blockers & next step:** GitHub Actions live CI execution requires pushing the branch. Next: complete remaining Foundation items `MC-002`, `MC-003`, and `MC-004`.
+
+## 2026-12-14 — MC-002 · Thin HTTP controllers backed by typed services
+
+- **Phase & status:** Data foundation (`MC-002` Done).
+- **Decisions:** Extracted remaining direct Mongoose and JSON-loading logic out of `auth.controller.ts`, `city.controller.ts`, and `log.controller.ts` into typed services (`auth.service.ts`, `city.service.ts` Indian reference helpers, `log.service.ts`), bringing direct `Model.` references in `apps/api/src/controllers/*.ts` to zero (`0`) alongside earlier `MC-016`–`MC-020` service extractions (`mall.service.ts`, `shop.service.ts`, `category.service.ts`, `brand.service.ts`, `catalog-relationship.service.ts`). Enforced standard `USER` role on subsequent registrations after first-admin bootstrap (`registerUser`).
+- **Changes:** Added `apps/api/src/services/auth.service.ts`, `apps/api/src/services/log.service.ts`, and Indian city catalog helpers in `city.service.ts`; updated `auth.controller.ts`, `city.controller.ts`, and `log.controller.ts`; added `apps/api/tests/services.mc002.test.ts`.
+- **Verification:** Controller scan confirmed `0` direct `Model.` calls across controllers; `npm run test:api` (29/29 tests passing across 10 suites) and `npm run build` (`build:api` + `build:web`) all passed.
+- **Blockers & next step:** Next: complete `MC-003` (Standardize request validation and uploaded file cleanup).

@@ -101,7 +101,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-002 · Extract API services
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — Controllers build database filters and call Mongoose directly, tying catalog rules to Express.
 
@@ -249,7 +249,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-010 | Done | Eliminated all 42 explicit TypeScript `any` occurrences across `apps/api/src` (21 -> 0) and `apps/web/src` (21 -> 0) via shared DTOs, `unknown` narrowing, `Record<string, unknown>` transforms, and typed DOM `Event` handlers. |
 | 2026-12-14 | MC-022 | Done | Added shared `PagedResponseDTO`, `PaginationMetaDTO`, `ApiErrorDTO`, `MutationResponseDTO`, `IndianCitiesPayloadDTO`, V2 admin DTOs (`AuditLogDTO`, `ImportPreviewResponseDTO`, `DashboardSummaryDTO`, `UnifiedSearchResponseDTO`), pagination utils, and 2 DTO tests in aa7098d (26/26 test:api pass, full build pass, 0 `any`). |
 | 2026-12-14 | MC-023 | Done | Added deterministic Gurgaon + Bengaluru + Noida pilot catalog fixtures (4 cities, 7 category families, 9 brands, 6 malls, 17 outlets covering multi-floor, Shoes/Kids/L3 filters, overnight/override/holiday hours, temp closure, draft/archived, stale verification), idempotent `seed:gurgaon` script, README update (MC-069), and fixture test in a7c4557 (27/27 test:api pass, full build pass). |
-| 2026-12-14 | MC-061 | Done | Installed `@playwright/test`, added `playwright.config.ts`, static SPA runner `e2e/serve-web.mjs`, fixture & live E2E smoke suite `e2e/smoke.spec.ts`, `.github/workflows/ci.yml` (MongoDB 7 seeded CI pipeline), and README update (MC-069); 4/4 Playwright smoke specs passed locally in Chrome. |
+| 2026-12-14 | MC-061 | Done | Installed `@playwright/test`, added `playwright.config.ts`, static SPA runner `e2e/serve-web.mjs`, fixture & live E2E smoke suite `e2e/smoke.spec.ts`, `.github/workflows/ci.yml` (MongoDB 7 seeded CI pipeline), and README update (MC-069) in 5a5c292 (4/4 local Chrome E2E smoke specs passed). |
+| 2026-12-14 | MC-002 | Done | Completed thin controller extraction across remaining API routes (`auth.service.ts`, `log.service.ts`, Indian cities helpers in `city.service.ts`), verified zero direct `Model.` calls across all controllers, and added `services.mc002.test.ts` (29/29 test:api pass, full build pass). |
 
 ## Template for future tasks
 

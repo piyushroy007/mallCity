@@ -1,11 +1,16 @@
+import fs from 'fs';
+import path from 'path';
 import httpStatus from 'http-status';
 import {
   CheckCityResponseDTO,
   CreateCityDTO,
+  IndianCitiesPayloadDTO,
+  IndianCityReferenceDTO,
   normalizeCityText,
   normalizeCountryCode,
   normalizeSlug,
 } from '@mallcity/shared';
+import { logger } from '../configs/logger';
 import { CityDocument, CityModel } from '../models/city.model';
 import { ApiError } from '../utils/ApiError';
 import { escapeRegex, exactCaseInsensitiveRegex, toObjectId } from './catalog-relationship.service';
@@ -142,4 +147,39 @@ export async function createCityRecord(input: CreateCityDTO): Promise<CityDocume
   }
 
   return doc.save();
+}
+
+let cachedIndianCities: IndianCitiesPayloadDTO | null = null;
+
+export function getIndianCitiesCatalog(): IndianCitiesPayloadDTO {
+  if (cachedIndianCities) {
+    return cachedIndianCities;
+  }
+  const empty: IndianCitiesPayloadDTO = { cities: [] };
+  try {
+    const dataPath = path.resolve(__dirname, '../assets/cities.json');
+    if (fs.existsSync(dataPath)) {
+      cachedIndianCities = JSON.parse(fs.readFileSync(dataPath, 'utf-8')) as IndianCitiesPayloadDTO;
+      return cachedIndianCities;
+    }
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    logger.warn(`Could not load cities.json: ${message}`);
+  }
+  cachedIndianCities = empty;
+  return empty;
+}
+
+export function filterIndianCitiesByState(state: string): IndianCityReferenceDTO[] {
+  const normalized = state.trim().toLowerCase();
+  return getIndianCitiesCatalog().cities.filter(
+    (c) => Boolean(c.State) && c.State.toLowerCase() === normalized,
+  );
+}
+
+export function filterIndianCitiesByDistrict(district: string): IndianCityReferenceDTO[] {
+  const normalized = district.trim().toLowerCase();
+  return getIndianCitiesCatalog().cities.filter(
+    (c) => Boolean(c.District) && c.District.toLowerCase() === normalized,
+  );
 }

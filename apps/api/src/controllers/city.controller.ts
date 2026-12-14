@@ -2,27 +2,15 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
-import path from 'path';
-import fs from 'fs';
 import { updateCityAndSyncChildren } from '../services/catalog-relationship.service';
-import { IndianCitiesPayloadDTO, IndianCityReferenceDTO } from '@mallcity/shared';
 import {
   createCityRecord,
+  filterIndianCitiesByDistrict,
+  filterIndianCitiesByState,
   findCityForCheck,
+  getIndianCitiesCatalog,
   listCities,
 } from '../services/city.service';
-
-// Load Indian cities dataset safely
-let citiesData: IndianCitiesPayloadDTO = { cities: [] };
-try {
-  const dataPath = path.resolve(__dirname, '../assets/cities.json');
-  if (fs.existsSync(dataPath)) {
-    citiesData = JSON.parse(fs.readFileSync(dataPath, 'utf-8')) as IndianCitiesPayloadDTO;
-  }
-} catch (err: unknown) {
-  const message = err instanceof Error ? err.message : String(err);
-  logger.warn(`Could not load cities.json: ${message}`);
-}
 
 export const getAllCities = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const { q, countryCode, state, includeInactive } = req.query;
@@ -71,22 +59,14 @@ export const updateCity = catchAsync(async (req: Request, res: Response): Promis
   });
 });
 
-export const getIndianCities = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  res.status(httpStatus.OK).json(citiesData);
+export const getIndianCities = catchAsync(async (_req: Request, res: Response): Promise<void> => {
+  res.status(httpStatus.OK).json(getIndianCitiesCatalog());
 });
 
 export const getIndianCitiesByState = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const state = req.params.state.toLowerCase();
-  const filtered = citiesData.cities.filter(
-    (c: IndianCityReferenceDTO) => Boolean(c.State) && c.State.toLowerCase() === state,
-  );
-  res.status(httpStatus.OK).json(filtered);
+  res.status(httpStatus.OK).json(filterIndianCitiesByState(req.params.state));
 });
 
 export const getIndianCitiesByDistrict = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const district = req.params.district.toLowerCase();
-  const filtered = citiesData.cities.filter(
-    (c: IndianCityReferenceDTO) => Boolean(c.District) && c.District.toLowerCase() === district,
-  );
-  res.status(httpStatus.OK).json(filtered);
+  res.status(httpStatus.OK).json(filterIndianCitiesByDistrict(req.params.district));
 });
