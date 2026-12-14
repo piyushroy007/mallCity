@@ -20,6 +20,11 @@ import {
   getShopList,
   getShopListSuccess,
   getShopListFailure,
+  getAdminShopListSuccess,
+  getAdminShopListFailure,
+  updateShopSuccess,
+  archiveShopSuccess,
+  restoreShopSuccess,
 } from './app.action';
 import { initialState } from './app.state';
 import { AppStateModel } from './app.model';
@@ -128,7 +133,21 @@ export const appReducer = createReducer(
     ...state,
     loading: false,
     error,
-  }))
+  })),
+  on(getAdminShopListSuccess, (state, { shops }): AppStateModel => ({
+    ...state,
+    adminShops: shops,
+    loading: false,
+  })),
+  on(getAdminShopListFailure, (state, { error }): AppStateModel => ({
+    ...state,
+    loading: false,
+    error,
+  })),
+  on(updateShopSuccess, archiveShopSuccess, restoreShopSuccess, (state, { shop }): AppStateModel => ({
+    ...state,
+    adminShops: state.adminShops.map((s) => (sameEntityId(s, shop) ? shop : s)),
+  })),
 );
 
 export function AppReducer(state: AppStateModel | undefined, action: Action) {

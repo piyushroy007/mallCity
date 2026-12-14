@@ -36,7 +36,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-026 | Floor management | A18 | Done |
 | MC-027 | Category management | A17 | Done |
 | MC-028 | Brand management | A23 | Done |
-| MC-029 | Edit and move outlets | A11–13, A15, A26 | To do |
+| MC-029 | Edit and move outlets | A11–13, A15, A26 | Done |
 | MC-030 | Archive and restore | A14 | To do |
 | MC-031 | Temporary closure | A21 | To do |
 | MC-032 | Audit log | A22 | To do |
@@ -257,7 +257,8 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-025 | Done | Added Mall `/archive` and `/restore` APIs (`archiveMallRecord`/`restoreMallRecord`), fixed `listShops` parent mall/city visibility guard, added multipart JSON field parsing & `$hasFile` support in `validate.middleware.ts`/`mall.validator.ts`, upgraded `MallsComponent`/`MallAdminListComponent` with V2 edit, status filters, archive/restore, and `e2e/admin-malls.spec.ts` + `mall.lifecycle.test.ts` in 21c0012 (35/35 test:api, full build, 8/8 test:e2e pass). |
 | 2026-12-14 | MC-026 | Done | Added Admin `FloorsComponent` (`Floors` tab + direct `Manage Floors` action per mall row) supporting numeric ordering (`LG`/`B1`/`M1`/`G`/`L1`), duplicate rejection, standard preset helper, and 409 occupied-floor error recovery; fixed `sameEntityId` matching in `app.reducers.ts`; added `e2e/admin-floors.spec.ts` in a8c7da3 (35/35 test:api, full build, 9/9 test:e2e pass). |
 | 2026-12-14 | MC-027 | Done | Added Angular `CategoryService` and `CategoriesComponent` (`Categories` tab) with search, active/retired filters, parent selection, synonyms/aliases, cycle error surfacing, retire reassignment bar, restore action, and `e2e/admin-categories.spec.ts` in 73a709f (35/35 test:api, full build, 10/10 test:e2e pass). |
-| 2026-12-14 | MC-028 | Done | Added Angular `BrandService` and `BrandsComponent` (`Brands` tab) with shared brand CRUD, aliases, default categories selector, logo preview/fallback, archive/restore toggle, and `e2e/admin-brands.spec.ts` (35/35 test:api, full build, 11/11 test:e2e pass). |
+| 2026-12-14 | MC-028 | Done | Added Angular `BrandService` and `BrandsComponent` (`Brands` tab) with shared brand CRUD, aliases, default categories selector, logo preview/fallback, archive/restore toggle, and `e2e/admin-brands.spec.ts` in 812c5cb (35/35 test:api, full build, 11/11 test:e2e pass). |
+| 2026-12-14 | MC-029 | Done | Upgraded Admin `StoresComponent` (`Stores` tab) & `StoreAdminListComponent` with multi-floor picker (`floorCodes`), shared `brandId` auto-defaults, dynamic `offerings` (`categoryId` + `MEN`/`WOMEN`/`KIDS`), `shopNumber`/`zone`/`contact` fields, outlet edit/move across malls with invalid floor pruning, status filters, `shop.validator.ts` `$hasFile` update support, and `e2e/admin-outlets.spec.ts` (35/35 test:api, full build, 12/12 test:e2e pass). |
 
 ## Template for future tasks
 

@@ -8,6 +8,7 @@ export const selectAdminCities = createSelector(selectGlobalState, (state) => st
 export const selectMalls = createSelector(selectGlobalState, (state) => state.malls);
 export const selectAdminMalls = createSelector(selectGlobalState, (state) => state.adminMalls);
 export const selectShops = createSelector(selectGlobalState, (state) => state.shops);
+export const selectAdminShops = createSelector(selectGlobalState, (state) => state.adminShops);
 export const selectCheckCityResponse = createSelector(selectGlobalState, (state) => state.checkCityResponse);
 export const selectLoading = createSelector(selectGlobalState, (state) => state.loading);
 export const selectError = createSelector(selectGlobalState, (state) => state.error);

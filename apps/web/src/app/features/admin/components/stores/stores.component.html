@@ -1,20 +1,31 @@
 <div class="row g-4">
-  <!-- Left Column: Existing Stores List -->
-  <div class="col-lg-7">
+  <!-- Left Column: Existing Outlets List -->
+  <div class="col-12 col-lg-7">
     <app-store-admin-list
       [storeListInput]="(shops$ | async) || []"
+      (editShop)="onEditShop($event)"
     ></app-store-admin-list>
   </div>
 
-  <!-- Right Column: Register New Store Form -->
-  <div class="col-lg-5">
+  <!-- Right Column: Register / Edit Outlet Form -->
+  <div class="col-12 col-lg-5">
     <div class="store-form-card glass-panel p-4">
-      <div class="form-header mb-3">
-        <h3 class="m-0 d-flex align-items-center gap-2">
-          <mat-icon style="color: var(--color-primary);">store</mat-icon>
-          <span>Register New Store</span>
-        </h3>
-        <p class="text-muted m-0 mt-1 small">Associate store with a mall, select floor, category, and photo.</p>
+      <div class="form-header d-flex align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h3 class="m-0 d-flex align-items-center gap-2">
+            <mat-icon class="header-icon">{{ isEditMode ? 'edit' : 'store' }}</mat-icon>
+            <span>{{ isEditMode ? 'Edit / Move Outlet' : 'Register New Outlet' }}</span>
+          </h3>
+          <p class="text-muted m-0 mt-1 small">Assign mall, multi-floor levels, offerings with audiences, and photo.</p>
+        </div>
+        <button *ngIf="isEditMode" type="button" mat-stroked-button color="warn" (click)="resetForm()">
+          Cancel Edit
+        </button>
+      </div>
+
+      <div *ngIf="errorBanner" class="outlet-error-banner mb-3" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ errorBanner }}</span>
       </div>
 
       <form [formGroup]="shopForm" (ngSubmit)="onSubmit()" class="d-flex flex-column gap-3">
@@ -22,7 +33,7 @@
         <div class="image-upload-box text-center p-3">
           <label for="shopImgUpload" class="upload-label">
             <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
-            <span>Select Store Image</span>
+            <span>{{ isEditMode ? 'Replace Outlet Image (Optional)' : 'Select Outlet Image' }}</span>
           </label>
           <input
             type="file"
@@ -33,80 +44,161 @@
           />
 
           <div class="preview-container mt-2" *ngIf="previewUrl">
-            <img [src]="previewUrl" alt="Store Image Preview" class="img-preview" />
+            <img [src]="previewUrl" alt="Outlet Image Preview" class="img-preview" />
           </div>
         </div>
 
         <div class="row g-2">
-          <!-- City Selector -->
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>City</mat-label>
               <mat-select formControlName="city">
-                <mat-option *ngFor="let city of cities" [value]="city.name">{{ city.name }}</mat-option>
+                <mat-option *ngFor="let city of cities" [value]="city.name">{{ city.displayName || city.name }}</mat-option>
               </mat-select>
               <mat-error *ngIf="shopForm.get('city')?.hasError('required')">City is required</mat-error>
             </mat-form-field>
           </div>
 
-          <!-- Mall Selector -->
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100">
               <mat-label>Mall Destination</mat-label>
-              <mat-select formControlName="mallName">
-                <mat-option *ngFor="let mall of filteredMalls" [value]="mall.name">{{ mall.name }}</mat-option>
+              <mat-select formControlName="mallId">
+                <mat-option *ngFor="let mall of filteredMalls" [value]="mall.id || mall._id">
+                  {{ mall.name }}
+                </mat-option>
               </mat-select>
-              <mat-error *ngIf="shopForm.get('mallName')?.hasError('required')">Mall is required</mat-error>
+              <mat-error *ngIf="shopForm.get('mallId')?.hasError('required')">Mall is required</mat-error>
             </mat-form-field>
           </div>
         </div>
 
-        <!-- Store Name -->
+        <div class="row g-2">
+          <div class="col-sm-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Shared Brand (Optional)</mat-label>
+              <mat-select formControlName="brandId">
+                <mat-option value="">Independent store</mat-option>
+                <mat-option *ngFor="let b of brands" [value]="b.id || b._id">{{ b.name }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="col-sm-6">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let s of statusOptions" [value]="s">{{ s }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Store Name</mat-label>
-          <input matInput formControlName="name" placeholder="e.g. Zara / Apple Store" />
-          <mat-error *ngIf="shopForm.get('name')?.hasError('required')">Store name is required</mat-error>
+          <mat-label>Outlet Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Nike / Lifestyle" />
+          <mat-error *ngIf="shopForm.get('name')?.hasError('required')">Outlet name is required</mat-error>
         </mat-form-field>
 
         <div class="row g-2">
-          <!-- Floor Number -->
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100">
-              <mat-label>Floor Level</mat-label>
-              <input matInput formControlName="floorNo" placeholder="e.g. 2nd Floor" />
-              <mat-error *ngIf="shopForm.get('floorNo')?.hasError('required')">Floor is required</mat-error>
+              <mat-label>Occupied Floors</mat-label>
+              <mat-select formControlName="floorCodes" multiple>
+                <mat-option *ngFor="let fl of availableFloors" [value]="fl.code">
+                  {{ fl.code }} · {{ fl.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="shopForm.get('floorCodes')?.hasError('required')">Select floor(s)</mat-error>
             </mat-form-field>
           </div>
 
-          <!-- Category / Shop Type -->
-          <div class="col-sm-6">
+          <div class="col-3">
             <mat-form-field appearance="outline" class="w-100">
-              <mat-label>Category / Type</mat-label>
-              <mat-select formControlName="shopType">
-                <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</mat-option>
-              </mat-select>
-              <mat-error *ngIf="shopForm.get('shopType')?.hasError('required')">Category is required</mat-error>
+              <mat-label>Unit #</mat-label>
+              <input matInput formControlName="shopNumber" placeholder="F-124" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-3">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Zone</mat-label>
+              <input matInput formControlName="zone" placeholder="West" />
             </mat-form-field>
           </div>
         </div>
 
-        <!-- Contact Phone -->
-        <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Contact Phone</mat-label>
-          <input matInput formControlName="contactNumber" placeholder="e.g. +91 9800410022" />
-        </mat-form-field>
+        <!-- Offerings & Audiences Matrix (A26) -->
+        <div class="offerings-section">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <strong class="small">Offerings & Audiences</strong>
+            <button type="button" mat-stroked-button class="add-offering-btn" (click)="addOfferingRow()">
+              + Add Offering
+            </button>
+          </div>
 
-        <!-- Description -->
+          <div *ngFor="let row of offeringRows; let idx = index" class="offering-row mb-2">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <mat-form-field appearance="outline" class="flex-grow-1 mb-0">
+                <mat-label>Category</mat-label>
+                <mat-select [(value)]="row.categoryId">
+                  <mat-option *ngFor="let cat of categories" [value]="cat.id || cat._id">
+                    {{ cat.name }} ({{ cat.slug }})
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+              <button
+                *ngIf="offeringRows.length > 1"
+                type="button"
+                mat-icon-button
+                color="warn"
+                (click)="removeOfferingRow(idx)"
+                aria-label="Remove offering"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 px-1">
+              <mat-checkbox
+                *ngFor="let aud of audienceCodes"
+                [checked]="hasAudience(row, aud)"
+                (change)="toggleAudience(idx, aud, $event.checked)"
+              >
+                {{ aud }}
+              </mat-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-sm-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="contactNumber" placeholder="0124-4001124" />
+            </mat-form-field>
+          </div>
+          <div class="col-sm-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" placeholder="store@example.com" />
+            </mat-form-field>
+          </div>
+          <div class="col-sm-4">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Website</mat-label>
+              <input matInput formControlName="website" placeholder="https://..." />
+            </mat-form-field>
+          </div>
+        </div>
+
         <mat-form-field appearance="outline" class="w-100">
-          <mat-label>Store Description</mat-label>
-          <textarea matInput rows="2" formControlName="description" placeholder="Store specialties, brands, or highlights..."></textarea>
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="2" formControlName="description" placeholder="Brief summary of products and offerings..."></textarea>
           <mat-error *ngIf="shopForm.get('description')?.hasError('required')">Description is required</mat-error>
         </mat-form-field>
 
-        <!-- Submit Button -->
         <button mat-flat-button color="primary" type="submit" class="w-100 py-2 submit-btn" [disabled]="shopForm.invalid">
-          <mat-icon class="me-1">store</mat-icon>
-          <span>Register Store</span>
+          <mat-icon class="me-1">{{ isEditMode ? 'save' : 'add_business' }}</mat-icon>
+          <span>{{ isEditMode ? 'Update Outlet' : 'Register Outlet' }}</span>
         </button>
       </form>
     </div>

@@ -85,42 +85,46 @@ export const createShopSchema = Joi.object({
     .required(),
 });
 
+const updateShopBodyFields = {
+  name: Joi.string().optional().trim(),
+  slug: slugRule.optional(),
+  cityId: Joi.string().optional().trim().allow(''),
+  city: Joi.string().optional().trim().allow(''),
+  mallName: Joi.string().optional().trim().allow(''),
+  mallId: Joi.string().optional().trim().allow(''),
+  brandId: objectIdHexRule.allow(null, '').optional(),
+  externalKey: Joi.string().optional().trim().allow('', null),
+  shopNumber: Joi.string().optional().trim().allow('', null),
+  floorCodes: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
+  zone: Joi.string().optional().trim().allow('', null),
+  description: Joi.string().optional(),
+  shopType: Joi.string().optional().trim(),
+  offerings: Joi.array().items(offeringSchema).optional(),
+  cuisineIds: Joi.array().items(Joi.string().trim().min(1)).optional(),
+  floorNo: Joi.string().optional().trim(),
+  address: Joi.string().optional().allow('', null),
+  contactNumber: Joi.string().optional().allow('', null),
+  contact: contactSchema.optional(),
+  shopImg: Joi.string().optional().allow(''),
+  images: Joi.array().items(Joi.string().trim().min(1)).optional(),
+  status: Joi.string().valid(...statusValues).optional(),
+  closureReason: Joi.string().optional().trim().allow('', null),
+  reopenAt: Joi.date().allow(null).optional(),
+  verification: verificationSchema.optional(),
+  hoursMode: Joi.string().valid('INHERIT', 'OVERRIDE').optional(),
+  openingHours: openingHoursSchema.optional(),
+  exceptions: exceptionsSchema.optional(),
+};
+
 export const updateShopSchema = Joi.object({
   params: Joi.object({
     shopId: Joi.string().required(),
   }).required(),
-  body: Joi.object({
-    name: Joi.string().optional().trim(),
-    slug: slugRule.optional(),
-    cityId: Joi.string().optional().trim().allow(''),
-    city: Joi.string().optional().trim().allow(''),
-    mallName: Joi.string().optional().trim().allow(''),
-    mallId: Joi.string().optional().trim().allow(''),
-    brandId: objectIdHexRule.allow(null, '').optional(),
-    externalKey: Joi.string().optional().trim().allow('', null),
-    shopNumber: Joi.string().optional().trim().allow('', null),
-    floorCodes: Joi.array().items(Joi.string().trim().min(1)).min(1).optional(),
-    zone: Joi.string().optional().trim().allow('', null),
-    description: Joi.string().optional(),
-    shopType: Joi.string().optional().trim(),
-    offerings: Joi.array().items(offeringSchema).optional(),
-    cuisineIds: Joi.array().items(Joi.string().trim().min(1)).optional(),
-    floorNo: Joi.string().optional().trim(),
-    address: Joi.string().optional().allow('', null),
-    contactNumber: Joi.string().optional().allow('', null),
-    contact: contactSchema.optional(),
-    shopImg: Joi.string().optional().allow(''),
-    images: Joi.array().items(Joi.string().trim().min(1)).optional(),
-    status: Joi.string().valid(...statusValues).optional(),
-    closureReason: Joi.string().optional().trim().allow('', null),
-    reopenAt: Joi.date().allow(null).optional(),
-    verification: verificationSchema.optional(),
-    hoursMode: Joi.string().valid('INHERIT', 'OVERRIDE').optional(),
-    openingHours: openingHoursSchema.optional(),
-    exceptions: exceptionsSchema.optional(),
-  })
-    .min(1)
-    .required(),
+  body: Joi.when('$hasFile', {
+    is: true,
+    then: Joi.object(updateShopBodyFields).min(0),
+    otherwise: Joi.object(updateShopBodyFields).min(1),
+  }).required(),
 });
 
 export const getShopDetailSchema = Joi.object({

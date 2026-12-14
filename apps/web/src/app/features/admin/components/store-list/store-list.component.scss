@@ -160,6 +160,60 @@
       font-size: var(--label-size);
       color: var(--text-muted);
     }
+
+    .store-status-badge {
+      display: inline-block;
+      padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+      background: var(--highlight);
+      color: var(--color-primary);
+      white-space: nowrap;
+
+      &.status-archived {
+        background: var(--bg-soft);
+        color: var(--danger);
+      }
+
+      &.status-warning {
+        background: var(--badge);
+        color: var(--warning);
+      }
+
+      &.status-draft {
+        background: var(--bg-soft);
+        color: var(--text-muted);
+      }
+    }
+
+    .action-btn {
+      border-radius: var(--radius-standard);
+      font-size: var(--small-size);
+      white-space: nowrap;
+    }
+  }
+
+  .status-pills {
+    display: inline-flex;
+    gap: var(--space);
+  }
+
+  .status-pill {
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    border: var(--stroke);
+    border-radius: var(--radius-pill);
+    padding: var(--space) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    cursor: pointer;
+
+    &.active {
+      background: var(--color-secondary);
+      color: var(--on-action);
+      border-color: var(--color-secondary);
+    }
   }
 
   mat-paginator {

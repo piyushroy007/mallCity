@@ -1,11 +1,46 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
-import { selectCities, selectMalls, selectShops } from '../../../../shared/store/app.selector';
-import { addShop, getCityList, getMallList, getShopList } from '../../../../shared/store/app.action';
-import { CityDTO, MallDTO, ShopDTO } from '@mallcity/shared';
+import {
+  AUDIENCE_CODES,
+  AudienceCode,
+  BrandDTO,
+  buildDefaultFloors,
+  CATALOG_STATUSES,
+  CategoryDTO,
+  CityDTO,
+  MallDTO,
+  MallFloorDTO,
+  normalizeFloorCode,
+  ShopDTO,
+  ShopOfferingDTO,
+} from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
+import { BrandService } from '../../../../core/services/brand.service';
+import { CategoryService } from '../../../../core/services/category.service';
+import {
+  addShop,
+  addShopFailure,
+  addShopSuccess,
+  getAdminCityList,
+  getAdminMallList,
+  getAdminShopList,
+  updateShop,
+  updateShopFailure,
+  updateShopSuccess,
+} from '../../../../shared/store/app.action';
+import {
+  selectAdminCities,
+  selectAdminMalls,
+  selectAdminShops,
+} from '../../../../shared/store/app.selector';
+
+export interface OfferingDraftRow {
+  categoryId: string;
+  audiences: AudienceCode[];
+}
 
 @Component({
   selector: 'app-stores',
@@ -15,58 +50,277 @@ import { ToastrService } from 'ngx-toastr';
 export class StoresComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private store = inject(Store);
+  private actions$ = inject(Actions);
+  private categoryService = inject(CategoryService);
+  private brandService = inject(BrandService);
   private toastr = inject(ToastrService);
+  private subs = new Subscription();
 
   cities: CityDTO[] = [];
   allMalls: MallDTO[] = [];
   filteredMalls: MallDTO[] = [];
+  categories: CategoryDTO[] = [];
+  brands: BrandDTO[] = [];
+  availableFloors: MallFloorDTO[] = [];
+  audienceCodes = AUDIENCE_CODES;
+  statusOptions = [
+    CATALOG_STATUSES.ACTIVE,
+    CATALOG_STATUSES.DRAFT,
+    CATALOG_STATUSES.TEMPORARILY_CLOSED,
+    CATALOG_STATUSES.PERMANENTLY_CLOSED,
+  ];
 
-  shops$: Observable<ShopDTO[]> = this.store.select(selectShops);
-
-  categories = ['Clothes', 'Restaurant', 'Kids Zone', 'Saloon', 'Electronics'];
+  shops$: Observable<ShopDTO[]> = this.store.select(selectAdminShops);
 
   shopForm!: FormGroup;
+  offeringRows: OfferingDraftRow[] = [{ categoryId: '', audiences: [] }];
   selectedFile: File | null = null;
   previewUrl: string | null = null;
-
-  private subs: Subscription = new Subscription();
+  isEditMode = false;
+  editingShopId: string | null = null;
+  errorBanner: string | null = null;
 
   ngOnInit(): void {
     this.initForm();
-    this.store.dispatch(getCityList());
-    this.store.dispatch(getMallList({}));
-    this.store.dispatch(getShopList({}));
+    this.store.dispatch(getAdminCityList());
+    this.store.dispatch(getAdminMallList());
+    this.store.dispatch(getAdminShopList());
+    this.loadTaxonomies();
 
     this.subs.add(
-      this.store.select(selectCities).subscribe((cities) => {
+      this.store.select(selectAdminCities).subscribe((cities) => {
         this.cities = cities || [];
-      })
+      }),
     );
 
     this.subs.add(
-      this.store.select(selectMalls).subscribe((malls) => {
+      this.store.select(selectAdminMalls).subscribe((malls) => {
         this.allMalls = malls || [];
-      })
+        const city = this.shopForm?.get('city')?.value;
+        if (city) {
+          this.filteredMalls = this.mallsForCity(city);
+        }
+        const mallId = this.shopForm?.get('mallId')?.value;
+        if (mallId) {
+          this.syncAvailableFloors(mallId);
+        }
+      }),
     );
+
+    this.subs.add(
+      this.actions$.pipe(ofType(addShopSuccess, updateShopSuccess)).subscribe(() => {
+        this.resetForm();
+      }),
+    );
+
+    this.subs.add(
+      this.actions$.pipe(ofType(addShopFailure, updateShopFailure)).subscribe(({ error }) => {
+        this.errorBanner = error;
+      }),
+    );
+  }
+
+  private loadTaxonomies(): void {
+    this.categoryService.listCategories().subscribe({
+      next: (list) => {
+        this.categories = list || [];
+      },
+    });
+    this.brandService.listBrands().subscribe({
+      next: (list) => {
+        this.brands = list || [];
+      },
+    });
+  }
+
+  private mallsForCity(cityName: string): MallDTO[] {
+    const needle = cityName.trim().toLowerCase();
+    return this.allMalls.filter((m) => m.city.trim().toLowerCase() === needle);
+  }
+
+  private syncAvailableFloors(mallId: string): void {
+    const mall = this.allMalls.find((m) => (m.id || m._id) === mallId);
+    if (!mall) {
+      this.availableFloors = [];
+      return;
+    }
+    this.availableFloors =
+      Array.isArray(mall.floors) && mall.floors.length > 0
+        ? mall.floors
+        : buildDefaultFloors(mall.noOffloor || 1);
   }
 
   initForm(): void {
     this.shopForm = this.fb.group({
       city: ['', Validators.required],
-      mallName: ['', Validators.required],
+      mallId: ['', Validators.required],
+      brandId: [''],
       name: ['', Validators.required],
-      floorNo: ['', Validators.required],
-      shopType: ['', Validators.required],
+      shopNumber: [''],
+      floorCodes: [[], Validators.required],
+      zone: [''],
       contactNumber: [''],
+      email: [''],
+      website: [''],
+      status: [CATALOG_STATUSES.ACTIVE],
       description: ['', Validators.required],
     });
 
-    this.shopForm.get('city')?.valueChanges.subscribe((cityName) => {
-      this.filteredMalls = this.allMalls.filter(
-        (m) => m.city.toLowerCase() === cityName?.toLowerCase()
+    this.subs.add(
+      this.shopForm.get('city')!.valueChanges.subscribe((cityName: string | null) => {
+        this.filteredMalls = cityName ? this.mallsForCity(cityName) : [];
+        this.shopForm.get('mallId')?.setValue('', { emitEvent: false });
+        this.availableFloors = [];
+      }),
+    );
+
+    this.subs.add(
+      this.shopForm.get('mallId')!.valueChanges.subscribe((mallId: string | null) => {
+        this.syncAvailableFloors(mallId || '');
+        const validSet = new Set(this.availableFloors.map((f) => normalizeFloorCode(f.code)));
+        const current = (this.shopForm.get('floorCodes')?.value as string[] | null) || [];
+        const kept = current.map(normalizeFloorCode).filter((c) => validSet.has(c));
+        if (kept.length !== current.length) {
+          this.shopForm.get('floorCodes')?.setValue(kept, { emitEvent: false });
+        }
+      }),
+    );
+
+    this.subs.add(
+      this.shopForm.get('brandId')!.valueChanges.subscribe((brandId: string | null) => {
+        if (!brandId || this.isEditMode) return;
+        const brand = this.brands.find((b) => (b.id || b._id) === brandId);
+        if (!brand) return;
+        if (!this.shopForm.get('name')?.value) {
+          this.shopForm.get('name')?.setValue(brand.name);
+        }
+        if (
+          brand.defaultCategoryIds?.length &&
+          this.offeringRows.length === 1 &&
+          !this.offeringRows[0].categoryId
+        ) {
+          this.offeringRows = brand.defaultCategoryIds.map((catId) => ({
+            categoryId: catId,
+            audiences: [],
+          }));
+        }
+      }),
+    );
+  }
+
+  addOfferingRow(): void {
+    this.offeringRows = [...this.offeringRows, { categoryId: '', audiences: [] }];
+  }
+
+  removeOfferingRow(index: number): void {
+    if (this.offeringRows.length <= 1) return;
+    this.offeringRows = this.offeringRows.filter((_, i) => i !== index);
+  }
+
+  hasAudience(row: OfferingDraftRow, audience: AudienceCode): boolean {
+    return row.audiences.includes(audience);
+  }
+
+  toggleAudience(rowIndex: number, audience: AudienceCode, checked: boolean): void {
+    const row = this.offeringRows[rowIndex];
+    if (!row) return;
+    row.audiences = checked
+      ? Array.from(new Set([...row.audiences, audience]))
+      : row.audiences.filter((a) => a !== audience);
+  }
+
+  onEditShop(shop: ShopDTO): void {
+    const id = shop.id || shop._id;
+    if (!id) return;
+
+    this.isEditMode = true;
+    this.editingShopId = id;
+    this.errorBanner = null;
+    this.selectedFile = null;
+    this.previewUrl = shop.shopImg
+      ? shop.shopImg.startsWith('/uploads')
+        ? `http://localhost:5000${shop.shopImg}`
+        : shop.shopImg
+      : null;
+
+    const matchedMall =
+      this.allMalls.find((m) => (m.id || m._id) === shop.mallId) ||
+      this.allMalls.find(
+        (m) =>
+          m.name.trim().toLowerCase() === shop.mallName.trim().toLowerCase() &&
+          m.city.trim().toLowerCase() === shop.city.trim().toLowerCase(),
       );
-      this.shopForm.get('mallName')?.setValue('');
-    });
+    const mallId = matchedMall?.id || matchedMall?._id || shop.mallId || '';
+
+    this.filteredMalls = this.mallsForCity(shop.city);
+    if (mallId) {
+      this.syncAvailableFloors(mallId);
+    }
+
+    const floorCodes =
+      Array.isArray(shop.floorCodes) && shop.floorCodes.length > 0
+        ? shop.floorCodes.map(normalizeFloorCode)
+        : shop.floorNo
+          ? [normalizeFloorCode(shop.floorNo)]
+          : [];
+
+    this.shopForm.patchValue(
+      {
+        city: shop.city,
+        mallId,
+        brandId: shop.brandId || '',
+        name: shop.name,
+        shopNumber: shop.shopNumber || '',
+        floorCodes,
+        zone: shop.zone || '',
+        contactNumber: shop.contact?.phone || shop.contactNumber || '',
+        email: shop.contact?.email || '',
+        website: shop.contact?.website || '',
+        status: shop.status || CATALOG_STATUSES.ACTIVE,
+        description: shop.description || '',
+      },
+      { emitEvent: false },
+    );
+
+    if (Array.isArray(shop.offerings) && shop.offerings.length > 0) {
+      this.offeringRows = shop.offerings.map((o) => ({
+        categoryId: o.categoryId,
+        audiences: [...(o.audiences || [])],
+      }));
+    } else {
+      const matchedCat = this.categories.find(
+        (c) => c.name.toLowerCase() === (shop.shopType || '').toLowerCase(),
+      );
+      this.offeringRows = [{ categoryId: matchedCat?.id || matchedCat?._id || '', audiences: [] }];
+    }
+  }
+
+  resetForm(): void {
+    this.isEditMode = false;
+    this.editingShopId = null;
+    this.errorBanner = null;
+    this.selectedFile = null;
+    this.previewUrl = null;
+    this.filteredMalls = [];
+    this.availableFloors = [];
+    this.offeringRows = [{ categoryId: '', audiences: [] }];
+    this.shopForm.reset(
+      {
+        city: '',
+        mallId: '',
+        brandId: '',
+        name: '',
+        shopNumber: '',
+        floorCodes: [],
+        zone: '',
+        contactNumber: '',
+        email: '',
+        website: '',
+        status: CATALOG_STATUSES.ACTIVE,
+        description: '',
+      },
+      { emitEvent: false },
+    );
   }
 
   onImageSelected(event: Event): void {
@@ -78,7 +332,7 @@ export class StoresComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const maxBytes = 15 * 1024 * 1024; // 15MB
+      const maxBytes = 15 * 1024 * 1024;
       if (file.size > maxBytes) {
         this.toastr.error('Image size exceeds 15MB. Please select a smaller photo.', 'File Too Large');
         if (input) input.value = '';
@@ -103,32 +357,84 @@ export class StoresComponent implements OnInit, OnDestroy {
     }
 
     const val = this.shopForm.value;
-    const mallObj =
-      this.filteredMalls.find((m) => m.name === val.mallName) ||
-      this.allMalls.find(
-        (m) =>
-          m.name === val.mallName &&
-          m.city.trim().toLowerCase() === String(val.city || '').trim().toLowerCase(),
-      );
+    const selectedMall = this.allMalls.find((m) => (m.id || m._id) === val.mallId);
+    const floorCodes = Array.isArray(val.floorCodes)
+      ? (val.floorCodes as string[]).map(normalizeFloorCode).filter(Boolean)
+      : [];
 
+    if (floorCodes.length === 0) {
+      this.errorBanner = 'Select at least one floor level for this outlet.';
+      return;
+    }
+
+    const offerings: ShopOfferingDTO[] = this.offeringRows
+      .filter((r) => Boolean(r.categoryId))
+      .map((r) => {
+        const cat = this.categories.find((c) => (c.id || c._id) === r.categoryId);
+        return {
+          categoryId: r.categoryId,
+          ...(cat?.slug ? { categorySlug: cat.slug } : {}),
+          ...(cat?.name ? { categoryName: cat.name } : {}),
+          audiences: r.audiences,
+        };
+      });
+
+    if (offerings.length === 0) {
+      this.errorBanner = 'Assign at least one category offering to this outlet.';
+      return;
+    }
+
+    this.errorBanner = null;
+    const contact: Record<string, string> = {};
+    if (String(val.contactNumber || '').trim()) contact['phone'] = String(val.contactNumber).trim();
+    if (String(val.email || '').trim()) contact['email'] = String(val.email).trim();
+    if (String(val.website || '').trim()) contact['website'] = String(val.website).trim();
+
+    const primaryCatName = offerings[0].categoryName || 'General';
     const formData = new FormData();
-    formData.append('name', val.name);
-    formData.append('city', val.city);
-    formData.append('mallName', val.mallName);
-    formData.append('mallId', mallObj?.id || mallObj?._id || '');
-    formData.append('floorNo', val.floorNo);
-    formData.append('shopType', val.shopType);
-    formData.append('contactNumber', val.contactNumber || '');
-    formData.append('description', val.description);
+    formData.append('name', String(val.name || '').trim());
+    formData.append('city', String(val.city || '').trim());
+    formData.append('mallId', String(val.mallId || '').trim());
+    if (selectedMall?.name) {
+      formData.append('mallName', selectedMall.name);
+    }
+    if (val.brandId) {
+      formData.append('brandId', String(val.brandId));
+    } else if (this.isEditMode) {
+      formData.append('brandId', '');
+    }
+    if (String(val.shopNumber || '').trim()) {
+      formData.append('shopNumber', String(val.shopNumber).trim());
+    } else if (this.isEditMode) {
+      formData.append('shopNumber', '');
+    }
+    if (String(val.zone || '').trim()) {
+      formData.append('zone', String(val.zone).trim());
+    } else if (this.isEditMode) {
+      formData.append('zone', '');
+    }
+    formData.append('floorCodes', JSON.stringify(floorCodes));
+    formData.append('floorNo', floorCodes[0]);
+    formData.append('offerings', JSON.stringify(offerings));
+    formData.append('shopType', primaryCatName);
+    if (contact['phone'] || this.isEditMode) {
+      formData.append('contactNumber', contact['phone'] || '');
+    }
+    if (Object.keys(contact).length > 0 || this.isEditMode) {
+      formData.append('contact', JSON.stringify(contact));
+    }
+    formData.append('status', String(val.status || CATALOG_STATUSES.ACTIVE));
+    formData.append('description', String(val.description || '').trim());
 
     if (this.selectedFile) {
       formData.append('shopImg', this.selectedFile);
     }
 
-    this.store.dispatch(addShop({ formData }));
-    this.shopForm.reset();
-    this.previewUrl = null;
-    this.selectedFile = null;
+    if (this.isEditMode && this.editingShopId) {
+      this.store.dispatch(updateShop({ shopId: this.editingShopId, payload: formData }));
+    } else {
+      this.store.dispatch(addShop({ formData }));
+    }
   }
 
   ngOnDestroy(): void {

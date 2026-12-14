@@ -1,7 +1,7 @@
-import { Component, Input, ViewChild, AfterViewInit } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
+import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
-import { ShopDTO } from '@mallcity/shared';
+import { MatTableDataSource } from '@angular/material/table';
+import { CATALOG_STATUSES, ShopDTO } from '@mallcity/shared';
 
 @Component({
   selector: 'app-store-admin-list',
@@ -9,45 +9,87 @@ import { ShopDTO } from '@mallcity/shared';
   styleUrls: ['./store-list.component.scss'],
 })
 export class StoreAdminListComponent implements AfterViewInit {
-  displayedColumns: string[] = ['image', 'name', 'mallName', 'city', 'floorNo', 'shopType', 'contactNumber'];
+  displayedColumns: string[] = [
+    'image',
+    'name',
+    'mallName',
+    'floorNo',
+    'offerings',
+    'status',
+    'actions',
+  ];
   dataSource = new MatTableDataSource<ShopDTO>([]);
-  searchQuery: string = '';
+  searchQuery = '';
+  statusFilter: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED' = 'ALL';
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   private _storeList: ShopDTO[] = [];
   @Input() set storeListInput(value: ShopDTO[]) {
     this._storeList = value || [];
-    this.dataSource.data = this._storeList;
+    this.applyFilter(false);
   }
   get storeListInput(): ShopDTO[] {
     return this._storeList;
   }
 
-  ngAfterViewInit() {
+  @Output() editShop = new EventEmitter<ShopDTO>();
+
+  ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
-    this.dataSource.filterPredicate = (data: ShopDTO, filter: string) => {
-      const term = filter.trim().toLowerCase();
-      return (
-        data.name.toLowerCase().includes(term) ||
-        data.mallName.toLowerCase().includes(term) ||
-        data.city.toLowerCase().includes(term) ||
-        data.shopType.toLowerCase().includes(term) ||
-        (data.contactNumber ? data.contactNumber.toLowerCase().includes(term) : false)
-      );
-    };
   }
 
-  applyFilter() {
-    this.dataSource.filter = this.searchQuery.trim().toLowerCase();
-    if (this.dataSource.paginator) {
-      this.dataSource.paginator.firstPage();
+  applyFilter(resetPage = true): void {
+    const term = this.searchQuery.trim().toLowerCase();
+    const filtered = this._storeList.filter((s) => {
+      const status = s.status || CATALOG_STATUSES.ACTIVE;
+      if (this.statusFilter !== 'ALL' && status !== this.statusFilter) return false;
+      if (!term) return true;
+      return (
+        s.name.toLowerCase().includes(term) ||
+        s.mallName.toLowerCase().includes(term) ||
+        s.city.toLowerCase().includes(term) ||
+        (s.shopNumber || '').toLowerCase().includes(term) ||
+        (s.shopType || '').toLowerCase().includes(term) ||
+        (s.floorCodes || []).some((f) => f.toLowerCase().includes(term))
+      );
+    });
+    this.dataSource.data = filtered;
+    if (resetPage && this.paginator) {
+      this.paginator.firstPage();
     }
   }
 
-  clearFilter() {
+  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED'): void {
+    this.statusFilter = next;
+    this.applyFilter(true);
+  }
+
+  clearFilter(): void {
     this.searchQuery = '';
-    this.applyFilter();
+    this.applyFilter(true);
+  }
+
+  handleEdit(shop: ShopDTO): void {
+    this.editShop.emit(shop);
+  }
+
+  floorsLabel(shop: ShopDTO): string {
+    if (Array.isArray(shop.floorCodes) && shop.floorCodes.length > 0) {
+      return shop.floorCodes.join(', ');
+    }
+    return shop.floorNo || '—';
+  }
+
+  offeringSummary(shop: ShopDTO): string[] {
+    if (Array.isArray(shop.offerings) && shop.offerings.length > 0) {
+      return shop.offerings.map((o) => {
+        const label = o.categoryName || o.categorySlug || o.categoryId;
+        const aud = o.audiences?.length ? ` (${o.audiences.join(', ')})` : '';
+        return `${label}${aud}`;
+      });
+    }
+    return shop.shopType ? [shop.shopType] : [];
   }
 
   getImageUrl(path?: string): string {

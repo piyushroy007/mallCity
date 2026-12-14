@@ -68,7 +68,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A10 | Mall image upload | V1 | Multipart upload | Implemented |
 | A11 | Add shop | V1 | Create form and POST | Implemented |
 | A12 | List shops | V1 | Admin table | Implemented |
-| A13 | Edit or move shop | V1 | API PUT/PATCH /shops/:shopId validates floorCodes and supports moving malls (MC-020); admin UI pending in MC-029 | Partially implemented |
+| A13 | Edit or move shop | V1 | API PUT/PATCH /shops/:shopId validates floorCodes and supports moving malls, and Admin `StoresComponent` / `StoreAdminListComponent` support editing details, floors, offerings, and moving outlets between malls (MC-020/MC-029) | Implemented |
 | A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility (MC-020); admin UI pending in MC-030 | Partially implemented |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
 | A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
@@ -81,7 +81,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A23 | Brand management | V1 | Brand CRUD, Shop.brandId, defaultCategoryIds APIs, and Admin `BrandsComponent` UI with shared profile editing & archive/restore implemented (MC-019/MC-028) | Implemented |
 | A24 | Dashboard overview | V1 | Admin workspace exists | Partially implemented |
 | A25 | Draft and publish | V1 | Mall and Shop publication status lifecycle implemented on schemas/queries; admin workflow UI pending in MC-062 | Partially implemented |
-| A26 | Offering assignment | V1 | Shop schema/API validates per-offering category+audiences and mall floorCodes (MC-020); admin UI pending in MC-029 | Partially implemented |
+| A26 | Offering assignment | V1 | Shop schema/API validates per-offering category+audiences and mall floorCodes, and Admin `StoresComponent` edits per-row category + MEN/WOMEN/KIDS audiences + multi-floor assignment (MC-020/MC-029) | Implemented |
 
 ### Shared release requirements
 

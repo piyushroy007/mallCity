@@ -2,9 +2,13 @@ import { Page, Request as PwRequest } from '@playwright/test';
 import {
   AuthResponseDTO,
   BrandDTO,
+  buildDefaultFloors,
   CategoryDTO,
   CityDTO,
   MallDTO,
+  normalizeFloorCode,
+  ShopDTO,
+  ShopOfferingDTO,
   USER_ROLES,
   wouldCreateCategoryCycle,
 } from '@mallcity/shared';
@@ -455,15 +459,229 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       return route.fulfill({ json: { msg: 'Brand Updated', data: target } });
     }
 
+    const shopActionMatch = pathname.match(/^\/api\/v1\/shops?\/([^/]+)\/(archive|restore)$/);
+    if (shopActionMatch && method === 'POST') {
+      const [, shopId, action] = shopActionMatch;
+      const existing = state.shops.find((s) => s.id === shopId || s._id === shopId);
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
+      }
+      if (action === 'archive') {
+        existing.previousStatus = existing.status || 'ACTIVE';
+        existing.status = 'ARCHIVED';
+      } else {
+        existing.status =
+          existing.previousStatus && existing.previousStatus !== 'ARCHIVED'
+            ? existing.previousStatus
+            : 'ACTIVE';
+        existing.previousStatus = undefined;
+      }
+      return route.fulfill({
+        json: { msg: action === 'archive' ? 'Shop Archived' : 'Shop Restored', data: existing },
+      });
+    }
+
+    const shopItemMatch = pathname.match(/^\/api\/v1\/shops?\/([^/]+)$/);
+    if (shopItemMatch && method === 'GET') {
+      const shopId = shopItemMatch[1];
+      const existing = state.shops.find(
+        (s) => s.id === shopId || s._id === shopId || s.slug === shopId,
+      );
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
+      }
+      const mall = state.malls.find(
+        (m) => (m.id || m._id) === existing.mallId || m.name === existing.mallName,
+      );
+      return route.fulfill({ json: { shop: existing, mall } });
+    }
+
+    if (shopItemMatch && (method === 'PUT' || method === 'PATCH')) {
+      const shopId = shopItemMatch[1];
+      const existing = state.shops.find((s) => s.id === shopId || s._id === shopId);
+      if (!existing) {
+        return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
+      }
+      const rawFields = parseRequestFields(route.request()) as Record<string, unknown>;
+      const tryParse = <T>(val: unknown): T | undefined => {
+        if (typeof val === 'string') {
+          try {
+            return JSON.parse(val) as T;
+          } catch {
+            return undefined;
+          }
+        }
+        return val as T | undefined;
+      };
+
+      const targetMall =
+        (rawFields.mallId
+          ? state.malls.find((m) => (m.id || m._id) === String(rawFields.mallId))
+          : undefined) ||
+        state.malls.find((m) => (m.id || m._id) === existing.mallId) ||
+        state.malls.find((m) => m.name === existing.mallName);
+
+      const parsedFloorCodes = tryParse<string[]>(rawFields.floorCodes);
+      if (parsedFloorCodes && targetMall) {
+        const validFloors = new Set(
+          (targetMall.floors && targetMall.floors.length > 0
+            ? targetMall.floors
+            : buildDefaultFloors(targetMall.noOffloor || 1)
+          ).map((f) => normalizeFloorCode(f.code)),
+        );
+        const normalized = parsedFloorCodes.map(normalizeFloorCode);
+        const bad = normalized.filter((c) => !validFloors.has(c));
+        if (bad.length > 0) {
+          return route.fulfill({
+            status: 400,
+            json: { message: `Invalid floor code(s) for ${targetMall.name}: ${bad.join(', ')}` },
+          });
+        }
+        existing.floorCodes = normalized;
+        existing.floorNo = normalized[0];
+      }
+
+      const parsedOfferings = tryParse<ShopOfferingDTO[]>(rawFields.offerings);
+      if (parsedOfferings) {
+        existing.offerings = parsedOfferings.map((o) => {
+          const cat = state.categories.find(
+            (c) => (c.id || c._id) === o.categoryId || c.slug === o.categoryId,
+          );
+          return {
+            categoryId: o.categoryId,
+            categorySlug: o.categorySlug || cat?.slug,
+            categoryName: o.categoryName || cat?.name,
+            audiences: o.audiences || [],
+          };
+        });
+      }
+
+      const parsedContact = tryParse<ShopDTO['contact']>(rawFields.contact);
+      if (parsedContact !== undefined) {
+        existing.contact = parsedContact;
+      }
+
+      if (targetMall && rawFields.mallId) {
+        existing.mallId = targetMall.id || targetMall._id;
+        existing.mallName = targetMall.name;
+        existing.city = targetMall.city;
+      }
+      if (typeof rawFields.name === 'string') existing.name = rawFields.name;
+      if (typeof rawFields.shopNumber === 'string') existing.shopNumber = rawFields.shopNumber;
+      if (typeof rawFields.zone === 'string') existing.zone = rawFields.zone;
+      if (typeof rawFields.shopType === 'string') existing.shopType = rawFields.shopType;
+      if (typeof rawFields.contactNumber === 'string') existing.contactNumber = rawFields.contactNumber;
+      if (typeof rawFields.description === 'string') existing.description = rawFields.description;
+      if (typeof rawFields.status === 'string') existing.status = rawFields.status as ShopDTO['status'];
+      if (rawFields.__uploadedFilename) existing.shopImg = 'assets/images/m2.jpg';
+
+      return route.fulfill({ json: { msg: 'Shop Updated', data: existing } });
+    }
+
     if (pathname === '/api/v1/shop' || pathname === '/api/v1/shops') {
+      if (method === 'POST') {
+        const rawFields = parseRequestFields(route.request()) as Record<string, unknown>;
+        const tryParse = <T>(val: unknown): T | undefined => {
+          if (typeof val === 'string') {
+            try {
+              return JSON.parse(val) as T;
+            } catch {
+              return undefined;
+            }
+          }
+          return val as T | undefined;
+        };
+
+        const targetMall =
+          state.malls.find((m) => (m.id || m._id) === String(rawFields.mallId || '')) ||
+          state.malls.find((m) => m.name.toLowerCase() === String(rawFields.mallName || '').toLowerCase());
+        if (!targetMall) {
+          return route.fulfill({ status: 404, json: { message: 'Target mall not found' } });
+        }
+
+        const parsedFloorCodes = tryParse<string[]>(rawFields.floorCodes) ||
+          (rawFields.floorNo ? [normalizeFloorCode(String(rawFields.floorNo))] : ['G']);
+        const validFloors = new Set(
+          (targetMall.floors && targetMall.floors.length > 0
+            ? targetMall.floors
+            : buildDefaultFloors(targetMall.noOffloor || 1)
+          ).map((f) => normalizeFloorCode(f.code)),
+        );
+        const bad = parsedFloorCodes.filter((c) => !validFloors.has(normalizeFloorCode(c)));
+        if (bad.length > 0) {
+          return route.fulfill({
+            status: 400,
+            json: { message: `Invalid floor code(s) for ${targetMall.name}: ${bad.join(', ')}` },
+          });
+        }
+
+        const parsedOfferings = (tryParse<ShopOfferingDTO[]>(rawFields.offerings) || []).map((o) => {
+          const cat = state.categories.find(
+            (c) => (c.id || c._id) === o.categoryId || c.slug === o.categoryId,
+          );
+          return {
+            categoryId: o.categoryId,
+            categorySlug: o.categorySlug || cat?.slug,
+            categoryName: o.categoryName || cat?.name,
+            audiences: o.audiences || [],
+          };
+        });
+
+        const name = String(rawFields.name || 'New Outlet');
+        const created: ShopDTO = {
+          id: `shop-${Date.now()}`,
+          name,
+          slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          city: targetMall.city,
+          mallId: targetMall.id || targetMall._id,
+          mallName: targetMall.name,
+          brandId: rawFields.brandId ? String(rawFields.brandId) : undefined,
+          shopNumber: typeof rawFields.shopNumber === 'string' ? rawFields.shopNumber : undefined,
+          floorCodes: parsedFloorCodes.map(normalizeFloorCode),
+          floorNo: normalizeFloorCode(parsedFloorCodes[0] || 'G'),
+          zone: typeof rawFields.zone === 'string' ? rawFields.zone : undefined,
+          offerings: parsedOfferings,
+          shopType: String(rawFields.shopType || parsedOfferings[0]?.categoryName || 'General'),
+          contact: tryParse<ShopDTO['contact']>(rawFields.contact),
+          contactNumber: typeof rawFields.contactNumber === 'string' ? rawFields.contactNumber : undefined,
+          description: String(rawFields.description || ''),
+          shopImg: rawFields.__uploadedFilename ? 'assets/images/m1.jpg' : 'assets/images/m2.jpg',
+          status: (rawFields.status as ShopDTO['status']) || 'ACTIVE',
+        };
+        state.shops.push(created);
+        return route.fulfill({ status: 201, json: { msg: 'Shop Added', data: created } });
+      }
+
       const mallId = reqUrl.searchParams.get('mallId');
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
       const mallName = (reqUrl.searchParams.get('mallName') || '').toLowerCase();
+      const floorParam = reqUrl.searchParams.get('floor') || reqUrl.searchParams.get('floorNo');
+      const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+
+      const activeCities = new Set(
+        state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
+      );
+      const activeMallIds = new Set(
+        state.malls
+          .filter((m) => (m.status || 'ACTIVE') === 'ACTIVE' || m.status === 'TEMPORARILY_CLOSED')
+          .map((m) => m.id || m._id),
+      );
 
       const filtered = state.shops.filter((shop) => {
+        if (!includeUnpublished) {
+          if (!activeCities.has(shop.city.toLowerCase())) return false;
+          if (shop.mallId && !activeMallIds.has(shop.mallId)) return false;
+          const st = shop.status || 'ACTIVE';
+          if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') return false;
+        }
         if (mallId && shop.mallId !== mallId) return false;
         if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
         if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
+        if (floorParam) {
+          const code = normalizeFloorCode(floorParam);
+          const floors = (shop.floorCodes || [shop.floorNo]).filter(Boolean).map(normalizeFloorCode);
+          if (!floors.includes(code)) return false;
+        }
         return true;
       });
       return route.fulfill({ json: filtered });

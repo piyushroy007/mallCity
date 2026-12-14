@@ -6,6 +6,7 @@ export interface AppStateModel {
   malls: MallDTO[];
   adminMalls: MallDTO[];
   shops: ShopDTO[];
+  adminShops: ShopDTO[];
   selectedCity: string;
   selectedMall: MallDTO | null;
   checkCityResponse: CheckCityResponseDTO;

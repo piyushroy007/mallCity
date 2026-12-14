@@ -7,6 +7,36 @@
       font-weight: var(--medium);
       color: var(--text-primary);
     }
+
+    .header-icon {
+      color: var(--color-primary);
+    }
+  }
+
+  .outlet-error-banner {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    padding: calc(3 * var(--space));
+    border-radius: var(--radius-standard);
+    background: var(--badge);
+    color: var(--danger);
+    font-size: var(--label-size);
+    font-weight: var(--medium);
+  }
+
+  .offerings-section {
+    padding: calc(3 * var(--space));
+    border-radius: var(--radius-standard);
+    border: var(--stroke);
+    background: var(--bg-soft);
+  }
+
+  .offering-row {
+    padding: calc(2 * var(--space));
+    border-radius: var(--radius-standard);
+    background: var(--bg-surface);
+    border: var(--stroke);
   }
 
   .image-upload-box {

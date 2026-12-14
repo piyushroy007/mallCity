@@ -6,6 +6,7 @@ export const initialState: AppStateModel = {
   malls: [],
   adminMalls: [],
   shops: [],
+  adminShops: [],
   selectedCity: '',
   selectedMall: null,
   checkCityResponse: {

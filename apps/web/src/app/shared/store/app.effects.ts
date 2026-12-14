@@ -44,9 +44,21 @@ import {
   getShopList,
   getShopListSuccess,
   getShopListFailure,
+  getAdminShopList,
+  getAdminShopListSuccess,
+  getAdminShopListFailure,
   addShop,
   addShopSuccess,
   addShopFailure,
+  updateShop,
+  updateShopSuccess,
+  updateShopFailure,
+  archiveShop,
+  archiveShopSuccess,
+  archiveShopFailure,
+  restoreShop,
+  restoreShopSuccess,
+  restoreShopFailure,
 } from './app.action';
 
 @Injectable()
@@ -294,6 +306,22 @@ export class AppEffects {
     )
   );
 
+  // Load Admin Shops (including drafts, closed, archived)
+  getAdminShopList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getAdminShopList),
+      switchMap(() =>
+        this.shopService.getShops({ includeUnpublished: true }).pipe(
+          map((shops) => getAdminShopListSuccess({ shops })),
+          catchError((error) => {
+            this.toastr.error('Failed to load admin shops list', 'Error');
+            return of(getAdminShopListFailure({ error: error.message || 'Error loading admin shops' }));
+          })
+        )
+      )
+    )
+  );
+
   // Add Shop
   addShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -302,11 +330,68 @@ export class AppEffects {
         this.shopService.createShop(action.formData).pipe(
           switchMap((res) => {
             this.toastr.success(`Shop "${res.name}" added successfully!`, 'Success');
-            return of(addShopSuccess(), getShopList({}));
+            return of(addShopSuccess(), getShopList({}), getAdminShopList());
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error adding shop', 'Error');
             return of(addShopFailure({ error: err.error?.message || 'Add shop failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Update Shop
+  updateShop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(updateShop),
+      exhaustMap((action) =>
+        this.shopService.updateShop(action.shopId, action.payload).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Outlet "${res.data.name}" updated successfully!`, 'Success');
+            return of(updateShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error updating outlet', 'Error');
+            return of(updateShopFailure({ error: err.error?.message || 'Update outlet failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Archive Shop
+  archiveShop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(archiveShop),
+      exhaustMap((action) =>
+        this.shopService.archiveShop(action.shopId).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Outlet "${res.data.name}" archived.`, 'Archived');
+            return of(archiveShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error archiving outlet', 'Error');
+            return of(archiveShopFailure({ error: err.error?.message || 'Archive failed' }));
+          })
+        )
+      )
+    )
+  );
+
+  // Restore Shop
+  restoreShop$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(restoreShop),
+      exhaustMap((action) =>
+        this.shopService.restoreShop(action.shopId).pipe(
+          switchMap((res) => {
+            this.toastr.success(`Outlet "${res.data.name}" restored.`, 'Restored');
+            return of(restoreShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+          }),
+          catchError((err) => {
+            this.toastr.error(err.error?.message || 'Error restoring outlet', 'Error');
+            return of(restoreShopFailure({ error: err.error?.message || 'Restore failed' }));
           })
         )
       )
