@@ -43,6 +43,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadSummary();
     this.subs.add(
+      this.adminOps.summaryRefresh$.subscribe(() => {
+        this.loadSummary();
+      }),
+    );
+    this.subs.add(
       this.actions$
         .pipe(
           ofType(

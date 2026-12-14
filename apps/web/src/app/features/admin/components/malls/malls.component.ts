@@ -12,6 +12,7 @@ import {
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
+import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import { STATES } from '../../constant/stateList.constant';
 import {
   addMall,
@@ -19,6 +20,7 @@ import {
   archiveMall,
   getAdminCityList,
   getAdminMallList,
+  getMallList,
   restoreMall,
   updateMall,
   updateMallSuccess,
@@ -34,6 +36,7 @@ export class MallsComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private store = inject(Store);
   private actions$ = inject(Actions);
+  private adminOps = inject(AdminOpsService);
   private toastr = inject(ToastrService);
   private subs = new Subscription();
 
@@ -205,6 +208,21 @@ export class MallsComponent implements OnInit, OnDestroy {
         payload: { status: CATALOG_STATUSES.ACTIVE },
       }),
     );
+  }
+
+  onVerifyMall(event: { mall: MallDTO; source: string }): void {
+    const id = event.mall.id || event.mall._id;
+    if (!id) return;
+    this.adminOps.verifyEntity('Mall', id, event.source).subscribe({
+      next: () => {
+        this.toastr.success(`Verified "${event.mall.name}" via ${event.source}.`, 'Verified');
+        this.store.dispatch(getAdminMallList());
+        this.store.dispatch(getMallList({}));
+      },
+      error: (err) => {
+        this.toastr.error(err.error?.message || 'Verification failed', 'Error');
+      },
+    });
   }
 
   resetForm(): void {

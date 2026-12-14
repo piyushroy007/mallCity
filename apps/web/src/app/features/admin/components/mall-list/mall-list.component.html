@@ -126,6 +126,12 @@
             {{ element.closureReason || 'Temporarily closed' }}
             <ng-container *ngIf="element.reopenAt"> · Reopens {{ element.reopenAt | date:'mediumDate' }}</ng-container>
           </small>
+          <small class="d-block text-muted mt-1">
+            <ng-container *ngIf="element.verification?.lastVerifiedAt; else unverifiedMall">
+              Verified {{ element.verification.lastVerifiedAt | date:'mediumDate' }} ({{ element.verification.source || 'verified' }})
+            </ng-container>
+            <ng-template #unverifiedMall>Unverified</ng-template>
+          </small>
         </td>
       </ng-container>
 
@@ -178,6 +184,43 @@
               <mat-icon class="me-1">storefront</mat-icon>
               <span>Reopen</span>
             </button>
+            <button
+              *ngIf="element.status !== 'ARCHIVED' && pendingVerifyId !== (element.id || element._id)"
+              type="button"
+              mat-stroked-button
+              (click)="promptVerify(element)"
+              class="action-btn"
+              [attr.aria-label]="'Verify mall ' + element.name"
+            >
+              <mat-icon class="me-1">verified</mat-icon>
+              <span>Verify</span>
+            </button>
+            <ng-container *ngIf="pendingVerifyId === (element.id || element._id)">
+              <input
+                type="text"
+                class="admin-search-input px-2 py-1 border rounded"
+                [(ngModel)]="verifySource"
+                [attr.aria-label]="'Verify source for ' + element.name"
+              />
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                (click)="confirmVerify(element)"
+                class="action-btn"
+                [attr.aria-label]="'Confirm verify mall ' + element.name"
+              >
+                <span>Save Verify</span>
+              </button>
+              <button
+                type="button"
+                mat-stroked-button
+                (click)="cancelVerify()"
+                class="action-btn"
+              >
+                <span>Cancel</span>
+              </button>
+            </ng-container>
             <button
               type="button"
               mat-stroked-button

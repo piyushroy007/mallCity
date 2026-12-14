@@ -50,8 +50,11 @@ export class StoreAdminListComponent implements AfterViewInit {
   @Output() restoreShop = new EventEmitter<ShopDTO>();
   @Output() reopenShop = new EventEmitter<ShopDTO>();
   @Output() publishShop = new EventEmitter<ShopDTO>();
+  @Output() verifyShop = new EventEmitter<{ shop: ShopDTO; source: string }>();
 
   pendingArchiveId: string | null = null;
+  pendingVerifyId: string | null = null;
+  verifySource = 'Field verification';
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -122,7 +125,24 @@ export class StoreAdminListComponent implements AfterViewInit {
 
   handlePublish(shop: ShopDTO): void {
     this.pendingArchiveId = null;
+    this.pendingVerifyId = null;
     this.publishShop.emit(shop);
+  }
+
+  promptVerify(shop: ShopDTO): void {
+    this.pendingArchiveId = null;
+    this.pendingVerifyId = this.entityId(shop) || null;
+    this.verifySource = shop.verification?.source || 'Field verification';
+  }
+
+  cancelVerify(): void {
+    this.pendingVerifyId = null;
+  }
+
+  confirmVerify(shop: ShopDTO): void {
+    const source = this.verifySource.trim() || 'Field verification';
+    this.pendingVerifyId = null;
+    this.verifyShop.emit({ shop, source });
   }
 
   floorsLabel(shop: ShopDTO): string {

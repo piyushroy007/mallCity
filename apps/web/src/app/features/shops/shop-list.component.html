@@ -104,6 +104,13 @@
               <mat-icon>call</mat-icon>
               <span>{{ shop.contactNumber }}</span>
             </div>
+            <div class="meta-item">
+              <mat-icon>verified</mat-icon>
+              <span *ngIf="shop.verification?.lastVerifiedAt; else pendingVerifyLabel">
+                Verified {{ shop.verification?.lastVerifiedAt | date:'mediumDate' }}
+              </span>
+              <ng-template #pendingVerifyLabel>Unverified</ng-template>
+            </div>
           </div>
         </div>
       </div>

@@ -142,6 +142,12 @@
             {{ element.closureReason || 'Temporarily closed' }}
             <ng-container *ngIf="element.reopenAt"> · Reopens {{ element.reopenAt | date:'mediumDate' }}</ng-container>
           </small>
+          <small class="d-block text-muted mt-1">
+            <ng-container *ngIf="element.verification?.lastVerifiedAt; else unverifiedOutlet">
+              Verified {{ element.verification.lastVerifiedAt | date:'mediumDate' }} ({{ element.verification.source || 'verified' }})
+            </ng-container>
+            <ng-template #unverifiedOutlet>Unverified</ng-template>
+          </small>
         </td>
       </ng-container>
 
@@ -186,6 +192,47 @@
               <mat-icon class="me-1">storefront</mat-icon>
               <span>Reopen</span>
             </button>
+
+            <button
+              *ngIf="element.status !== 'ARCHIVED' && pendingVerifyId !== entityId(element)"
+              type="button"
+              mat-stroked-button
+              (click)="promptVerify(element)"
+              class="action-btn"
+              [attr.aria-label]="'Verify outlet ' + element.name"
+            >
+              <mat-icon class="me-1">verified</mat-icon>
+              <span>Verify</span>
+            </button>
+
+            <ng-container *ngIf="pendingVerifyId === entityId(element)">
+              <input
+                type="text"
+                class="admin-search-input px-2 py-1 border rounded"
+                [(ngModel)]="verifySource"
+                [attr.aria-label]="'Verify source for ' + element.name"
+                placeholder="Verification source"
+              />
+              <button
+                type="button"
+                mat-flat-button
+                color="primary"
+                (click)="confirmVerify(element)"
+                class="action-btn"
+                [attr.aria-label]="'Confirm verify outlet ' + element.name"
+              >
+                <span>Save Verify</span>
+              </button>
+              <button
+                type="button"
+                mat-stroked-button
+                (click)="cancelVerify()"
+                class="action-btn"
+                [attr.aria-label]="'Cancel verify outlet ' + element.name"
+              >
+                <span>Cancel</span>
+              </button>
+            </ng-container>
 
             <button
               *ngIf="element.status === 'ARCHIVED'"

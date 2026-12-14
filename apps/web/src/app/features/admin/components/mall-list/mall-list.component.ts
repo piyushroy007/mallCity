@@ -42,6 +42,10 @@ export class MallAdminListComponent implements AfterViewInit {
   @Output() toggleArchive = new EventEmitter<MallDTO>();
   @Output() reopenMall = new EventEmitter<MallDTO>();
   @Output() publishMall = new EventEmitter<MallDTO>();
+  @Output() verifyMall = new EventEmitter<{ mall: MallDTO; source: string }>();
+
+  pendingVerifyId: string | null = null;
+  verifySource = 'Field verification';
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
@@ -94,7 +98,23 @@ export class MallAdminListComponent implements AfterViewInit {
   }
 
   handlePublish(mall: MallDTO): void {
+    this.pendingVerifyId = null;
     this.publishMall.emit(mall);
+  }
+
+  promptVerify(mall: MallDTO): void {
+    this.pendingVerifyId = mall.id || mall._id || null;
+    this.verifySource = mall.verification?.source || 'Field verification';
+  }
+
+  cancelVerify(): void {
+    this.pendingVerifyId = null;
+  }
+
+  confirmVerify(mall: MallDTO): void {
+    const source = this.verifySource.trim() || 'Field verification';
+    this.pendingVerifyId = null;
+    this.verifyMall.emit({ mall, source });
   }
 
   getImageUrl(path?: string): string {

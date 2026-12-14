@@ -1247,6 +1247,45 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       return route.fulfill({ json: commitRes });
     }
 
+    const verifyMatch = pathname.match(/^\/api\/v1\/admin\/verify\/(Mall|Shop)\/([^/]+)$/);
+    if (verifyMatch && method === 'POST') {
+      const [, entityType, entityId] = verifyMatch as [string, 'Mall' | 'Shop', string];
+      const body = route.request().postDataJSON() as { source?: string; verifiedBy?: string };
+      const now = new Date();
+      const reviewDue = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+      const verification = {
+        source: (body.source || 'Field verification').trim(),
+        verifiedBy: (body.verifiedBy || 'admin@mallcity.com').trim(),
+        lastVerifiedAt: now.toISOString(),
+        reviewDueAt: reviewDue.toISOString(),
+      };
+      if (entityType === 'Mall') {
+        const mall = state.malls.find((m) => (m.id || m._id) === entityId);
+        if (!mall) return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+        mall.verification = verification;
+        mall.coverage = 'verified';
+        pushAudit({
+          entityType: 'Mall',
+          entityId: mall.id || entityId,
+          entityName: mall.name,
+          action: 'UPDATE',
+          summary: `Verified mall ${mall.name} via ${verification.source}`,
+        });
+        return route.fulfill({ json: { msg: 'Mall Verified', data: { entityType, id: entityId, name: mall.name, verification } } });
+      }
+      const shop = state.shops.find((s) => (s.id || s._id) === entityId);
+      if (!shop) return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
+      shop.verification = verification;
+      pushAudit({
+        entityType: 'Shop',
+        entityId: shop.id || entityId,
+        entityName: shop.name,
+        action: 'UPDATE',
+        summary: `Verified outlet ${shop.name} via ${verification.source}`,
+      });
+      return route.fulfill({ json: { msg: 'Shop Verified', data: { entityType, id: entityId, name: shop.name, verification } } });
+    }
+
     if (pathname === '/api/v1/admin/dashboard-summary' && method === 'GET') {
       const now = Date.now();
       const summary: DashboardSummaryDTO = {

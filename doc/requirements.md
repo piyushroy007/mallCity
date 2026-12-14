@@ -49,7 +49,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P22 | Dining and entertainment | V1 | Restaurant and Kids Zone types | Partially implemented |
 | P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
-| P25 | Verification date | V1 | Mall and Shop verification schema fields added (MC-017/MC-020); UI and onboarding checks pending in MC-063 | Partially implemented |
+| P25 | Verification date | V1 | Admin explicit verification API/UI (`verification.service.ts`, inline Verify on Malls & Outlets) updates source/reviewer/dates without mutating on routine edits, and public outlet cards display last verification date or Unverified flag (MC-063) | Implemented |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |
 
 ### Admin features

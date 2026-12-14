@@ -21,6 +21,7 @@ import {
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
+import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import { BrandService } from '../../../../core/services/brand.service';
 import { CategoryService } from '../../../../core/services/category.service';
 import {
@@ -31,6 +32,7 @@ import {
   getAdminCityList,
   getAdminMallList,
   getAdminShopList,
+  getShopList,
   restoreShop,
   updateShop,
   updateShopFailure,
@@ -56,6 +58,7 @@ export class StoresComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private store = inject(Store);
   private actions$ = inject(Actions);
+  private adminOps = inject(AdminOpsService);
   private categoryService = inject(CategoryService);
   private brandService = inject(BrandService);
   private toastr = inject(ToastrService);
@@ -521,6 +524,21 @@ export class StoresComponent implements OnInit, OnDestroy {
         },
       }),
     );
+  }
+
+  onVerifyShop(event: { shop: ShopDTO; source: string }): void {
+    const id = event.shop.id || event.shop._id;
+    if (!id) return;
+    this.adminOps.verifyEntity('Shop', id, event.source).subscribe({
+      next: () => {
+        this.toastr.success(`Verified "${event.shop.name}" via ${event.source}.`, 'Verified');
+        this.store.dispatch(getAdminShopList());
+        this.store.dispatch(getShopList({}));
+      },
+      error: (err) => {
+        this.errorBanner = err.error?.message || 'Failed to verify outlet';
+      },
+    });
   }
 
   ngOnDestroy(): void {

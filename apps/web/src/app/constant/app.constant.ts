@@ -10,6 +10,7 @@ export const APIS = {
   BRAND: '/v1/brands',
   AUTH: '/v1/auth',
   ADMIN: '/v1/auth',
+  ADMIN_OPS: '/v1/admin',
   ADMIN_DASHBOARD: '/v1/admin/dashboard-summary',
   LOGIN: '/login',
   LOGS: '/v1/logs',
