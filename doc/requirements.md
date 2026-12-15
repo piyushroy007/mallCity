@@ -87,9 +87,9 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 
 | ID | Feature | Scope | Current evidence or gap | Status |
 |---|---|---|---|---|
-| Q01 | Responsive redesign | V1 | Approved homepage and header in Angular. Remaining layouts pending | Partially implemented |
-| Q02 | Theme variables | V1 | Shared CSS variables, Material palettes and persisted dark mode. Further library checks pending | Partially implemented |
-| Q03 | Advertisement-ready layout | V1 | No slot controls | Missing |
+| Q01 | Responsive redesign | V1 | Approved homepage, mobile hamburger header menu, and responsive grid/table layouts verified across 360px, 640px, 768px, 1024px, and 1440px widths with zero page overflow across all public & admin routes (`MC-068`/`MC-043`) | Implemented |
+| Q02 | Theme variables | V1 | Shared CSS variables in `_theme.scss`, Material light/dark palettes, persisted dark mode, and 0 component-local literal colors verified across all Angular stylesheets & dynamic cascade (`MC-068`/`MC-043`) | Implemented |
+| Q03 | Advertisement-ready layout | V1 | Centralized disabled-by-default `AdSlotConfigService` & reusable `AdSlotComponent` (`top-banner`, desktop sidebars hidden on phones, `in-feed`, `sponsored-mall`/`sponsored-shop`) with paid labels, reserved dimensions, and full-width collapse implemented (`MC-043`) | Implemented |
 | Q04 | SEO and stable URLs | V1 | Existing SPA uses query links | Missing |
 | Q05 | Resilience and accessibility | V1 | Some fallback and empty states | Partially implemented |
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |

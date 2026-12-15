@@ -1,0 +1,10 @@
+<aside
+  *ngIf="enabled"
+  class="ad-slot-shell"
+  [ngClass]="'ad-' + placement"
+  [attr.data-ad-placement]="placement"
+  [attr.aria-label]="'Sponsored · ' + slotLabel"
+>
+  <span class="sponsored-badge">Sponsored</span>
+  <span class="slot-caption">{{ slotLabel }}</span>
+</aside>

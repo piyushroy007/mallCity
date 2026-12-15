@@ -40,7 +40,7 @@
   }
 
   .cat-search-field {
-    width: var(--admin-search-width);
+    width: min(100%, var(--admin-search-width));
     margin-bottom: -1.25em;
   }
 
@@ -63,7 +63,7 @@
     color: var(--text-primary);
 
     .reassign-select {
-      min-width: var(--admin-search-width);
+      min-width: min(100%, var(--admin-search-width));
       margin-bottom: -1.25em;
     }
   }

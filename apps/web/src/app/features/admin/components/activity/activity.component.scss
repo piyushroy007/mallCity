@@ -17,7 +17,7 @@
     border: var(--stroke);
     border-radius: var(--radius-standard);
     padding: 0 calc(2 * var(--space));
-    min-width: var(--admin-search-width);
+    min-width: min(100%, var(--admin-search-width));
 
     .search-icon {
       font-size: var(--icon-small);

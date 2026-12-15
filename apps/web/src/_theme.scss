@@ -89,6 +89,12 @@ $dark-accent: mat.define-palette(mat.$teal-palette, A100);
   --stamp-top: 8%;
   --stamp-inset: 3%;
   --eyebrow-tracking: 0.1em;
+  --ad-banner-height: 5.625rem;
+  --ad-sidebar-width: 10.5rem;
+  --ad-sidebar-height: 24rem;
+  --ad-feed-height: 6.5rem;
+  --ad-card-height: 11rem;
+  --ad-border: var(--border-width) dashed var(--border-glass);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;

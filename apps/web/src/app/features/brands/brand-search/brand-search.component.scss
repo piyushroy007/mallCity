@@ -40,18 +40,21 @@
     gap: var(--gap);
 
     .city-field {
-      flex: 0 1 260px;
+      flex: 0 1 min(100%, 260px);
+      min-width: 0;
     }
 
     .brand-search-form {
-      flex: 1 1 320px;
+      flex: 1 1 min(100%, 320px);
+      min-width: 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--gap);
 
       .brand-input-field {
-        flex: 1 1 220px;
+        flex: 1 1 min(100%, 220px);
+        min-width: 0;
       }
 
       .brand-search-submit {

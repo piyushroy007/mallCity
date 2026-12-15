@@ -12,7 +12,9 @@
     gap: calc(3 * var(--space));
 
     .mall-select-field {
-      min-width: 260px;
+      min-width: min(100%, 260px);
+      width: 100%;
+      max-width: 320px;
       margin-bottom: -1.25em;
     }
 

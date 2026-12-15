@@ -3,7 +3,26 @@
   flex-direction: column;
   min-height: 100vh;
 
-  .main-content {
+  .shell-workspace {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    width: 100%;
     flex: 1 0 auto;
+    box-sizing: border-box;
+  }
+
+  .main-content {
+    flex: 1 1 0%;
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1241px) {
+  .app-shell .shell-workspace:has(app-ad-slot.is-sidebar-slot:not(.is-hidden-slot)) {
+    gap: var(--grid-gap);
+    padding-inline: calc(3 * var(--space));
   }
 }

@@ -32,11 +32,13 @@
     gap: var(--gap);
 
     .city-select-field {
-      flex: 0 1 240px;
+      flex: 0 1 min(100%, 240px);
+      min-width: 0;
     }
 
     .question-input-field {
-      flex: 1 1 320px;
+      flex: 1 1 min(100%, 320px);
+      min-width: 0;
     }
 
     .search-submit-btn {

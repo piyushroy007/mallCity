@@ -18,7 +18,24 @@
   </nav>
   <div>
     <span *ngIf="user">{{ user.name }} · {{ user.role }}</span>
-    <a *ngIf="isAdmin" routerLink="/admin">Admin</a>
+    <a *ngIf="isAdmin" routerLink="/admin" class="desktop-admin-link">Admin</a>
+    <button
+      mat-icon-button
+      type="button"
+      class="mobile-nav-trigger"
+      [matMenuTriggerFor]="mobileNavMenu"
+      aria-label="Open navigation menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    <mat-menu #mobileNavMenu="matMenu">
+      <a mat-menu-item routerLink="/">Discover</a>
+      <a mat-menu-item routerLink="/malls">Malls</a>
+      <a mat-menu-item routerLink="/dining">Dining</a>
+      <a mat-menu-item routerLink="/brands">Brands</a>
+      <a mat-menu-item routerLink="/search">Search</a>
+      <a *ngIf="isAdmin" mat-menu-item routerLink="/admin">Admin</a>
+    </mat-menu>
     <button
       class="mode"
       aria-label="Dark mode"

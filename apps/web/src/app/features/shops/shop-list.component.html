@@ -229,6 +229,8 @@
       <button mat-flat-button color="primary" (click)="resetFilters()">Reset Filters</button>
     </div>
 
+    <app-ad-slot placement="sponsored-shop"></app-ad-slot>
+
     <div class="shop-grid" *ngIf="!(loading$ | async) && filteredShops.length > 0">
       <div *ngFor="let shop of filteredShops" class="shop-card glass-panel">
         <div class="shop-image-wrapper">
@@ -353,5 +355,7 @@
         class="mt-4"
       ></mat-paginator>
     </ng-container>
+
+    <app-ad-slot placement="in-feed"></app-ad-slot>
   </div>
 </div>

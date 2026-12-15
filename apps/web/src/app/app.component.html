@@ -1,7 +1,12 @@
 <div class="app-shell">
   <app-header></app-header>
-  <main class="main-content">
-    <router-outlet></router-outlet>
-  </main>
+  <app-ad-slot placement="top-banner"></app-ad-slot>
+  <div class="shell-workspace">
+    <app-ad-slot placement="left-sidebar"></app-ad-slot>
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+    <app-ad-slot placement="right-sidebar"></app-ad-slot>
+  </div>
   <app-footer></app-footer>
 </div>

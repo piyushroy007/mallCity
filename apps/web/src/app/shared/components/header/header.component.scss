@@ -51,10 +51,19 @@ a:not(.mc-action):hover {
 .mode:hover {
   background: var(--highlight);
 }
+.mobile-nav-trigger {
+  display: none;
+}
+
 @media (max-width: t.$tablet) {
   nav,
-  span {
+  span,
+  .desktop-admin-link {
     display: none;
+  }
+
+  .mobile-nav-trigger {
+    display: inline-flex;
   }
 }
 @media (max-width: t.$phone) {
