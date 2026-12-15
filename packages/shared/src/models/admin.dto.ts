@@ -100,3 +100,41 @@ export interface UnifiedSearchResponseDTO {
   shops: ShopDTO[];
   brands: BrandDTO[];
 }
+
+export const ANALYTICS_EVENT_TYPES = [
+  'page_view',
+  'city_select',
+  'mall_view',
+  'shop_view',
+  'directions_click',
+  'intent_search',
+] as const;
+
+export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
+
+export interface AnalyticsEventInputDTO {
+  eventType: AnalyticsEventType;
+  citySlug?: string;
+  entityType?: 'City' | 'Mall' | 'Shop' | 'Brand' | 'Category';
+  entityId?: string;
+}
+
+export interface OperationalMetricsDTO {
+  uptimeSeconds: number;
+  readiness: 'ready' | 'degraded';
+  database: 'connected' | 'disconnected';
+  requests: {
+    total: number;
+    status2xx: number;
+    status4xx: number;
+    status5xx: number;
+    avgLatencyMs: number;
+    p95LatencyMs: number;
+  };
+  analytics: {
+    totalEvents: number;
+    byEvent: Record<AnalyticsEventType, number>;
+    topCities: Array<{ citySlug: string; count: number }>;
+  };
+  generatedAt: string;
+}

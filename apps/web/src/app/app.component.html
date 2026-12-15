@@ -1,9 +1,10 @@
 <div class="app-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <app-header></app-header>
   <app-ad-slot placement="top-banner"></app-ad-slot>
   <div class="shell-workspace">
     <app-ad-slot placement="left-sidebar"></app-ad-slot>
-    <main class="main-content">
+    <main id="main-content" tabindex="-1" class="main-content">
       <router-outlet></router-outlet>
     </main>
     <app-ad-slot placement="right-sidebar"></app-ad-slot>

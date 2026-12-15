@@ -3,6 +3,23 @@
   flex-direction: column;
   min-height: 100vh;
 
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: calc(2 * var(--space));
+    z-index: 2000;
+    padding: calc(2 * var(--space)) calc(4 * var(--space));
+    border-radius: var(--radius-standard);
+    background: var(--color-primary);
+    color: var(--on-action);
+    font-weight: var(--medium);
+    text-decoration: none;
+
+    &:focus {
+      left: calc(3 * var(--space));
+    }
+  }
+
   .shell-workspace {
     display: flex;
     align-items: flex-start;
@@ -17,6 +34,10 @@
     flex: 1 1 0%;
     min-width: 0;
     width: 100%;
+
+    &:focus {
+      outline: none;
+    }
   }
 }
 

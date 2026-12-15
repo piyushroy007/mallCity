@@ -26,6 +26,7 @@ import {
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { MallService } from '../../../core/services/mall.service';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { ShopService } from '../../../core/services/shop.service';
 import { RecentHistoryService } from '../../../core/services/recent-history.service';
@@ -39,6 +40,7 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private mallService = inject(MallService);
+  private analytics = inject(AnalyticsService);
   private shopService = inject(ShopService);
   private history = inject(RecentHistoryService);
   private seo = inject(SeoService);
@@ -102,6 +104,12 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
               : buildDefaultFloors(mall.noOffloor || 1),
           ).floors;
           this.updateMallSeo(mall);
+          this.analytics.trackEvent({
+            eventType: 'mall_view',
+            citySlug: normalizeSlug(mall.city || 'gurugram'),
+            entityType: 'Mall',
+            entityId: mall.id || mall._id,
+          });
           this.history.recordMallView(mall);
           this.loadOutlets();
         },

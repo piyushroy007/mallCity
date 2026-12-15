@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { getDashboardSummary } from '../services/dashboard.service';
+import { getOperationalMetricsSnapshot } from '../services/metrics.service';
 import {
   getVerificationCoverageReport,
   verifyCatalogEntity,
@@ -37,3 +38,7 @@ export const getVerificationReport = catchAsync(
     res.status(httpStatus.OK).json(report);
   },
 );
+
+export const getOperationalMetrics = (_req: Request, res: Response): void => {
+  res.status(httpStatus.OK).json(getOperationalMetricsSnapshot());
+};

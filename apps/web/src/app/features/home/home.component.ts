@@ -11,6 +11,7 @@ import {
   selectCityLoading,
 } from '../../shared/store/city/city.selectors';
 import { MallService } from '../../core/services/mall.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { SeoService } from '../../core/services/seo.service';
 import { ShopService } from '../../core/services/shop.service';
 import {
@@ -65,6 +66,7 @@ export class HomeComponent implements OnInit {
   private store = inject(Store);
   private router = inject(Router);
   private malls = inject(MallService);
+  private analytics = inject(AnalyticsService);
   private seo = inject(SeoService);
   private shops = inject(ShopService);
   private history = inject(RecentHistoryService);
@@ -248,6 +250,12 @@ export class HomeComponent implements OnInit {
   chooseCity(selected: CityDTO): void {
     this.city = selected.name;
     this.selectedCityId = selected.id || selected._id || '';
+    this.analytics.trackEvent({
+      eventType: 'city_select',
+      citySlug: selected.slug || normalizeSlug(selected.name),
+      entityType: 'City',
+      ...(this.selectedCityId ? { entityId: this.selectedCityId } : {}),
+    });
     this.selectedCityKey = this.cityOptionKey(selected);
     this.ambiguousCities = [];
     this.selectedBrand = this.input = this.query = '';

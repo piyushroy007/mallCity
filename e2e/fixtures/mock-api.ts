@@ -196,6 +196,9 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     const pathname = reqUrl.pathname;
     const method = route.request().method();
 
+    if (pathname.endsWith('/health/ready')) {
+      return route.fulfill({ json: { status: 'ready', db: 'connected', uptime: 12 } });
+    }
     if (pathname.endsWith('/health')) {
       return route.fulfill({ json: { status: 'ok' } });
     }
@@ -1959,6 +1962,41 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         return true;
       });
       return route.fulfill({ json: { items: filtered, total: filtered.length } });
+    }
+
+    if (pathname === '/api/v1/admin/metrics' && method === 'GET') {
+      return route.fulfill({
+        json: {
+          uptimeSeconds: 120,
+          readiness: 'ready',
+          database: 'connected',
+          requests: {
+            total: 24,
+            status2xx: 22,
+            status4xx: 2,
+            status5xx: 0,
+            avgLatencyMs: 6.4,
+            p95LatencyMs: 14.2,
+          },
+          analytics: {
+            totalEvents: state.auditLogs.length + 3,
+            byEvent: {
+              page_view: 1,
+              city_select: 1,
+              mall_view: 1,
+              shop_view: 0,
+              directions_click: 0,
+              intent_search: 0,
+            },
+            topCities: [{ citySlug: 'gurugram', count: 2 }],
+          },
+          generatedAt: new Date().toISOString(),
+        },
+      });
+    }
+
+    if (pathname === '/api/v1/logs/events' && method === 'POST') {
+      return route.fulfill({ status: 202, json: { accepted: true } });
     }
 
     if (pathname === '/api/v1/logs' && method === 'POST') {

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ErrorHandler } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -28,8 +28,9 @@ import { AppComponent } from './app.component';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { FooterComponent } from './shared/components/footer/footer.component';
 
-// Core Interceptors
+// Core Interceptors & Handlers
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
+import { GlobalErrorHandler } from './core/services/global-error.handler';
 
 // Eager Home Feature
 import { HomeComponent } from './features/home/home.component';
@@ -73,6 +74,10 @@ export function tokenGetter() {
     EffectsModule.forRoot([CityEffects, MallEffects, ShopEffects]),
   ],
   providers: [
+    {
+      provide: ErrorHandler,
+      useClass: GlobalErrorHandler,
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,

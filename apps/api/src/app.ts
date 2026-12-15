@@ -7,6 +7,7 @@ import { config } from './configs/env.config';
 import { logger } from './configs/logger';
 import apiRouter from './routers';
 import seoRouter from './routers/seo.router';
+import { observabilityMiddleware } from './middlewares/observability.middleware';
 import { notFound, errorHandler } from './middlewares/error.middleware';
 
 const app: Express = express();
@@ -15,6 +16,9 @@ const app: Express = express();
 app.use(helmet({
   crossOriginResourcePolicy: false,
 }));
+
+// Correlation request IDs & HTTP telemetry
+app.use(observabilityMiddleware);
 
 // Request logging via Winston
 app.use(

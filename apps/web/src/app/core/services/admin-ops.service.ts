@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
-import { CatalogVerificationDTO, DashboardSummaryDTO } from '@mallcity/shared';
+import { CatalogVerificationDTO, DashboardSummaryDTO, OperationalMetricsDTO } from '@mallcity/shared';
 import { API_BASEURL, APIS } from '../../constant/app.constant';
 
 export interface VerifyEntityResponse {
@@ -26,6 +26,10 @@ export class AdminOpsService {
 
   getDashboardSummary(): Observable<DashboardSummaryDTO> {
     return this.http.get<DashboardSummaryDTO>(this.dashboardUrl);
+  }
+
+  getOperationalMetrics(): Observable<OperationalMetricsDTO> {
+    return this.http.get<OperationalMetricsDTO>(`${this.adminBase}/metrics`);
   }
 
   verifyEntity(

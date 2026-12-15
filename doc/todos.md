@@ -71,7 +71,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-061 | Playwright and CI | Q07 | Done |
 | MC-062 | Dashboard, hours and draft workflow | A19, A24–25 | Done |
 | MC-063 | Gurgaon verification and onboarding | P25 | Done |
-| MC-064 | Operations and analytics | Q05–06 | To do |
+| MC-064 | Operations and analytics | Q05–06 | Done |
 | MC-065 | Dining and cuisine | P22 | Done |
 | MC-066 | Sessions and authorization | P26, A01–02, Q09 | To do |
 | MC-067 | Server pagination adoption | A16, Q08 | Done |

@@ -31,6 +31,7 @@ import {
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { SeoService } from '../../../core/services/seo.service';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 import { ShopService } from '../../../core/services/shop.service';
 
 @Component({
@@ -42,6 +43,7 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private shopService = inject(ShopService);
+  private analytics = inject(AnalyticsService);
   private seo = inject(SeoService);
   private toastr = inject(ToastrService);
   private subs = new Subscription();
@@ -103,6 +105,12 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
           this.directionsUrl = detail.directionsUrl;
           this.loading = false;
           this.updateOutletSeo(detail);
+          this.analytics.trackEvent({
+            eventType: 'shop_view',
+            citySlug: normalizeSlug(detail.mall?.city || detail.shop.city || 'gurugram'),
+            entityType: 'Shop',
+            entityId: detail.shop.id || detail.shop._id,
+          });
         },
         error: (err) => {
           this.loading = false;

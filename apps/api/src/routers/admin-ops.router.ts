@@ -4,6 +4,7 @@ import { requireRole, verifyToken } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   getAdminDashboardSummary,
+  getOperationalMetrics,
   getVerificationReport,
   verifyEntityRecord,
 } from '../controllers/admin-ops.controller';
@@ -27,6 +28,13 @@ router.get(
   requireRole(USER_ROLES.ADMIN),
   validate(verificationReportSchema),
   getVerificationReport,
+);
+
+router.get(
+  '/metrics',
+  verifyToken,
+  requireRole(USER_ROLES.ADMIN),
+  getOperationalMetrics,
 );
 
 router.post(

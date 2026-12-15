@@ -96,5 +96,22 @@
         </button>
       </div>
     </div>
+
+    <!-- Operations & Analytics Card -->
+    <div class="metric-card p-3" *ngIf="opsMetrics">
+      <div class="card-head d-flex align-items-center justify-content-between mb-2">
+        <span class="metric-title">Operations &amp; Telemetry</span>
+        <strong class="metric-total">{{ opsMetrics.readiness | uppercase }}</strong>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="link-pill">DB: {{ opsMetrics.database }}</span>
+        <span class="link-pill">Requests: {{ opsMetrics.requests.total }}</span>
+        <span class="link-pill" [class.pill-warn]="opsMetrics.requests.status5xx > 0">
+          5xx: {{ opsMetrics.requests.status5xx }}
+        </span>
+        <span class="link-pill">p95: {{ opsMetrics.requests.p95LatencyMs }}ms</span>
+        <span class="link-pill">Events: {{ opsMetrics.analytics.totalEvents }}</span>
+      </div>
+    </div>
   </div>
 </div>

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { Subscription } from 'rxjs';
-import { DashboardSummaryDTO } from '@mallcity/shared';
+import { DashboardSummaryDTO, OperationalMetricsDTO } from '@mallcity/shared';
 import { AdminOpsService } from '../../../../core/services/admin-ops.service';
 import {
   addCityNameSuccess,
@@ -39,6 +39,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private subs = new Subscription();
 
   summary: DashboardSummaryDTO | null = null;
+  opsMetrics: OperationalMetricsDTO | null = null;
   loading = false;
   errorBanner: string | null = null;
 
@@ -88,6 +89,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.errorBanner = err.error?.message || 'Unable to load dashboard summary';
         this.loading = false;
+      },
+    });
+    this.adminOps.getOperationalMetrics().subscribe({
+      next: (metrics) => {
+        this.opsMetrics = metrics;
+      },
+      error: () => {
+        // Keep dashboard summary resilient even if optional metrics endpoint fails
       },
     });
   }
