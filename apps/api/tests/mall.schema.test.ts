@@ -398,9 +398,10 @@ describe('MC-017 Mall schema, floors, address, lifecycle, and overview service',
     // includeUnpublished exposes DRAFT mall.
     assert.equal((await listMalls({ city: 'Gurgaon', includeUnpublished: true })).length, 2);
 
-    // Overview returns derived activeShopCount (1 active, excluding 1 archived) + directionsUrl.
+    // Overview returns derived activeShopCount (1 active, excluding 1 archived) + floorCounts + directionsUrl.
     const overview = await getMallOverview('ambience-mall');
     assert.equal(overview.activeShopCount, 1);
+    assert.ok(overview.floorCounts && typeof overview.floorCounts === 'object');
     assert.equal(
       overview.directionsUrl,
       'https://www.google.com/maps/dir/?api=1&destination=28.5048,77.0972',

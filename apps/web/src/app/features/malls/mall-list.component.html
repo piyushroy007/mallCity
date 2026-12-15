@@ -152,16 +152,26 @@
           </span>
         </div>
 
-        <div actions class="w-100 d-flex align-items-center justify-content-between">
-          <button
-            mat-flat-button
-            color="primary"
-            class="view-details-btn"
-            (click)="navigateToShops(mall)"
-          >
-            <span>Explore Stores</span>
-            <mat-icon class="ms-1">arrow_forward</mat-icon>
-          </button>
+        <div actions class="w-100 d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button
+              mat-flat-button
+              color="primary"
+              class="view-details-btn"
+              (click)="navigateToShops(mall)"
+            >
+              <span>Explore Stores</span>
+              <mat-icon class="ms-1">arrow_forward</mat-icon>
+            </button>
+            <button
+              type="button"
+              mat-stroked-button
+              color="primary"
+              (click)="navigateToOverview(mall)"
+            >
+              <span>Overview</span>
+            </button>
+          </div>
 
           <div class="action-icons">
             <button mat-icon-button color="warn" (click)="toggleLike(mall)" title="Like">

@@ -11,6 +11,7 @@ import {
   AuthResponseDTO,
   BrandDTO,
   buildDefaultFloors,
+  buildGoogleMapsDirectionsUrl,
   CategoryDTO,
   CityDTO,
   DashboardSummaryDTO,
@@ -474,6 +475,72 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     }
 
     const mallItemMatch = pathname.match(/^\/api\/v1\/malls?\/([^/]+)$/);
+    if (mallItemMatch && method === 'GET') {
+      const identifier = decodeURIComponent(mallItemMatch[1]);
+      const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
+      const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+      const atParam = reqUrl.searchParams.get('at');
+      const evalNow = atParam ? new Date(atParam) : new Date();
+
+      const found = state.malls.find((m) => {
+        const matchesIdOrSlug =
+          (m.id || m._id) === identifier ||
+          (m.slug || '').toLowerCase() === identifier.toLowerCase();
+        if (!matchesIdOrSlug) return false;
+        if (cityParam && m.city.toLowerCase() !== cityParam) return false;
+        return true;
+      });
+      if (!found) {
+        return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+      }
+      const parentCity = state.cities.find(
+        (c) => (c.id || c._id) === found.cityId || c.name.toLowerCase() === found.city.toLowerCase(),
+      );
+      if (!includeUnpublished) {
+        if (parentCity?.isActive === false) {
+          return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+        }
+        const st = found.status || 'ACTIVE';
+        if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') {
+          return route.fulfill({ status: 404, json: { message: 'Mall not found' } });
+        }
+      }
+
+      const activeMallShops = state.shops.filter((s) => {
+        if (s.mallId !== (found.id || found._id)) return false;
+        const st = s.status || 'ACTIVE';
+        return st === 'ACTIVE' || st === 'TEMPORARILY_CLOSED';
+      });
+      const floorCounts: Record<string, number> = {};
+      for (const s of activeMallShops) {
+        const codes = s.floorCodes?.length
+          ? Array.from(new Set(s.floorCodes.map(normalizeFloorCode)))
+          : s.floorNo
+            ? [normalizeFloorCode(s.floorNo)]
+            : [];
+        for (const c of codes) {
+          floorCounts[c] = (floorCounts[c] ?? 0) + 1;
+        }
+      }
+      const openingStatus = evaluateOpeningStatus({
+        now: evalNow,
+        timezone: parentCity?.timezone,
+        entityStatus: found.status,
+        closureReason: found.closureReason,
+        mallWeeklyHours: found.openingHours,
+        mallExceptions: found.exceptions,
+      });
+      const directionsUrl = buildGoogleMapsDirectionsUrl(found.location) ?? found.directionsUrl;
+      return route.fulfill({
+        json: {
+          ...found,
+          activeShopCount: activeMallShops.length,
+          floorCounts,
+          openingStatus,
+          ...(directionsUrl ? { directionsUrl } : {}),
+        },
+      });
+    }
     if (mallItemMatch && (method === 'PUT' || method === 'PATCH')) {
       const mallId = mallItemMatch[1];
       const fields = parseRequestFields(route.request()) as unknown as Record<string, unknown>;

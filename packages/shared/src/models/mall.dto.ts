@@ -65,6 +65,8 @@ export interface MallDTO {
   openingStatus?: OpeningStatusDTO;
   /** Derived active shop count returned on overview/list reads. */
   activeShopCount?: number;
+  /** Derived per-floor active shop counts keyed by uppercase floorCode. */
+  floorCounts?: Record<string, number>;
   /** Derived Google Maps directions URL using verified lat,lng coordinates. */
   directionsUrl?: string;
   createdAt?: string | Date;

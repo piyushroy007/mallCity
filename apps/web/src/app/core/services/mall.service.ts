@@ -63,10 +63,16 @@ export class MallService {
     return this.http.get<PagedResponseDTO<MallDTO>>(this.baseUrl, { params });
   }
 
-  getMallOverview(mallId: string, includeUnpublished = false): Observable<MallDTO> {
+  getMallOverview(
+    mallId: string,
+    options: { includeUnpublished?: boolean; city?: string } = {},
+  ): Observable<MallDTO> {
     let params = new HttpParams();
-    if (includeUnpublished) {
+    if (options.includeUnpublished) {
       params = params.set('includeUnpublished', 'true');
+    }
+    if (options.city) {
+      params = params.set('city', options.city);
     }
     return this.http.get<MallDTO>(`${this.baseUrl}/${mallId}`, { params });
   }

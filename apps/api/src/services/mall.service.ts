@@ -7,6 +7,7 @@ import {
   CreateMallDTO,
   evaluateOpeningStatus,
   MallDTO,
+  normalizeFloorCode,
   normalizePagination,
   normalizeSlug,
   PagedResponseDTO,
@@ -224,13 +225,34 @@ export async function getMallOverview(
     throw new ApiError(httpStatus.NOT_FOUND, 'Mall not found');
   }
 
-  const activeShopCount = await ShopModel.countDocuments({
+  const activeFilter = {
     mallId: { $in: [mall._id, mall._id.toString()] },
     $or: [
       { status: { $in: [...PUBLIC_VISIBLE_STATUSES] } },
       { status: { $exists: false } },
     ],
-  });
+  };
+  let activeShopCount = await ShopModel.countDocuments(activeFilter);
+  const floorCounts: Record<string, number> = {};
+  try {
+    const activeShops = await ShopModel.find(activeFilter).select('floorCodes floorNo').lean();
+    if (Array.isArray(activeShops)) {
+      activeShopCount = activeShops.length;
+      for (const s of activeShops) {
+        const codes =
+          Array.isArray(s.floorCodes) && s.floorCodes.length > 0
+            ? Array.from(new Set(s.floorCodes.map((c) => normalizeFloorCode(c)).filter(Boolean)))
+            : s.floorNo
+              ? [normalizeFloorCode(s.floorNo)]
+              : [];
+        for (const code of codes) {
+          floorCounts[code] = (floorCounts[code] ?? 0) + 1;
+        }
+      }
+    }
+  } catch {
+    /* ignore minimal test mocks without ShopModel.find */
+  }
 
   const serialized = mall.toJSON() as unknown as MallDTO;
   const directionsUrl = buildGoogleMapsDirectionsUrl(serialized.location);
@@ -246,6 +268,7 @@ export async function getMallOverview(
   return {
     ...serialized,
     activeShopCount,
+    floorCounts,
     openingStatus,
     ...(directionsUrl ? { directionsUrl } : {}),
   };

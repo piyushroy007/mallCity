@@ -1,0 +1,217 @@
+<div class="mall-overview-page">
+  <div class="container-fluid content-container py-4">
+    <div class="top-nav-row mb-3">
+      <a
+        routerLink="/malls"
+        [queryParams]="mall?.city ? { city: mall?.city } : null"
+        class="back-link"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Malls</span>
+      </a>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <mat-spinner diameter="48" class="mx-auto"></mat-spinner>
+      <p class="mt-3 text-muted">Loading mall overview...</p>
+    </div>
+
+    <div *ngIf="!loading && notFound" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">store_mall_directory</mat-icon>
+      <h2>Mall not found</h2>
+      <p class="text-muted">This mall may be unavailable, draft, or archived.</p>
+      <button mat-flat-button color="primary" routerLink="/malls">Browse City Malls</button>
+    </div>
+
+    <div *ngIf="!loading && errorBanner" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">cloud_off</mat-icon>
+      <h2>Unable to load mall</h2>
+      <p class="text-muted">{{ errorBanner }}</p>
+      <button mat-flat-button color="primary" (click)="loadOverview()">Retry</button>
+    </div>
+
+    <ng-container *ngIf="!loading && mall">
+      <!-- Overview Hero Banner -->
+      <section class="overview-hero glass-panel mb-4">
+        <div class="hero-media">
+          <img
+            [src]="mall.mallImg || 'assets/images/m1.jpg'"
+            [alt]="mall.name"
+            (error)="onImageError($event)"
+          />
+        </div>
+        <div class="hero-details">
+          <div class="status-badges mb-2">
+            <span
+              class="pill"
+              [class.pill-open]="mall.openingStatus?.status === 'OPEN'"
+              [class.pill-closed]="mall.openingStatus?.status === 'CLOSED' || mall.openingStatus?.status === 'TEMPORARILY_CLOSED'"
+            >
+              {{ openStatusLabel() }}
+            </span>
+            <span class="pill">{{ mall.activeShopCount ?? 0 }} active outlets</span>
+            <span class="pill">{{ mall.noOffloor }} floors</span>
+            <span class="pill">{{ mall.city }}</span>
+          </div>
+
+          <h1>{{ mall.name }}</h1>
+          <p class="mall-address">
+            <mat-icon>place</mat-icon>
+            <span>{{ formattedAddress() }}</span>
+          </p>
+          <p class="mall-description">{{ mall.description }}</p>
+
+          <div class="closure-banner mb-3" *ngIf="mall.status === 'TEMPORARILY_CLOSED'">
+            <strong>Temporarily closed</strong>
+            <span *ngIf="mall.closureReason"> · {{ mall.closureReason }}</span>
+            <span *ngIf="mall.reopenAt"> · Reopens {{ mall.reopenAt | date: 'mediumDate' }}</span>
+          </div>
+
+          <div class="hero-actions d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              mat-flat-button
+              color="primary"
+              (click)="navigateToFloor()"
+            >
+              <span>Browse All Stores</span>
+              <mat-icon class="ms-1">arrow_forward</mat-icon>
+            </button>
+            <a
+              *ngIf="mall.contact?.phone"
+              mat-stroked-button
+              [href]="'tel:' + mall.contact?.phone"
+            >
+              <mat-icon class="me-1">call</mat-icon>
+              <span>{{ mall.contact?.phone }}</span>
+            </a>
+            <a
+              *ngIf="mall.website || mall.contact?.website"
+              mat-stroked-button
+              [href]="mall.website || mall.contact?.website"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">language</mat-icon>
+              <span>Website</span>
+            </a>
+            <a
+              *ngIf="mall.directionsUrl"
+              mat-stroked-button
+              [href]="mall.directionsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">directions</mat-icon>
+              <span>Directions</span>
+            </a>
+            <button type="button" mat-stroked-button (click)="shareOverview()">
+              <mat-icon class="me-1">share</mat-icon>
+              <span>Share</span>
+            </button>
+          </div>
+
+          <div class="facilities-row mt-3" *ngIf="mall.facilities?.length">
+            <span *ngFor="let fac of mall.facilities" class="facility-chip">{{ fac }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ordered Floor Levels + Weekly Hours -->
+      <div class="overview-grid mb-4">
+        <section id="mall-floors" class="glass-panel p-4">
+          <div class="section-header mb-3">
+            <h2>Floors & Levels ({{ orderedFloors.length }})</h2>
+            <span class="text-muted small">Click a level to view its stores</span>
+          </div>
+          <div class="floor-cards">
+            <button
+              type="button"
+              class="floor-card"
+              *ngFor="let floor of orderedFloors"
+              (click)="navigateToFloor(floor.code)"
+            >
+              <span class="floor-code">{{ floor.code }}</span>
+              <span class="floor-name">{{ floor.name }}</span>
+              <span class="floor-count">
+                {{ floorOutletCount(floor.code) }}
+                {{ floorOutletCount(floor.code) === 1 ? 'outlet' : 'outlets' }}
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section id="mall-hours" class="glass-panel p-4">
+          <div class="section-header mb-3">
+            <h2>Opening Hours</h2>
+            <span class="small text-muted" *ngIf="mall.openingStatus?.label">
+              {{ mall.openingStatus?.label }}
+            </span>
+          </div>
+          <p class="text-muted" *ngIf="!mall.openingHours?.length">
+            Weekly schedule has not been verified yet.
+          </p>
+          <ul class="hours-list" *ngIf="mall.openingHours?.length">
+            <li *ngFor="let day of mall.openingHours">
+              <strong>{{ day.day }}</strong>
+              <span>{{ formatIntervals(day) }}</span>
+            </li>
+          </ul>
+          <div class="exceptions-block mt-3" *ngIf="mall.exceptions?.length">
+            <h3>Upcoming Holiday / Special Hours</h3>
+            <ul class="exceptions-list">
+              <li *ngFor="let ex of mall.exceptions">
+                <strong>{{ ex.date }}</strong> · {{ formatException(ex) }}
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- In-Mall Directory Preview -->
+      <section id="mall-directory" class="glass-panel p-4">
+        <div class="section-header mb-3">
+          <h2>Directory inside {{ mall.name }} ({{ totalOutlets }})</h2>
+          <button type="button" mat-stroked-button color="primary" (click)="navigateToFloor()">
+            Open Full Filter View
+          </button>
+        </div>
+
+        <p class="text-muted" *ngIf="outlets.length === 0">
+          No published outlets recorded inside this mall yet.
+        </p>
+
+        <div class="outlet-list" *ngIf="outlets.length > 0">
+          <div class="outlet-row" *ngFor="let shop of outlets">
+            <div class="outlet-main">
+              <strong>{{ shop.name }}</strong>
+              <span class="outlet-sub">
+                {{ shop.floorCodes?.join(', ') || shop.floorNo }}
+                <ng-container *ngIf="shop.shopNumber"> · Unit {{ shop.shopNumber }}</ng-container>
+                <ng-container *ngIf="shop.shopType"> · {{ shop.shopType }}</ng-container>
+              </span>
+              <span class="outlet-contact" *ngIf="shop.contactNumber || shop.contact?.phone">
+                <mat-icon>call</mat-icon>
+                <span>{{ shop.contact?.phone || shop.contactNumber }}</span>
+              </span>
+            </div>
+            <div class="outlet-status">
+              <span class="pill" *ngIf="shop.status === 'TEMPORARILY_CLOSED'">Temporarily closed</span>
+            </div>
+          </div>
+        </div>
+
+        <mat-paginator
+          *ngIf="totalOutlets > limit"
+          [length]="totalOutlets"
+          [pageIndex]="page - 1"
+          [pageSize]="limit"
+          [pageSizeOptions]="[6, 12, 24]"
+          (page)="onPageChange($event)"
+          aria-label="Mall directory preview pagination"
+          class="mt-3"
+        ></mat-paginator>
+      </section>
+    </ng-container>
+  </div>
+</div>

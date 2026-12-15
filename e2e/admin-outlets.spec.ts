@@ -31,13 +31,19 @@ test.describe('MC-029 Admin Outlet Management (E2E-A11 to A13, A15, A26)', () =>
 
       // E2E-A11 + A26: Create Timberland Express spanning G + L1 with Footwear (MEN, WOMEN) & Clothing (KIDS)
       await page.locator('input#shopImgUpload').setInputFiles(tmpImg);
-      await page.locator('app-stores mat-select[formcontrolname="city"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="city"]') })
+        .click();
       await page.locator('mat-option', { hasText: 'Gurugram' }).click();
 
-      await page.locator('app-stores mat-select[formcontrolname="mallId"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="mallId"]') })
+        .click();
       await page.locator('mat-option', { hasText: 'Ambience Mall' }).click();
 
-      await page.locator('app-stores mat-select[formcontrolname="floorCodes"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="floorCodes"]') })
+        .click();
       await page.getByRole('option', { name: 'G · Ground Floor', exact: true }).click();
       await page.getByRole('option', { name: 'L1 · First Floor', exact: true }).click();
       await page.keyboard.press('Escape');
@@ -49,14 +55,14 @@ test.describe('MC-029 Admin Outlet Management (E2E-A11 to A13, A15, A26)', () =>
       await page.locator('app-stores textarea[formcontrolname="description"]').fill('Outdoor footwear and apparel flagship');
 
       // Offering 1: Footwear + MEN + WOMEN
-      await page.locator('.offering-row').nth(0).locator('mat-select').click({ force: true });
+      await page.locator('.offering-row').nth(0).locator('mat-form-field').first().click();
       await page.locator('mat-option', { hasText: 'Footwear' }).click();
       await page.locator('.offering-row').nth(0).getByRole('checkbox', { name: 'MEN', exact: true }).click();
       await page.locator('.offering-row').nth(0).getByRole('checkbox', { name: 'WOMEN', exact: true }).click();
 
       // Offering 2: Clothing + KIDS
       await page.locator('button.add-offering-btn').click();
-      await page.locator('.offering-row').nth(1).locator('mat-select').click({ force: true });
+      await page.locator('.offering-row').nth(1).locator('mat-form-field').first().click();
       await page.locator('mat-option', { hasText: 'Clothing' }).click();
       await page.locator('.offering-row').nth(1).getByRole('checkbox', { name: 'KIDS', exact: true }).click();
 
@@ -79,10 +85,14 @@ test.describe('MC-029 Admin Outlet Management (E2E-A11 to A13, A15, A26)', () =>
       await page.locator('button[aria-label="Edit outlet Timberland Express"]').click();
       await expect(page.locator('app-stores input[formcontrolname="shopNumber"]')).toHaveValue('G-18');
 
-      await page.locator('app-stores mat-select[formcontrolname="mallId"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="mallId"]') })
+        .click();
       await page.locator('mat-option', { hasText: 'MGF Metropolitan' }).click();
 
-      await page.locator('app-stores mat-select[formcontrolname="floorCodes"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="floorCodes"]') })
+        .click();
       await page.getByRole('option', { name: 'G · Ground Floor', exact: true }).click();
       await page.getByRole('option', { name: 'L1 · First Floor', exact: true }).click();
       await page.getByRole('option', { name: 'L2 · Second Floor', exact: true }).click();

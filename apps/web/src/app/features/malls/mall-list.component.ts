@@ -121,6 +121,13 @@ export class MallListComponent implements OnInit {
     });
   }
 
+  navigateToOverview(mall: MallDTO): void {
+    this.history.recordMallView(mall);
+    this.router.navigate(['/malls', mall.slug || mall.id || mall._id], {
+      ...(mall.city ? { queryParams: { city: mall.city } } : {}),
+    });
+  }
+
   formatAddress(mall: MallDTO): string {
     if (mall.addressDetails?.street) {
       return formatAddressSummary(mall.addressDetails) || mall.address;
