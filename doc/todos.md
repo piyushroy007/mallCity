@@ -173,7 +173,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-009 · Synchronize architecture documentation
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — [architecture.md](architecture.md) references `app.routes.ts` and `app/store`. The current paths are `app-routing.module.ts` and `app/shared/store`.
 

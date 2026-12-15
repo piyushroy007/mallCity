@@ -462,3 +462,11 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Added `packages/shared/src/utils/seo.utils.ts`, `apps/api/src/{services,controllers,routers}/seo.*.ts`, `apps/api/tests/seo.test.ts`, `apps/web/src/app/core/services/seo.service.ts`, `apps/web/src/app/shared/components/breadcrumbs/*`, `apps/web/src/app/features/canonical/*`, and `e2e/seo.spec.ts`; updated `packages/shared/src/index.ts`, `apps/api/src/app.ts`, `apps/web/src/app/{app-routing.module.ts,shared/shared.module.ts,features/{home,malls,shops,brands,search,auth,admin}/**}`, and `doc/{todos,requirements,memory}.md`.
 - **Verification:** `npm --workspace=@mallcity/shared run build`, `npm run test:web` (4/4 pass), `npm run test:api` (50/50 across 21 suites including `MC-044` SSR/HTTP/sitemap tests), `npm run build` (`build:api` + `build:web`), `npm run test:e2e` (43/43 Playwright Chrome specs passing including `e2e/seo.spec.ts`), 0 component literal hex/rgb colors, and 0 explicit TypeScript `any`.
 - **Blockers & next step:** Next: `MC-009` (Synchronize architecture documentation), followed by Release Phase 5 (`MC-064`, `MC-066`, `MC-007`).
+
+## 2026-12-15 — MC-009 · Synchronize Architecture Documentation
+
+- **Phase & status:** Documentation synchronization (`MC-009` Done).
+- **Decisions:** Rewrote `doc/architecture.md` against the current codebase so the monorepo directory map (`packages/shared`, `apps/api`, `apps/web`, `e2e`, `.github/workflows/ci.yml`), Angular lazy routes + `canonicalRouteMatcher`, Express `/api/v1/*` + SEO SSR router, step-by-step city selection trace (Angular -> NgRx -> `CityService`/`MallService` -> Express -> `CityModel`/`MallModel` -> MongoDB), RBAC/validation/theme/ad-slot standards, and Release Phase 5 storage/deployment notes match actual source files with zero broken path references.
+- **Changes:** Updated `doc/architecture.md`, `doc/todos.md` (`MC-009` Done), and `doc/memory.md`.
+- **Verification:** Verified all referenced source paths in `doc/architecture.md` exist on disk; `npm run test:web` (4/4), `npm run test:api` (50/50), and `npm run build` remain green (doc-only update).
+- **Blockers & next step:** Next: Release Phase 5 (`MC-064` Operations and analytics, `MC-066` Sessions and authorization, `MC-007` Image object storage).

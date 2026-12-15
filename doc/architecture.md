@@ -2,113 +2,141 @@
 
 ## 1. Monorepo Structure
 
-MallCity is structured as a unified monorepo using npm workspaces:
+MallCity uses an npm workspaces monorepo with a shared TypeScript contracts package, an Express + Mongoose API, a lazy-loaded Angular + NgRx frontend, and Playwright E2E coverage:
 
-```
+```text
 mallCity/
-├── doc/                             # Guides, decisions, task tracker and standards
-├── package.json                     # Monorepo root workspaces and build scripts
-├── tsconfig.base.json               # Root TypeScript configuration
+├── .github/workflows/ci.yml             # Live CI (MongoDB 7, seed:gurgaon, API + Angular SPA, Playwright)
+├── doc/                                 # Architecture, requirements, schema, API, E2E specs, decisions, todos
+├── e2e/                                 # Playwright specs, fixtures (mock-api.ts, catalog-fixtures.ts), serve-web.mjs
+├── package.json                         # Root workspace scripts (build, test:api, test:web, test:e2e)
+├── playwright.config.ts                 # Playwright test runner configuration
+├── tsconfig.base.json                   # Shared compiler baseline
+│
+├── packages/
+│   └── shared/                          # @mallcity/shared DTOs, domain constants, and pure helpers
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── src/
+│           ├── auth/                    # auth.dto.ts, roles.ts (USER_ROLES: 'admin' | 'user')
+│           ├── models/                  # api, admin, brand, catalog.types, category, city, geo, hours, mall, search, shop
+│           ├── utils/                   # category, city, hours, intent-search, mall, pagination, seo, slug utilities
+│           └── index.ts
 │
 ├── apps/
-│   ├── api/                         # Backend (TypeScript + Express + Mongoose)
+│   ├── api/                             # @mallcity/api (TypeScript + Express + Mongoose)
 │   │   ├── package.json
 │   │   ├── tsconfig.json
+│   │   ├── tsconfig.test.json
 │   │   ├── .env.example
-│   │   ├── src/
-│   │   │   ├── configs/             # Database connection, env validation, Winston logger
-│   │   │   ├── models/              # Mongoose models: User, City, Mall, Shop
-│   │   │   ├── controllers/         # Typed request controllers
-│   │   │   ├── routers/             # Express routes (/city, /mall, /shop, /auth, /logs, /health)
-│   │   │   ├── middlewares/         # verifyToken, requireRole, errorHandler, validate
-│   │   │   ├── utils/               # Shared API helpers
-│   │   │   ├── validators/          # Validation schemas
-│   │   │   ├── scripts/             # Index sync, index restore, admin seeder
-│   │   │   ├── app.ts               # Express configuration, CORS, Helmet, Morgan
-│   │   │   └── server.ts            # Entrypoint, HTTP server listener
-│   │   └── uploads/                 # Stored images for malls and shops
+│   │   ├── uploads/                     # Local Multer media directory (mall/ and shop/)
+│   │   ├── tests/                       # Node test suites covering models, services, SEO SSR, validation, auth
+│   │   └── src/
+│   │       ├── configs/                 # database.config.ts, env.config.ts, logger.ts
+│   │       ├── controllers/             # admin-ops, audit-log, auth, brand, category, city, health, import, log, mall, search, seo, shop
+│   │       ├── fixtures/                # gurgaon.fixtures.ts (realistic catalog seed payload)
+│   │       ├── middlewares/             # auth.middleware.ts, error.middleware.ts, upload.middleware.ts, validate.middleware.ts
+│   │       ├── models/                  # audit-log, brand, category, city, common.schemas, mall, shop, user, index.ts
+│   │       ├── routers/                 # index.ts (/api/v1/*) + seo.router.ts (/robots.txt, /sitemap.xml, SSR HTML)
+│   │       ├── scripts/                 # migrate-relationships.ts, seed-admin.ts, seed-gurgaon.ts, sync-indexes.ts
+│   │       ├── services/                # audit-log, auth, brand, catalog-relationship, category, city, dashboard, import, log, mall, relationship-migration, search, seo, shop, verification
+│   │       ├── utils/                   # ApiError.ts, catchAsync.ts
+│   │       ├── validators/              # Joi schemas matching each API module + common.validator.ts
+│   │       ├── app.ts                   # Express middleware stack, /api mount, SEO/SSR fallback, JSON health root
+│   │       └── server.ts                # Process bootstrap & HTTP listener
 │   │
-│   └── web/                         # Frontend (Angular + NgRx + Angular Material)
+│   └── web/                             # @mallcity/web (Angular + NgRx + Angular Material)
 │       ├── package.json
 │       ├── angular.json
 │       ├── tsconfig.json
+│       ├── scripts/run-tests.mjs        # Store/unit test runner (npm run test:web)
 │       └── src/
-│           ├── app/
-│           │   ├── core/            # Auth services, guards (AuthGuard, RoleGuard), interceptors
-│           │   ├── shared/          # Header, Footer, Reusable Card, Directives
-│           │   │   └── store/           # NgRx store: Actions, Reducers, Effects, Selectors
-│           │   ├── features/
-│           │   │   ├── home/        # Landing & city selector
-│           │   │   ├── malls/       # Mall catalog
-│           │   │   ├── shops/       # Shop directory with Floor & Category filtering
-│           │   │   ├── auth/        # Login & Signup dual interface
-│           │   │   └── admin/       # Admin console (Create and edit cities, Add Mall, Add Shop)
-│           │   ├── app.component.ts
-│           │   └── app-routing.module.ts
-│           └── assets/              # Icons, city dataset, mock images
-│
-└── packages/
-    └── shared/                      # Common TypeScript interfaces & DTOs
-        ├── package.json
-        ├── tsconfig.json
-        └── src/
-            ├── models/              # CityDTO, MallDTO, ShopDTO
-            ├── auth/                # UserDTO, JwtPayload, UserRole ('admin' | 'user')
-            └── index.ts
+│           ├── _theme.scss              # Central CSS custom properties & light/dark Material themes
+│           ├── _breakpoints.scss        # Shared responsive breakpoint mixins
+│           ├── styles.scss              # Global stylesheet importing theme tokens
+│           ├── assets/                  # Images and reference datasets
+│           └── app/
+│               ├── constant/app.constant.ts
+│               ├── core/
+│               │   ├── guards/          # auth.guard.ts, role.guard.ts
+│               │   ├── interceptors/    # auth.interceptor.ts
+│               │   └── services/        # ad-slot-config, admin-ops, audit-log, auth, brand, category, city, import, logger, mall, recent-history, search, seo, shop
+│               ├── shared/
+│               │   ├── components/      # ad-slot, breadcrumbs, card, footer, header
+│               │   ├── directives/      # highlights-color, repeatitems
+│               │   ├── store/           # Separate city/, mall/, shop/ NgRx feature slices + logger meta-reducer + entity.utils.ts
+│               │   └── shared.module.ts
+│               ├── features/
+│               │   ├── home/            # Eager landing view, city alias autocomplete, category chips, intent search entry
+│               │   ├── malls/           # Lazy MallsModule: /malls + /malls/:slugOrId overview
+│               │   ├── shops/           # Lazy ShopsModule: /shops, /dining, + /shops/:slugOrId detail
+│               │   ├── brands/          # Lazy BrandsModule: /brands + /brands/:brandSlug
+│               │   ├── search/          # Lazy SearchModule: /search shopping-intent ranked mall finder
+│               │   ├── canonical/       # Lazy CanonicalModule: SEO-friendly city/mall/outlet/category/brand URLs
+│               │   ├── auth/            # Lazy AuthModule: /login & signup
+│               │   └── admin/           # Lazy AdminModule: dashboard, cities, malls, floors, categories, brands, stores, import, hours-editor, activity
+│               ├── app.component.ts
+│               ├── app-routing.module.ts
+│               └── Material.Module.ts
 ```
 
-## 2. High-Level Data Flow
+## 2. Routing Architecture
 
-```
-[ Angular Frontend (apps/web) ]
-              │
-              │  HTTP requests with bearer tokens for protected routes
-              ▼
-[ Express REST API (apps/api) ]
-              │
-              ├─► Helmet & CORS Middlewares
-              ├─► Morgan / Winston HTTP Logger
-              ├─► Auth Middleware (JWT validation + Role verification)
-              ├─► Request validation where configured
-              ├─► Controller Logic
-              │
-              ▼
-[ Mongoose ODM / Models ]
-              │
-              ▼
-[ MongoDB Database ]
-```
+### Frontend (`apps/web/src/app/app-routing.module.ts`)
 
-## 3. Security Architecture (RBAC)
+- `/` — Eager `HomeComponent` so initial script load stays minimal without pulling admin, shop, or search bundles.
+- `/malls`, `/malls/:slugOrId` — Lazy `MallsModule` (`apps/web/src/app/features/malls/malls.module.ts`).
+- `/shops`, `/shops/:slugOrId`, `/dining` — Lazy `ShopsModule` (`apps/web/src/app/features/shops/shops.module.ts`); `/dining` presets `food-and-beverages`.
+- `/brands`, `/brands/:brandSlug` — Lazy `BrandsModule` (`apps/web/src/app/features/brands/brands.module.ts`).
+- `/search` — Lazy `SearchModule` (`apps/web/src/app/features/search/search.module.ts`).
+- `/login` — Lazy `AuthModule` (`apps/web/src/app/features/auth/auth.module.ts`).
+- `/admin` — Lazy `AdminModule` (`apps/web/src/app/features/admin/admin.module.ts`) guarded by both `canMatch` and `canActivate` (`AuthGuard`, `RoleGuard`).
+- Legacy aliases: `/core/mallslist` -> `/malls`, `/core/shopslist` -> `/shops`, `/auth` -> `/login`.
+- Canonical SEO routes (`canonicalRouteMatcher` -> lazy `CanonicalModule`): `/:citySlug/malls`, `/:citySlug/:mallSlug`, `/:citySlug/:mallSlug/:shopSlug`, `/:citySlug/:categorySlug`, `/:citySlug/brands/:brandSlug`, and `/:country/:state/:citySlug` for disambiguated city names. Single-segment unknown routes fall through to `{ path: '**', redirectTo: '' }`.
 
-* **Roles**: `'admin'` and `'user'`.
-* **Token Payload**: Contains `userId`, `email`, and `role`.
-* **Backend Enforcement**:
-  * Read endpoints (`GET /api/v1/city`, `GET /api/v1/mall`, `GET /api/v1/shop`) are public.
-  * Catalog writes (city creation and updates, mall and shop creation) require `verifyToken` AND `requireRole('admin')`.
-* **Frontend Enforcement**:
-  * `AuthGuard`: Checks token presence and validity.
-  * `RoleGuard`: Validates `user.role === 'admin'`. Unauthorized users are blocked from `/admin`.
-  * Navigation items (e.g., Admin panel entry) conditionally render based on user authentication state and role.
+### Backend (`apps/api/src/routers/index.ts` & `apps/api/src/routers/seo.router.ts`)
 
-## 4. Feature boundaries and scaling
+- Versioned REST API mounted at `/api/v1`:
+  - `/auth` (`auth.router.ts`)
+  - `/city` & `/cities` (`city.router.ts`)
+  - `/mall` & `/malls` (`mall.router.ts`)
+  - `/shop` & `/shops` (`shop.router.ts`)
+  - `/categories` & `/category` (`category.router.ts`)
+  - `/brands` & `/brand` (`brand.router.ts`)
+  - `/admin` (`admin-ops.router.ts` — dashboard summary and verification metadata updates)
+  - `/imports` (`import.router.ts` — CSV/XLSX template, dry-run preview, idempotent commit)
+  - `/audit-logs` (`audit-log.router.ts`)
+  - `/search` (`search.router.ts` — unified natural-language shopping-intent search)
+  - `/logs` & `/health` (`log.router.ts`, `health.controller.ts`)
+- SEO/SSR layer (`seo.router.ts` -> `seo.controller.ts` -> `seo.service.ts`) mounted on `/`:
+  - Serves `/robots.txt` and live `/sitemap.xml` (omitting drafts, archived/closed entities, and empty city/category/brand routes).
+  - Emits `301` redirects for city/legacy aliases (`/gurgaon/*` -> `/gurugram/*`, `/core/mallslist` -> `/malls`, `/core/shopslist` -> `/shops`, `/auth` -> `/login`), `410 Gone` for archived/permanently closed entities, `404` for drafts/missing routes, and complete JS-disabled HTML with `<link rel="canonical">`, `BreadcrumbList`, and `ShoppingCenter`/`Store`/`Restaurant` JSON-LD while passing non-HTML `GET /` requests through to the JSON health endpoint.
 
-Angular groups screens by feature. Keep HTTP services, guards and interceptors in `core/`. Put reusable components and directives in `shared/`, alongside the current NgRx store.
+## 3. Request Flow & City Selection Trace
 
-When a visitor selects a city, the home screen opens `/malls?city=…`. The mall list dispatches `getMallList`. An NgRx effect calls `MallService`, which requests `GET /api/v1/mall?city=…`. The controller queries MongoDB through Mongoose. The success action updates the store and the list renders the result through `selectMalls`.
+To trace a visitor selecting a city end to end across Angular, Express, and MongoDB:
 
-Express mounts versioned routes under `/api/v1`. The API reads environment settings through `configs/env.config.ts`. Angular uses its environment configuration for the API base URL.
+1. **Initial City Load (`HomeComponent` -> MongoDB):**
+   - `apps/web/src/app/features/home/home.component.ts` dispatches `getCityList()` (`apps/web/src/app/shared/store/city/city.actions.ts`).
+   - `CityEffects` (`apps/web/src/app/shared/store/city/city.effects.ts`) invokes `CityService.getAllCities()` (`apps/web/src/app/core/services/city.service.ts`), calling `GET /api/v1/city`.
+   - Express routes through `apps/api/src/app.ts` -> `apps/api/src/routers/index.ts` -> `apps/api/src/routers/city.router.ts` -> `validate(cityListQuerySchema)` -> `apps/api/src/controllers/city.controller.ts` -> `listCities()` (`apps/api/src/services/city.service.ts`) -> `CityModel.find(...)` (`apps/api/src/models/city.model.ts`).
+   - Returned `CityDTO[]` updates the isolated `city` NgRx slice (`city.reducer.ts` / `city.selectors.ts`), populating autocomplete aliases (`Gurgaon` -> `Gurugram`, `Bangalore` -> `Bengaluru`) and duplicate city disambiguation.
+2. **Navigating to City Malls (`/malls?city=...` or `/gurugram/malls`):**
+   - Selecting a city routes to `/malls?city=<name>` (`MallListComponent`, `apps/web/src/app/features/malls/mall-list.component.ts`) or `/:citySlug/malls` (`CanonicalPageComponent`, `apps/web/src/app/features/canonical/canonical.component.ts`).
+   - `MallListComponent` dispatches `getPagedMalls({ filters })` (`apps/web/src/app/shared/store/mall/mall.actions.ts`).
+   - `MallEffects` (`mall.effects.ts`) calls `MallService.getMallsPaged()` (`apps/web/src/app/core/services/mall.service.ts`), requesting `GET /api/v1/mall?city=...&page=1&limit=12`.
+   - `mall.router.ts` validates query bounds via `validate(mallListQuerySchema)` (`apps/api/src/validators/mall.validator.ts`) and delegates to `mall.controller.ts` -> `listMallsPaged()` (`apps/api/src/services/mall.service.ts`).
+   - `mall.service.ts` resolves the canonical city key via `resolveCityReference()` (`apps/api/src/services/catalog-relationship.service.ts`), filters to `PUBLIC_VISIBLE_STATUSES` (`ACTIVE`, `TEMPORARILY_CLOSED`), computes active outlet counts and live opening status (`evaluateOpeningStatus` in `packages/shared/src/utils/hours.utils.ts`), applies deterministic `{ name: 1, _id: 1 }` sorting, and returns `PagedResponseDTO<MallDTO>` (`{ items, meta }`).
+   - `mall.reducer.ts` updates `selectPagedMalls` and `selectPagedMallsMeta` without disturbing sibling `city` or `shop` slices.
 
-The [task tracker](todos.md) covers these proposed changes.
+## 4. Security, Validation, and Styling Architecture
 
-- **MC-002** — Extract catalog logic from controllers into API services as business rules grow.
-- **MC-006** — Select MongoDB indexes based on common city and mall filters. Check query plans before and after each index change.
-- **MC-008** — Apply filters before server-side pagination and use a stable sort to keep page boundaries consistent.
+- **RBAC (`apps/api/src/middlewares/auth.middleware.ts`):** Catalog reads (`GET /api/v1/{city,mall,shop,categories,brands,search}`) are public (excluding unpublished `DRAFT`/`ARCHIVED`/`PERMANENTLY_CLOSED` records unless an admin explicitly requests them); catalog mutations, imports, verification actions, and audit logs require `verifyToken` + `requireRole('admin')`.
+- **Frontend Guards (`apps/web/src/app/core/guards/`):** `AuthGuard` and `RoleGuard` protect `/admin` at both `canMatch` and `canActivate` hooks; `AuthInterceptor` (`apps/web/src/app/core/interceptors/auth.interceptor.ts`) attaches bearer tokens; utility routes (`/search`, `/login`, `/admin`) emit `<meta name="robots" content="noindex, nofollow">` via `SeoService` (`apps/web/src/app/core/services/seo.service.ts`).
+- **Input Validation (`apps/api/src/middlewares/validate.middleware.ts`):** All bodies, query strings, and params are validated with Joi schemas (`apps/api/src/validators/`), rejecting unknown fields and removing temporary Multer files when validation fails.
+- **Theme & Layout Tokens (`apps/web/src/_theme.scss`):** All component stylesheets consume centralized CSS custom properties (zero component-local literal hex/rgb colors). `AdSlotConfigService` + `AdSlotComponent` default to disabled (`display: none`) until explicitly enabled.
 
-## Target architecture
+## 5. Media Storage & Target Deployment
 
-See [product scope](requirements.md), [proposed data model](database.md), [API contract](api.md) and [acceptance tests](e2e.md). The current source map above describes the baseline.
-
-Angular feature routes → separate city, mall and shop NgRx slices → typed services → Express validation and authorization → controllers → catalog services → Mongoose. Keep shared contracts in packages/shared. Add indexed search, server-side filters, bounded pages and stable ordering before considering an external search engine. Keep one API deployment for the pilot.
-
-Plan managed hosting with Angular SSR or prerendered public pages, a managed Node API, MongoDB Atlas or equivalent, object storage such as S3 or Cloudinary for media and local development adapters. Verify backups and restores, environment secrets, health checks, structured logs, request latency, error alerts and cache invalidation. Avoid storing raw personal search data. The provider decision is open.
+- **Media:** Multer disk storage (`apps/api/src/middlewares/upload.middleware.ts`) currently writes uploaded mall/shop images under `apps/api/uploads/`. Migrating to an interchangeable storage interface with local and cloud object-storage adapters is tracked in `MC-007`.
+- **Deployment & Remaining Release Work (`doc/todos.md`):** Target architecture uses managed Angular hosting / SSR HTML via Express SEO endpoints, MongoDB Atlas with synced compound/geospatial indexes (`sync-indexes.ts`), object storage (`MC-007`), operational metrics/resilience hardening (`MC-064`), and HTTP session hardening (`MC-066`).
