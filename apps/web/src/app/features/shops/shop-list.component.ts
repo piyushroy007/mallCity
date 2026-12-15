@@ -3,7 +3,17 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { Store } from '@ngrx/store';
 import { Subscription, Observable } from 'rxjs';
-import { formatCuisineLabel, PaginationMetaDTO, ShopDTO } from '@mallcity/shared';
+import {
+  buildDefaultFloors,
+  formatCuisineLabel,
+  MallDTO,
+  MallFloorDTO,
+  normalizeAndSortFloors,
+  normalizeFloorCode,
+  PaginationMetaDTO,
+  ShopDTO,
+} from '@mallcity/shared';
+import { MallService } from '../../core/services/mall.service';
 import { getPagedShops } from '../../shared/store/shop/shop.actions';
 import {
   selectPagedShops,
@@ -20,10 +30,12 @@ export class ShopListComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private store = inject(Store);
+  private mallService = inject(MallService);
 
   brand = '';
   city = '';
   mallId = '';
+  mallSlug = '';
   presetCategory = '';
   pageTitle = '';
   mallName = 'Selected Mall';
@@ -34,7 +46,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
   rawShops: ShopDTO[] = [];
   filteredShops: ShopDTO[] = [];
 
-  floors: string[] = ['ALL', 'ground', '1st floor', '2nd floor', '3rd floor'];
+  mallFloors: MallFloorDTO[] = [];
+  floorTabs: MallFloorDTO[] = buildDefaultFloors(4);
   selectedFloor = 'ALL';
 
   categories: string[] = ['ALL', 'Clothes', 'Restaurant', 'Cafe', 'Fast food', 'Kids Zone', 'Saloon', 'Electronics'];
@@ -46,8 +59,10 @@ export class ShopListComponent implements OnInit, OnDestroy {
   loading$: Observable<boolean> = this.store.select(selectShopLoading);
   meta$: Observable<PaginationMetaDTO> = this.store.select(selectPagedShopsMeta);
   private knownCuisines = new Set<string>();
+  private knownFloors = new Map<string, MallFloorDTO>();
   private shopSub?: Subscription;
   private lastFilterSignature = '';
+  private loadedMallOverviewId = '';
 
   ngOnInit(): void {
     this.presetCategory = (this.route.snapshot.data['presetCategory'] as string) || '';
@@ -57,12 +72,16 @@ export class ShopListComponent implements OnInit, OnDestroy {
       const nextMallId = params['mallId'] || '';
       const nextCity = params['city'] || '';
       const nextBrand = params['brand'] || '';
-      const nextFloor = params['floor'] || 'ALL';
+      const rawFloor = params['floor'] || 'ALL';
+      const nextFloor = rawFloor === 'ALL' ? 'ALL' : normalizeFloorCode(rawFloor);
       const nextCategory = params['category'] || 'ALL';
       const nextCuisine = params['cuisine'] || 'ALL';
 
       if (nextMallId !== this.mallId || nextCity !== this.city) {
         this.knownCuisines.clear();
+        this.knownFloors.clear();
+        this.mallFloors = [];
+        this.mallSlug = '';
       }
 
       this.mallId = nextMallId;
@@ -72,6 +91,14 @@ export class ShopListComponent implements OnInit, OnDestroy {
       this.selectedCategory = nextCategory;
       this.selectedCuisine = nextCuisine;
       this.mallName = params['mallName'] || this.pageTitle || 'Mall Stores';
+
+      if (this.mallId && this.loadedMallOverviewId !== this.mallId) {
+        this.loadedMallOverviewId = this.mallId;
+        this.loadMallFloorDefinitions(this.mallId);
+      } else if (!this.mallId) {
+        this.loadedMallOverviewId = '';
+        this.rebuildFloorTabs();
+      }
 
       const filterSignature = [
         this.mallId,
@@ -93,6 +120,9 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
       if (this.selectedCuisine !== 'ALL') {
         this.knownCuisines.add(this.selectedCuisine);
+      }
+      if (this.selectedFloor !== 'ALL') {
+        this.recordKnownFloorCode(this.selectedFloor);
       }
 
       const activeCat =
@@ -122,14 +152,78 @@ export class ShopListComponent implements OnInit, OnDestroy {
         for (const cid of s.cuisineIds || []) {
           if (cid) this.knownCuisines.add(cid);
         }
+        const codes =
+          Array.isArray(s.floorCodes) && s.floorCodes.length > 0
+            ? s.floorCodes
+            : s.floorNo
+              ? [s.floorNo]
+              : [];
+        for (const fc of codes) {
+          this.recordKnownFloorCode(fc);
+        }
       }
       this.cuisines = Array.from(this.knownCuisines).sort();
+      this.rebuildFloorTabs();
       this.filteredShops = this.brand
         ? this.rawShops.filter(
             (shop) => shop.name.trim().toLowerCase() === this.brand.trim().toLowerCase(),
           )
         : this.rawShops;
     });
+  }
+
+  private loadMallFloorDefinitions(mallId: string): void {
+    this.mallService.getMallOverview(mallId).subscribe({
+      next: (mall: MallDTO) => {
+        if (this.mallId !== mallId) return;
+        this.mallSlug = mall.slug || '';
+        if (!this.route.snapshot.queryParamMap.get('mallName')) {
+          this.mallName = mall.name;
+        }
+        const rawFloors =
+          mall.floors && mall.floors.length > 0
+            ? mall.floors
+            : buildDefaultFloors(mall.noOffloor || 1);
+        this.mallFloors = normalizeAndSortFloors(rawFloors).floors;
+        this.rebuildFloorTabs();
+      },
+      error: () => {
+        this.mallFloors = [];
+        this.rebuildFloorTabs();
+      },
+    });
+  }
+
+  private recordKnownFloorCode(rawCode: string): void {
+    const code = normalizeFloorCode(rawCode);
+    if (!code || code === 'ALL' || this.knownFloors.has(code)) return;
+    const matched = buildDefaultFloors(12).find((f) => f.code === code);
+    this.knownFloors.set(code, matched ?? { code, name: code, order: this.inferFloorOrder(code) });
+  }
+
+  private inferFloorOrder(code: string): number {
+    if (code === 'LG') return -1;
+    if (code === 'G') return 0;
+    const basement = /^B(\d+)$/.exec(code);
+    if (basement) return -Number(basement[1]) - 1;
+    const level = /^L(\d+)$/.exec(code);
+    if (level) return Number(level[1]);
+    return 100;
+  }
+
+  private rebuildFloorTabs(): void {
+    if (this.mallFloors.length > 0) {
+      this.floorTabs = this.mallFloors;
+      return;
+    }
+    const merged = new Map<string, MallFloorDTO>();
+    for (const def of buildDefaultFloors(4)) {
+      merged.set(def.code, def);
+    }
+    for (const [code, floor] of this.knownFloors.entries()) {
+      if (!merged.has(code)) merged.set(code, floor);
+    }
+    this.floorTabs = normalizeAndSortFloors(Array.from(merged.values())).floors;
   }
 
   private updateQueryFilters(patch: Record<string, string | number | null>): void {
@@ -140,10 +234,11 @@ export class ShopListComponent implements OnInit, OnDestroy {
     });
   }
 
-  setFloor(floor: string): void {
-    this.selectedFloor = floor;
+  setFloor(floorCode: string): void {
+    const next = floorCode === 'ALL' ? 'ALL' : normalizeFloorCode(floorCode);
+    this.selectedFloor = next;
     this.updateQueryFilters({
-      floor: floor === 'ALL' ? null : floor,
+      floor: next === 'ALL' ? null : next,
       page: 1,
     });
   }
@@ -171,8 +266,24 @@ export class ShopListComponent implements OnInit, OnDestroy {
     });
   }
 
+  shopFloorsLabel(shop: ShopDTO): string {
+    if (Array.isArray(shop.floorCodes) && shop.floorCodes.length > 0) {
+      return shop.floorCodes.join(', ');
+    }
+    return shop.floorNo || '—';
+  }
+
   cuisineLabel(slug: string): string {
     return formatCuisineLabel(slug);
+  }
+
+  get hasActiveFilters(): boolean {
+    return Boolean(
+      this.brand ||
+        this.selectedFloor !== 'ALL' ||
+        this.selectedCategory !== 'ALL' ||
+        this.selectedCuisine !== 'ALL',
+    );
   }
 
   resetFilters(): void {
@@ -191,7 +302,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
   onShopImageError(event: Event): void {
     const img = event.target as HTMLImageElement | null;
-    if (img) {
+    if (img && !img.src.endsWith('/assets/images/m1.jpg')) {
       img.src = 'assets/images/m1.jpg';
     }
   }

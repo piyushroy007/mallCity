@@ -34,7 +34,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P07 | Floor count | V1 | Stored count synced with ordered floors[] definitions and shown on badge | Implemented |
 | P08 | Dedicated mall page | V1 | API `GET /malls/:mallId` returns overview, ordered `floors[]`, derived `activeShopCount`, and per-floor `floorCounts`; lazy `MallOverviewComponent` (`/malls/:slugOrId`) shows hero, address, hours, facilities, ordered levels with counts, share, and mall-scoped outlet directory (`MC-036`) | Implemented |
 | P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
-| P10 | Floor filtering | V1 | API exact floorCodes membership filtering implemented (MC-020); frontend floor pill sync pending in MC-037 | Partially implemented |
+| P10 | Floor filtering | V1 | API exact `floorCodes` membership filtering (`MC-020`) and `ShopListComponent` ordered canonical floor tabs (`LG`..`L11` via `MallService.getMallOverview` + `normalizeAndSortFloors`) with URL `?floor=` sync & multi-floor display implemented (`MC-037`) | Implemented |
 | P11 | Category filtering | V1 | API category descendant expansion and $elemMatch filtering implemented (MC-018/MC-020); UI filtering pending in MC-038 | Partially implemented |
 | P12 | Multiple categories and audiences | V1 | Shop offerings[] with per-offering AUDIENCE_CODES and $elemMatch API filtering implemented (MC-020); UI pending in MC-038 | Partially implemented |
 | P13 | Shop image and description | V1 | Shop cards | Implemented |

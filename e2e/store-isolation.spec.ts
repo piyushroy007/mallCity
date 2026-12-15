@@ -11,7 +11,7 @@ test.describe('MC-001: Separate NgRx Feature States in Browser', () => {
     await attachApiFixturesIfOffline(page);
 
     // Override city endpoint after fixture registration (Playwright executes LIFO)
-    await page.route('**/api/v1/city/getcity*', (route) => {
+    await page.route('**/api/v1/city*', (route) => {
       return route.fulfill({
         status: 500,
         contentType: 'application/json',
@@ -56,7 +56,7 @@ test.describe('MC-001: Separate NgRx Feature States in Browser', () => {
     await expect(page.getByText('Nike').first()).toBeVisible();
 
     // Verify floor filter pill toggles cleanly and ALL restores outlets
-    await page.locator('.floor-tabs .floor-pill', { hasText: /ground/i }).click();
+    await page.locator('.floor-tabs .floor-pill[data-floor-code="G"]').click();
     await expect(page.getByText('No stores found')).toBeVisible();
     await page.locator('.floor-tabs').getByRole('button', { name: 'ALL', exact: true }).click();
     await expect(page.getByText('Nike').first()).toBeVisible();

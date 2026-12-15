@@ -1,15 +1,36 @@
 <div class="shop-list-page">
   <!-- Mall Title Header -->
   <div class="mall-context-bar glass-panel">
-    <div class="context-inner">
+    <div class="context-inner w-100 d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="mall-info">
         <button mat-icon-button (click)="goBack()" title="Back to malls" class="back-btn me-2">
           <mat-icon>arrow_back</mat-icon>
         </button>
         <div>
           <h2>{{ mallName }}</h2>
-          <span class="sub-text">Directory & Available Stores</span>
+          <span class="sub-text">
+            Directory &amp; Available Stores
+            <ng-container *ngIf="(meta$ | async) as meta"> · {{ meta.total }} matching</ng-container>
+          </span>
         </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a
+          *ngIf="mallId"
+          mat-stroked-button
+          color="primary"
+          [routerLink]="['/malls', mallSlug || mallId]"
+        >
+          Mall Overview
+        </a>
+        <button
+          *ngIf="hasActiveFilters"
+          type="button"
+          mat-stroked-button
+          (click)="resetFilters()"
+        >
+          Reset Filters
+        </button>
       </div>
     </div>
   </div>
@@ -38,14 +59,25 @@
     </div>
     <div class="filter-container">
       <!-- Floor Pill Tabs -->
-      <div class="floor-tabs">
+      <div class="floor-tabs" role="group" aria-label="Filter by floor">
         <button
-          *ngFor="let floor of floors"
+          type="button"
           class="floor-pill"
-          [class.active]="selectedFloor === floor"
-          (click)="setFloor(floor)"
+          [class.active]="selectedFloor === 'ALL'"
+          [attr.aria-pressed]="selectedFloor === 'ALL'"
+          (click)="setFloor('ALL')"
+        >ALL</button>
+        <button
+          type="button"
+          *ngFor="let floor of floorTabs"
+          class="floor-pill"
+          [attr.data-floor-code]="floor.code"
+          [class.active]="selectedFloor === floor.code"
+          [attr.aria-pressed]="selectedFloor === floor.code"
+          (click)="setFloor(floor.code)"
         >
-          {{ floor | uppercase }}
+          <span class="floor-code-label">{{ floor.code }}</span>
+          <span class="floor-name-label" *ngIf="floor.name && floor.name !== floor.code"> · {{ floor.name }}</span>
         </button>
       </div>
 
@@ -115,9 +147,9 @@
           </div>
 
           <div class="shop-meta">
-            <div class="meta-item" *ngIf="shop.floorNo">
+            <div class="meta-item" *ngIf="shop.floorCodes?.length || shop.floorNo">
               <mat-icon>layers</mat-icon>
-              <span>{{ shop.floorNo }}</span>
+              <span>{{ shopFloorsLabel(shop) }}<ng-container *ngIf="shop.shopNumber"> · Unit {{ shop.shopNumber }}</ng-container></span>
             </div>
             <div class="meta-item" *ngIf="shop.address">
               <mat-icon>place</mat-icon>
