@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
-import { CityDTO, MallDTO, normalizeCityText, ShopDTO } from '@mallcity/shared';
+import { CityDTO, MallDTO, normalizeCityText, normalizeSlug, ShopDTO } from '@mallcity/shared';
 import { getCityList } from '../../shared/store/city/city.actions';
 import {
   selectCities,
@@ -327,6 +327,10 @@ export class HomeComponent implements OnInit {
   fallback(event: Event): void {
     const image = event.target as HTMLImageElement;
     if (!image.src.endsWith('/assets/images/m1.jpg')) image.src = 'assets/images/m1.jpg';
+  }
+
+  get selectedBrandSlug(): string {
+    return this.selectedBrand ? normalizeSlug(this.selectedBrand) : '';
   }
 
   private findSelectedCity(): CityDTO | undefined {

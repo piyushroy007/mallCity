@@ -91,6 +91,13 @@
   <div class="heading">
     <h2>{{ query ? 'Results for “' + query + '”' : 'Malls' }}{{ cityLabel ? ' in ' + cityLabel : '' }}</h2>
     <button *ngIf="query" (click)="search('')">Clear search</button>
+    <a
+      *ngIf="selectedBrand && city"
+      [routerLink]="['/brands', selectedBrandSlug]"
+      [queryParams]="{ city: city }"
+    >
+      Compare all {{ selectedBrand }} branches →
+    </a>
     <a *ngIf="!query && city" routerLink="/malls" [queryParams]="{ city: city }">View all →</a>
   </div>
   <div aria-live="polite">
@@ -162,7 +169,10 @@
 </section>
 
 <section id="brands">
-  <h2>{{ brands.length ? 'Brands in ' + city : 'Try a brand search' }}</h2>
+  <div class="heading">
+    <h2>{{ brands.length ? 'Brands in ' + city : 'Try a brand search' }}</h2>
+    <a routerLink="/brands" [queryParams]="city ? { city: city } : null">Branch locator →</a>
+  </div>
   <div class="brands">
     <button *ngFor="let name of brands.length ? brands : suggestions" (click)="search(name)">
       {{ name }}

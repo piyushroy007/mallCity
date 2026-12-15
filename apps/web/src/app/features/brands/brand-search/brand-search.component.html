@@ -1,0 +1,203 @@
+<div class="brand-search-page">
+  <div class="container-fluid content-container py-4">
+    <section class="brand-controls glass-panel p-4 mb-4">
+      <div class="controls-header mb-3">
+        <div>
+          <a routerLink="/" class="back-link mb-1">
+            <mat-icon>arrow_back</mat-icon>
+            <span>Back to Home</span>
+          </a>
+          <h1 class="page-heading">Brand Locations Across Malls</h1>
+          <p class="text-muted m-0">
+            Find every verified branch of a brand within a single city, including floor, unit, status, and directions.
+          </p>
+        </div>
+
+        <button
+          *ngIf="brandSlug"
+          type="button"
+          mat-stroked-button
+          (click)="shareBrandPage()"
+          aria-label="Share brand branch list"
+        >
+          <mat-icon class="me-1">share</mat-icon>
+          <span>{{ copiedLink ? 'Link Copied' : 'Share' }}</span>
+        </button>
+      </div>
+
+      <div class="controls-row">
+        <mat-form-field appearance="outline" class="city-field">
+          <mat-label>City</mat-label>
+          <mat-select
+            aria-label="Choose city for brand search"
+            [ngModel]="selectedCityId"
+            (ngModelChange)="selectCity($event)"
+          >
+            <mat-option *ngFor="let c of cities" [value]="c.id || c._id || c.slug || c.name">
+              {{ c.displayName || c.name }}{{ c.state ? ' · ' + c.state : '' }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <form class="brand-search-form" (ngSubmit)="searchBrand(searchDraft)" role="search">
+          <mat-form-field appearance="outline" class="brand-input-field">
+            <mat-label>Search brand</mat-label>
+            <input
+              matInput
+              type="search"
+              name="brandQuery"
+              aria-label="Search brand name or alias"
+              placeholder="e.g. Zara, Nike, Adidas"
+              [(ngModel)]="searchDraft"
+            />
+          </mat-form-field>
+          <button type="submit" mat-flat-button color="primary" class="brand-search-submit">
+            <mat-icon class="me-1">search</mat-icon>
+            <span>Find Branches</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="brand-quick-pills mt-3" *ngIf="filteredBrandOptions.length > 0">
+        <button
+          type="button"
+          class="brand-pill"
+          *ngFor="let b of filteredBrandOptions"
+          [class.active]="brandSlug === b.slug"
+          [attr.data-brand-slug]="b.slug"
+          (click)="chooseBrand(b)"
+        >
+          {{ b.name }}
+        </button>
+      </div>
+    </section>
+
+    <div *ngIf="loadingBranches" class="text-center py-5">
+      <mat-spinner diameter="48" class="mx-auto"></mat-spinner>
+      <p class="mt-3 text-muted">Loading brand branches...</p>
+    </div>
+
+    <div *ngIf="!loadingBranches && notFoundBrand" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">storefront</mat-icon>
+      <h2>Brand not found</h2>
+      <p class="text-muted">No active brand matches “{{ brandSlug }}”. Choose a listed brand above.</p>
+    </div>
+
+    <div *ngIf="!loadingBranches && errorBanner" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">cloud_off</mat-icon>
+      <h2>Unable to load branches</h2>
+      <p class="text-muted">{{ errorBanner }}</p>
+      <button type="button" mat-flat-button color="primary" (click)="tryLoadBranches()">Retry</button>
+    </div>
+
+    <div *ngIf="!loadingBranches && !brandSlug && !notFoundBrand && !errorBanner" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">search</mat-icon>
+      <h2>Select a brand to inspect city branches</h2>
+      <p class="text-muted">Pick a brand above or search by brand name to compare outlets across malls.</p>
+    </div>
+
+    <ng-container *ngIf="!loadingBranches && brandDetail">
+      <section class="brand-banner glass-panel p-4 mb-4">
+        <div class="banner-main">
+          <img
+            *ngIf="brandDetail.logo"
+            [src]="brandDetail.logo"
+            [alt]="brandDetail.name"
+            class="brand-logo"
+            (error)="onImageError($event)"
+          />
+          <div>
+            <h2>{{ brandDetail.name }} in {{ cityDetail?.displayName || cityDetail?.name || selectedCityName }}</h2>
+            <p class="text-muted mb-1" *ngIf="brandDetail.description">{{ brandDetail.description }}</p>
+            <span class="branch-count-pill" aria-live="polite">
+              {{ branches.length }} {{ branches.length === 1 ? 'branch' : 'branches' }} found
+            </span>
+          </div>
+        </div>
+        <a
+          *ngIf="brandDetail.website"
+          mat-stroked-button
+          [href]="brandDetail.website"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <mat-icon class="me-1">language</mat-icon>
+          <span>Official Site</span>
+        </a>
+      </section>
+
+      <div *ngIf="branches.length === 0" class="empty-state glass-panel text-center py-5">
+        <mat-icon class="empty-icon">location_off</mat-icon>
+        <h3>No active branches in {{ cityDetail?.displayName || cityDetail?.name || selectedCityName }}</h3>
+        <p class="text-muted">No published outlets of {{ brandDetail.name }} were found in this city.</p>
+      </div>
+
+      <div class="branch-grid" *ngIf="branches.length > 0">
+        <article class="branch-card glass-panel" *ngFor="let item of branches">
+          <img
+            [src]="shopImageSrc(item.shop)"
+            [alt]="item.shop.name"
+            class="branch-image"
+            (error)="onImageError($event)"
+          />
+          <div class="branch-body">
+            <div class="branch-title-row">
+              <h3>{{ item.mall.name }}</h3>
+              <span class="status-pill">{{ branchStatusLabel(item.shop, item.mall.status) }}</span>
+            </div>
+
+            <div class="closure-banner mb-2" *ngIf="item.shop.status === 'TEMPORARILY_CLOSED'">
+              <strong>Temporarily closed</strong>
+              <span *ngIf="item.shop.closureReason"> · {{ item.shop.closureReason }}</span>
+            </div>
+
+            <div class="branch-meta">
+              <div class="meta-row">
+                <mat-icon>layers</mat-icon>
+                <span>
+                  Floor {{ shopFloorsLabel(item.shop) }}
+                  <ng-container *ngIf="item.shop.shopNumber"> · Unit {{ item.shop.shopNumber }}</ng-container>
+                </span>
+              </div>
+              <div class="meta-row" *ngIf="item.mall.address">
+                <mat-icon>place</mat-icon>
+                <span>{{ item.mall.address }}</span>
+              </div>
+              <div class="meta-row" *ngIf="shopPhone(item.shop) as phone">
+                <mat-icon>call</mat-icon>
+                <a class="meta-link" [href]="'tel:' + phone">{{ phone }}</a>
+              </div>
+            </div>
+
+            <div class="branch-actions mt-3">
+              <a
+                mat-flat-button
+                color="primary"
+                [routerLink]="['/shops', item.shop.id || item.shop._id || item.shop.slug]"
+                [queryParams]="!item.shop.id && !item.shop._id && item.mall.id ? { mallId: item.mall.id } : null"
+              >
+                View Outlet
+              </a>
+              <a
+                mat-stroked-button
+                [routerLink]="['/malls', item.mall.slug || item.mall.id]"
+              >
+                Mall Overview
+              </a>
+              <a
+                *ngIf="item.mall.directionsUrl"
+                mat-stroked-button
+                [href]="item.mall.directionsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <mat-icon class="me-1">directions</mat-icon>
+                <span>Directions</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </ng-container>
+  </div>
+</div>

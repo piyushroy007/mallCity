@@ -7,6 +7,7 @@ import {
   CityBrandBranchesResponseDTO,
   CityDTO,
   CreateBrandDTO,
+  evaluateOpeningStatus,
   normalizeCityText,
   normalizeSlug,
   PUBLIC_VISIBLE_STATUSES,
@@ -261,7 +262,12 @@ export async function listBrandBranchesInCity(
         {
           $or: [
             { brandId: { $in: [brandDoc._id, brandIdStr] } },
-            { brandId: { $exists: false }, name: { $in: namePatterns } },
+            {
+              $and: [
+                { $or: [{ brandId: null }, { brandId: { $exists: false } }] },
+                { name: { $in: namePatterns } },
+              ],
+            },
           ],
         },
       ],
@@ -281,12 +287,27 @@ export async function listBrandBranchesInCity(
       slug?: string;
       address: string;
       status?: BrandBranchDTO['mall']['status'];
+      openingHours?: ShopDTO['openingHours'];
+      exceptions?: ShopDTO['exceptions'];
+      closureReason?: string;
       location?: Parameters<typeof buildGoogleMapsDirectionsUrl>[0];
     };
     const directionsUrl = buildGoogleMapsDirectionsUrl(mallDto.location);
+    const openingStatus = evaluateOpeningStatus({
+      now: new Date(),
+      timezone: cityDoc.timezone,
+      entityStatus: shopDto.status,
+      mallStatus: mallDto.status,
+      closureReason: shopDto.closureReason ?? mallDto.closureReason,
+      hoursMode: shopDto.hoursMode,
+      outletWeeklyHours: shopDto.openingHours,
+      outletExceptions: shopDto.exceptions,
+      mallWeeklyHours: mallDto.openingHours,
+      mallExceptions: mallDto.exceptions,
+    });
 
     branches.push({
-      shop: shopDto,
+      shop: { ...shopDto, openingStatus },
       mall: {
         id: mallDto.id,
         name: mallDto.name,

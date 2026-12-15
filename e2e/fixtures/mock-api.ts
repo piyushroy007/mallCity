@@ -161,7 +161,10 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     shops: FIXTURE_SHOPS.map((s) => ({ ...s })),
     categories: buildSeedCategoryList() as CategoryDTO[],
     brands: [
-      { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing'], logo: 'assets/images/b2.jpg', isActive: true },
+      { id: 'brand-nike', name: 'Nike', slug: 'nike', aliases: ['Nike India'], defaultCategoryIds: ['cat-sports-shoes', 'cat-sportswear'], logo: 'assets/images/b2.jpg', website: 'https://www.nike.com', isActive: true },
+      { id: 'brand-adidas', name: 'Adidas', slug: 'adidas', aliases: ['Adidas Originals'], defaultCategoryIds: ['cat-sports-shoes', 'cat-sportswear'], logo: 'assets/images/b2.jpg', isActive: true },
+      { id: 'brand-bata', name: 'Bata', slug: 'bata', aliases: [], defaultCategoryIds: ['cat-footwear', 'cat-accessories'], logo: 'assets/images/b2.jpg', isActive: true },
+      { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing', 'cat-footwear'], logo: 'assets/images/b2.jpg', isActive: true },
     ] as BrandDTO[],
     auditLogs: [] as AuditLogDTO[],
   };
@@ -725,6 +728,102 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         state.brands.push(created);
         return route.fulfill({ status: 201, json: { msg: 'Brand Added', name, data: created } });
       }
+    }
+
+    const cityBrandBranchesMatch = pathname.match(
+      /^\/api\/v1\/cit(?:y|ies)\/([^/]+)\/brands\/([^/]+)\/shops$/,
+    );
+    if (cityBrandBranchesMatch && method === 'GET') {
+      const cityIdentifier = decodeURIComponent(cityBrandBranchesMatch[1]);
+      const brandIdentifier = decodeURIComponent(cityBrandBranchesMatch[2]);
+      const cityNorm = cityIdentifier.trim().toLowerCase();
+      const citySlug = normalizeSlug(cityIdentifier);
+
+      const cityDoc = state.cities.find(
+        (c) =>
+          (c.id || c._id) === cityIdentifier ||
+          String(c.cityCode) === cityIdentifier ||
+          normalizeSlug(c.slug || c.name) === citySlug ||
+          c.name.toLowerCase() === cityNorm ||
+          (c.aliases || []).some((a) => a.toLowerCase() === cityNorm),
+      );
+      if (!cityDoc || cityDoc.isActive === false) {
+        return route.fulfill({ status: 404, json: { message: 'City not found' } });
+      }
+
+      const brandSlugNorm = normalizeSlug(brandIdentifier);
+      const brandNorm = brandIdentifier.trim().toLowerCase();
+      const brandDoc = state.brands.find(
+        (b) =>
+          b.isActive !== false &&
+          ((b.id || b._id) === brandIdentifier ||
+            normalizeSlug(b.slug) === brandSlugNorm ||
+            b.name.toLowerCase() === brandNorm ||
+            (b.aliases || []).some((a) => a.toLowerCase() === brandNorm)),
+      );
+      if (!brandDoc) {
+        return route.fulfill({ status: 404, json: { message: 'Brand not found' } });
+      }
+
+      const visibleMalls = state.malls.filter((m) => {
+        const matchesCity =
+          (m.cityId && m.cityId === (cityDoc.id || cityDoc._id)) ||
+          m.city.toLowerCase() === cityDoc.name.toLowerCase();
+        const st = m.status || 'ACTIVE';
+        return matchesCity && (st === 'ACTIVE' || st === 'TEMPORARILY_CLOSED');
+      });
+      const mallById = new Map(visibleMalls.map((m) => [m.id || m._id || m.name, m]));
+      const brandTerms = new Set(
+        [brandDoc.name, ...(brandDoc.aliases || [])].map((t) => t.trim().toLowerCase()),
+      );
+
+      const branches = state.shops
+        .filter((shop) => {
+          const mall = mallById.get(shop.mallId || shop.mallName);
+          if (!mall) return false;
+          const st = shop.status || 'ACTIVE';
+          if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') return false;
+          if (shop.brandId) {
+            return shop.brandId === (brandDoc.id || brandDoc._id);
+          }
+          return brandTerms.has(shop.name.trim().toLowerCase());
+        })
+        .map((shop) => {
+          const mall = mallById.get(shop.mallId || shop.mallName)!;
+          const directionsUrl = buildGoogleMapsDirectionsUrl(mall.location) ?? mall.directionsUrl;
+          const openingStatus = evaluateOpeningStatus({
+            now: new Date(),
+            timezone: cityDoc.timezone,
+            entityStatus: shop.status,
+            mallStatus: mall.status,
+            closureReason: shop.closureReason ?? mall.closureReason,
+            hoursMode: shop.hoursMode,
+            outletWeeklyHours: shop.openingHours,
+            outletExceptions: shop.exceptions,
+            mallWeeklyHours: mall.openingHours,
+            mallExceptions: mall.exceptions,
+          });
+          return {
+            shop: { ...shop, openingStatus },
+            mall: {
+              id: mall.id || mall._id,
+              name: mall.name,
+              slug: mall.slug,
+              address: mall.address,
+              status: mall.status,
+              ...(directionsUrl ? { directionsUrl } : {}),
+            },
+          };
+        })
+        .sort((a, b) => a.mall.name.localeCompare(b.mall.name));
+
+      return route.fulfill({
+        json: {
+          city: cityDoc,
+          brand: brandDoc,
+          branches,
+        },
+      });
     }
 
     const brandArchiveMatch = pathname.match(/^\/api\/v1\/brands?\/([^/]+)\/(archive|restore)$/);
