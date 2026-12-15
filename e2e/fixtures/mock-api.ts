@@ -11,6 +11,7 @@ import {
   AuthResponseDTO,
   BrandDTO,
   buildDefaultFloors,
+  buildPaginationMeta,
   buildSeedCategoryList,
   CategoryDTO,
   CityDTO,
@@ -25,9 +26,13 @@ import {
   ImportRowIssueDTO,
   MallDTO,
   MAX_PAGE_LIMIT,
+  normalizeCityText,
   normalizeFloorCode,
+  normalizePagination,
   normalizeSlug,
   paginateArray,
+  parseShoppingIntent,
+  rankMallsForIntent,
   resolveMallDirectionsUrl,
   ShopDTO,
   ShopOfferingDTO,
@@ -193,6 +198,168 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
 
     if (pathname.endsWith('/health')) {
       return route.fulfill({ json: { status: 'ok' } });
+    }
+
+    if (pathname === '/api/v1/search' && method === 'GET') {
+      const q = (reqUrl.searchParams.get('q') || '').trim();
+      const cityParam = (reqUrl.searchParams.get('city') || '').trim();
+      const cityIdParam = (reqUrl.searchParams.get('cityId') || '').trim();
+      const onlyMatches = reqUrl.searchParams.get('onlyMatches') === 'true';
+      const explicitOpenNow = reqUrl.searchParams.get('openNow') === 'true';
+      const atParam = reqUrl.searchParams.get('at');
+      const evalNow = atParam ? new Date(atParam) : new Date();
+      const { page, limit } = normalizePagination({
+        page: reqUrl.searchParams.get('page') ? Number(reqUrl.searchParams.get('page')) : undefined,
+        limit: reqUrl.searchParams.get('limit') ? Number(reqUrl.searchParams.get('limit')) : undefined,
+      });
+
+      const activeCities = state.cities.filter((c) => c.isActive !== false);
+      const activeCats = state.categories.filter((c) => c.isActive !== false);
+      const activeBrands = state.brands.filter((b) => b.isActive !== false);
+      const parsed = parseShoppingIntent({
+        query: q,
+        cities: activeCities,
+        categories: activeCats,
+        brands: activeBrands,
+      });
+
+      const overrideCats = reqUrl.searchParams.getAll('category').flatMap((v) => v.split(',')).filter(Boolean);
+      const overrideAuds = reqUrl.searchParams
+        .getAll('audience')
+        .flatMap((v) => v.split(','))
+        .map((a) => a.trim().toUpperCase())
+        .filter((a): a is AudienceCode => (AUDIENCE_CODES as readonly string[]).includes(a));
+      const overrideBrands = reqUrl.searchParams.getAll('brand').flatMap((v) => v.split(',')).filter(Boolean);
+
+      if (overrideCats.length > 0) {
+        parsed.matchedCategorySlugs = overrideCats.map(normalizeSlug);
+        parsed.matchedCategoryNames = overrideCats.map(
+          (slug) => activeCats.find((c) => normalizeSlug(c.slug) === normalizeSlug(slug))?.name ?? slug,
+        );
+      }
+      if (overrideAuds.length > 0) parsed.audiences = overrideAuds;
+      if (overrideBrands.length > 0) {
+        parsed.matchedBrandSlugs = overrideBrands.map(normalizeSlug);
+        parsed.matchedBrandNames = overrideBrands;
+      }
+      if (explicitOpenNow) parsed.openNow = true;
+
+      const matchesCity = (c: CityDTO, term: string) => {
+        const clean = normalizeCityText(term);
+        const slug = normalizeSlug(term);
+        return [c.name, c.displayName, c.slug, ...(c.aliases ?? [])].some(
+          (v) => typeof v === 'string' && (normalizeCityText(v) === clean || normalizeSlug(v) === slug),
+        );
+      };
+
+      let matchedCities: CityDTO[] = [];
+      const requestedTerm = cityIdParam || cityParam || parsed.cityQuery || '';
+      if (cityIdParam) {
+        matchedCities = activeCities.filter((c) => (c.id || c._id) === cityIdParam);
+      } else if (cityParam) {
+        matchedCities = activeCities.filter((c) => matchesCity(c, cityParam));
+      } else if (parsed.cityQuery) {
+        matchedCities = activeCities.filter((c) => matchesCity(c, parsed.cityQuery!));
+      } else if (activeCities.length > 0) {
+        matchedCities = [activeCities.find((c) => normalizeSlug(c.slug || c.name) === 'gurugram') ?? activeCities[0]];
+      }
+
+      if (matchedCities.length > 1) {
+        return route.fulfill({
+          json: {
+            query: q,
+            parsedIntent: parsed,
+            ambiguousCities: matchedCities,
+            onlyMatches,
+            totalMatchedMalls: 0,
+            rankedMalls: [],
+            meta: buildPaginationMeta(0, page, limit),
+          },
+        });
+      }
+
+      const targetCity = matchedCities[0];
+      if (!targetCity) {
+        return route.fulfill({
+          json: {
+            query: q,
+            parsedIntent: parsed,
+            ...(requestedTerm ? { unavailableCity: requestedTerm } : {}),
+            onlyMatches,
+            totalMatchedMalls: 0,
+            rankedMalls: [],
+            meta: buildPaginationMeta(0, page, limit),
+          },
+        });
+      }
+
+      const cityId = String(targetCity.id || targetCity._id);
+      const cityMalls = state.malls
+        .filter(
+          (m) =>
+            (m.cityId === cityId || m.city.toLowerCase() === targetCity.name.toLowerCase()) &&
+            ((m.status || 'ACTIVE') === 'ACTIVE' || m.status === 'TEMPORARILY_CLOSED'),
+        )
+        .map((m) => ({
+          ...m,
+          openingStatus: evaluateOpeningStatus({
+            now: evalNow,
+            timezone: targetCity.timezone,
+            entityStatus: m.status,
+            closureReason: m.closureReason,
+            mallWeeklyHours: m.openingHours,
+            mallExceptions: m.exceptions,
+          }),
+        }));
+      const mallById = new Map(cityMalls.map((m) => [String(m.id || m._id), m]));
+      const cityShops = state.shops
+        .filter((s) => mallById.has(String(s.mallId || '')))
+        .map((s) => {
+          const pm = mallById.get(String(s.mallId || ''));
+          return {
+            ...s,
+            openingStatus: evaluateOpeningStatus({
+              now: evalNow,
+              timezone: targetCity.timezone,
+              entityStatus: s.status,
+              mallStatus: pm?.status,
+              closureReason: s.closureReason ?? pm?.closureReason,
+              hoursMode: s.hoursMode,
+              outletWeeklyHours: s.openingHours,
+              outletExceptions: s.exceptions,
+              mallWeeklyHours: pm?.openingHours,
+              mallExceptions: pm?.exceptions,
+            }),
+          };
+        });
+
+      const rankedAll = rankMallsForIntent({
+        malls: cityMalls,
+        shops: cityShops,
+        categories: activeCats,
+        brands: activeBrands,
+        parsedIntent: parsed,
+      });
+      const totalMatchedMalls = rankedAll.filter((r) => r.matchState === 'MATCH').length;
+      const visible = onlyMatches ? rankedAll.filter((r) => r.matchState === 'MATCH') : rankedAll;
+      const skip = (page - 1) * limit;
+      const topWinner = rankedAll.find((r) => r.matchState === 'MATCH');
+      return route.fulfill({
+        json: {
+          query: q,
+          parsedIntent: parsed,
+          city: targetCity,
+          onlyMatches,
+          totalMatchedMalls,
+          ...(topWinner
+            ? {
+                topRecommendation: `${topWinner.mall.name} leads with ${topWinner.matchingCount} verified matching ${topWinner.matchingCount === 1 ? 'outlet' : 'outlets'}.`,
+              }
+            : {}),
+          rankedMalls: visible.slice(skip, skip + limit),
+          meta: buildPaginationMeta(visible.length, page, limit),
+        },
+      });
     }
 
     if (pathname === '/api/v1/auth/login' && method === 'POST') {

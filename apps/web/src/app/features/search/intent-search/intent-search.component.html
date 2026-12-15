@@ -1,0 +1,258 @@
+<div class="intent-search-page">
+  <div class="container-fluid content-container py-4">
+    <section class="search-controls glass-panel p-4 mb-4">
+      <div class="header-row mb-3">
+        <div>
+          <a routerLink="/" class="back-link mb-1">
+            <mat-icon>arrow_back</mat-icon>
+            <span>Back to Home</span>
+          </a>
+          <h1 class="page-title">Shopping Intent Mall Search</h1>
+          <p class="text-muted m-0">
+            Ask what you want to buy or which brands you need, and compare ranked city malls cleanly.
+          </p>
+        </div>
+      </div>
+
+      <form class="intent-form" (ngSubmit)="submitQuery()" role="search">
+        <mat-form-field appearance="outline" class="city-select-field">
+          <mat-label>City</mat-label>
+          <mat-select
+            aria-label="Choose city for shopping search"
+            [ngModel]="selectedCity"
+            name="searchCity"
+            (ngModelChange)="onCityChange($event)"
+          >
+            <mat-option value="">Detect from question</mat-option>
+            <mat-option *ngFor="let c of cities" [value]="c.slug || c.name">
+              {{ c.displayName || c.name }}{{ c.state ? ' · ' + c.state : '' }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="question-input-field">
+          <mat-label>What are you shopping for?</mat-label>
+          <input
+            matInput
+            type="search"
+            name="intentQuestion"
+            aria-label="Ask what you want to buy"
+            placeholder="e.g. I want to buy sports shoes in Bangalore"
+            [(ngModel)]="queryDraft"
+          />
+        </mat-form-field>
+
+        <button type="submit" mat-flat-button color="primary" class="search-submit-btn">
+          <mat-icon class="me-1">search</mat-icon>
+          <span>Find Malls</span>
+        </button>
+      </form>
+
+      <div class="toggle-bar mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="filter-pill"
+            data-only-matches="true"
+            [class.active]="onlyMatches"
+            [attr.aria-pressed]="onlyMatches"
+            (click)="toggleOnlyMatches()"
+          >
+            Only malls with matches
+          </button>
+          <button
+            type="button"
+            class="filter-pill"
+            data-open-now="true"
+            [class.active]="openNow"
+            [attr.aria-pressed]="openNow"
+            (click)="toggleOpenNow()"
+          >
+            Open now
+          </button>
+        </div>
+
+        <div id="parsed-intent-chips" class="intent-chips" *ngIf="response as res">
+          <button
+            type="button"
+            class="intent-chip"
+            *ngIf="res.city"
+            (click)="clearCityChip()"
+          >
+            City: {{ res.city.displayName || res.city.name }} ×
+          </button>
+          <button
+            type="button"
+            class="intent-chip"
+            *ngFor="let catSlug of res.parsedIntent.matchedCategorySlugs; index as i"
+            (click)="removeCategoryChip(catSlug)"
+          >
+            Product: {{ res.parsedIntent.matchedCategoryNames[i] || catSlug }} ×
+          </button>
+          <button
+            type="button"
+            class="intent-chip"
+            *ngFor="let aud of res.parsedIntent.audiences"
+            (click)="removeAudienceChip(aud)"
+          >
+            Audience: {{ audienceLabel(aud) }} ×
+          </button>
+          <span class="intent-chip" *ngFor="let brand of res.parsedIntent.matchedBrandNames">
+            Brand: {{ brand }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <mat-spinner diameter="48" class="mx-auto"></mat-spinner>
+      <p class="mt-3 text-muted">Ranking malls by verified outlets...</p>
+    </div>
+
+    <div *ngIf="!loading && errorBanner" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">cloud_off</mat-icon>
+      <h2>Unable to complete search</h2>
+      <p class="text-muted">{{ errorBanner }}</p>
+      <button type="button" mat-flat-button color="primary" (click)="executeSearch()">Retry</button>
+    </div>
+
+    <ng-container *ngIf="!loading && !errorBanner && response as res">
+      <!-- Ambiguous city disambiguation -->
+      <section
+        id="search-ambiguous-cities"
+        class="glass-panel p-4 mb-4"
+        *ngIf="res.ambiguousCities?.length"
+      >
+        <h2>Multiple matching cities found</h2>
+        <p class="text-muted">Choose the city you meant to evaluate:</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="filter-pill"
+            *ngFor="let c of res.ambiguousCities"
+            (click)="selectAmbiguousCity(c)"
+          >
+            {{ c.displayName || c.name }} · {{ c.state }}
+          </button>
+        </div>
+      </section>
+
+      <!-- Unavailable / uncovered city honest message -->
+      <div
+        id="unavailable-city-state"
+        class="empty-state glass-panel text-center py-5"
+        *ngIf="res.unavailableCity"
+      >
+        <mat-icon class="empty-icon">location_off</mat-icon>
+        <h2>Catalog not available yet for “{{ res.unavailableCity }}”</h2>
+        <p class="text-muted">
+          We do not invent unverified mall listings. Choose a covered city above to browse verified directories.
+        </p>
+      </div>
+
+      <!-- Top recommendation explanation banner -->
+      <div id="top-recommendation" class="recommendation-banner glass-panel p-3 mb-4" *ngIf="res.topRecommendation">
+        <mat-icon>verified</mat-icon>
+        <span>{{ res.topRecommendation }}</span>
+      </div>
+
+      <!-- Ranked Malls List -->
+      <section id="ranked-malls" *ngIf="!res.unavailableCity && !res.ambiguousCities?.length">
+        <div *ngIf="res.rankedMalls.length === 0" class="empty-state glass-panel text-center py-5">
+          <mat-icon class="empty-icon">search_off</mat-icon>
+          <h2>No malls match this request</h2>
+          <p class="text-muted">Try showing all malls in the city or broadening your product terms.</p>
+        </div>
+
+        <div class="ranked-grid" *ngIf="res.rankedMalls.length > 0">
+          <article
+            class="ranked-mall-card glass-panel"
+            *ngFor="let item of res.rankedMalls; index as i"
+            [attr.data-match-state]="item.matchState"
+            [attr.data-mall-slug]="item.mall.slug || item.mall.id"
+          >
+            <div class="card-top">
+              <div class="mall-heading-block">
+                <span class="rank-badge">#{{ (res.meta.page - 1) * res.meta.limit + i + 1 }}</span>
+                <div>
+                  <h2>{{ item.mall.name }}</h2>
+                  <p class="text-muted small m-0">{{ formatAddress(item.mall) }}</p>
+                </div>
+              </div>
+
+              <div class="card-badges">
+                <span class="match-count-pill" *ngIf="item.matchState === 'MATCH'">
+                  {{ item.matchingCount }} matching {{ item.matchingCount === 1 ? 'outlet' : 'outlets' }}
+                </span>
+                <span class="zero-verified-pill" *ngIf="item.matchState === 'VERIFIED_ZERO'">
+                  0 verified matches
+                </span>
+                <span class="zero-unknown-pill" *ngIf="item.matchState === 'UNVERIFIED_ZERO'">
+                  Unknown / partial coverage
+                </span>
+                <span class="meta-pill">{{ coverageLabel(item.mall) }}</span>
+                <span class="meta-pill">{{ openStatusLabel(item.mall) }}</span>
+              </div>
+            </div>
+
+            <p class="explanation-text">{{ item.explanation }}</p>
+
+            <div class="outlet-previews" *ngIf="item.matchingShops.length > 0">
+              <a
+                class="outlet-preview-chip"
+                *ngFor="let shop of item.matchingShops"
+                [routerLink]="['/shops', shop.id || shop.slug]"
+                [queryParams]="{ mallId: item.mall.id || item.mall._id }"
+              >
+                <strong>{{ shop.name }}</strong>
+                <span *ngIf="shop.floorCodes.length"> · {{ shop.floorCodes.join('/') }}</span>
+                <span class="closed-tag" *ngIf="shop.status === 'TEMPORARILY_CLOSED'"> (Temporarily closed)</span>
+              </a>
+            </div>
+
+            <div class="card-actions mt-3">
+              <a
+                mat-flat-button
+                color="primary"
+                class="explore-matching-btn"
+                [routerLink]="['/shops']"
+                [queryParams]="mallStoresQueryParams(item)"
+              >
+                <span>Explore Matching Stores</span>
+                <mat-icon class="ms-1">arrow_forward</mat-icon>
+              </a>
+              <a
+                mat-stroked-button
+                [routerLink]="['/malls', item.mall.slug || item.mall.id]"
+              >
+                Mall Overview
+              </a>
+              <a
+                *ngIf="item.mall.directionsUrl"
+                mat-stroked-button
+                class="directions-link-btn"
+                [href]="item.mall.directionsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <mat-icon class="me-1">directions</mat-icon>
+                <span>Directions</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <mat-paginator
+          *ngIf="res.meta.total > res.meta.limit"
+          [length]="res.meta.total"
+          [pageIndex]="res.meta.page - 1"
+          [pageSize]="res.meta.limit"
+          [pageSizeOptions]="[10, 20, 50]"
+          (page)="onPageChange($event)"
+          aria-label="Ranked search malls pagination"
+          class="mt-4"
+        ></mat-paginator>
+      </section>
+    </ng-container>
+  </div>
+</div>

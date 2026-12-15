@@ -98,6 +98,13 @@
     >
       Compare all {{ selectedBrand }} branches →
     </a>
+    <a
+      *ngIf="query && !selectedBrand"
+      routerLink="/search"
+      [queryParams]="{ q: query, city: city || null }"
+    >
+      Rank malls for “{{ query }}” →
+    </a>
     <a *ngIf="!query && city" routerLink="/malls" [queryParams]="{ city: city }">View all →</a>
   </div>
   <div aria-live="polite">

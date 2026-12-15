@@ -16,5 +16,6 @@ export const APIS = {
   LOGS: '/v1/logs',
   AUDIT_LOGS: '/v1/audit-logs',
   IMPORTS: '/v1/imports',
+  SEARCH: '/v1/search',
   HEALTH: '/v1/health',
 };

@@ -24,6 +24,10 @@ const routes: Routes = [
     loadChildren: () => import('./features/brands/brands.module').then((m) => m.BrandsModule),
   },
   {
+    path: 'search',
+    loadChildren: () => import('./features/search/search.module').then((m) => m.SearchModule),
+  },
+  {
     path: 'login',
     loadChildren: () => import('./features/auth/auth.module').then((m) => m.AuthModule),
   },

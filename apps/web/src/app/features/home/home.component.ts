@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
@@ -61,6 +62,7 @@ const matchesCityQuery = (city: CityDTO, term: string): boolean => {
 })
 export class HomeComponent implements OnInit {
   private store = inject(Store);
+  private router = inject(Router);
   private malls = inject(MallService);
   private shops = inject(ShopService);
   private history = inject(RecentHistoryService);
@@ -307,11 +309,29 @@ export class HomeComponent implements OnInit {
       return;
     }
 
+    if (this.isShoppingIntentQuestion(trimmed)) {
+      this.recentSearches = this.history.recordSearch(trimmed, this.city);
+      this.router.navigate(['/search'], {
+        queryParams: { q: trimmed },
+      });
+      return;
+    }
+
     this.ambiguousCities = [];
     this.selectedBrand = this.input = this.query = trimmed;
     this.recentSearches = this.history.recordSearch(trimmed, this.city);
     this.filter();
     document.getElementById('matches')?.focus();
+  }
+
+  private isShoppingIntentQuestion(term: string): boolean {
+    const exactCatalogMatch =
+      this.catalog.some((m) => normalize(m.name) === normalize(term)) ||
+      this.brands.some((b) => normalize(b) === normalize(term));
+    if (exactCatalogMatch) return false;
+    return /\b(which\s+mall|where\s+can|i\s+want\s+to|looking\s+for|in\s+[a-z]{3,}|open\s+now)\b/i.test(
+      term,
+    ) || term.split(/\s+/).length >= 4;
   }
 
   recordMallVisit(mall: MallDTO): void {
