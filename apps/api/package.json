@@ -11,6 +11,7 @@
     "seed:gurgaon": "ts-node src/scripts/seed-gurgaon.ts",
     "sync:indexes": "ts-node src/scripts/sync-indexes.ts",
     "migrate:relationships": "ts-node src/scripts/migrate-relationships.ts",
+    "migrate:media": "ts-node src/scripts/migrate-media.ts",
     "test": "tsc -p tsconfig.test.json && node --test dist/test/apps/api/tests",
     "lint": "echo \"Linting backend...\""
   },

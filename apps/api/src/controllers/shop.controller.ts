@@ -1,8 +1,12 @@
-import fs from 'fs';
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
+import {
+  persistUploadedImage,
+  rollbackUploadedImage,
+  StoredObjectResult,
+} from '../services/storage.service';
 import {
   buildRequestChangeSummary,
   recordAuditLog,
@@ -104,10 +108,12 @@ export const getOneShop = catchAsync(async (req: Request, res: Response): Promis
 });
 
 export const createShop = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  let uploadedMedia: StoredObjectResult | null = null;
   try {
     const shopInput = { ...req.body };
     if (req.file) {
-      shopInput.shopImg = `/uploads/shop/${req.file.filename}`;
+      uploadedMedia = await persistUploadedImage(req.file, 'shop');
+      shopInput.shopImg = uploadedMedia.url;
     }
 
     const newShop = await createShopRecord(shopInput);
@@ -128,18 +134,18 @@ export const createShop = catchAsync(async (req: Request, res: Response): Promis
       data: newShop,
     });
   } catch (err) {
-    if (req.file?.path) {
-      await fs.promises.unlink(req.file.path).catch(() => undefined);
-    }
+    await rollbackUploadedImage(uploadedMedia);
     throw err;
   }
 });
 
 export const updateShop = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  let uploadedMedia: StoredObjectResult | null = null;
   try {
     const updateInput = { ...req.body };
     if (req.file) {
-      updateInput.shopImg = `/uploads/shop/${req.file.filename}`;
+      uploadedMedia = await persistUploadedImage(req.file, 'shop');
+      updateInput.shopImg = uploadedMedia.url;
     }
 
     const { shop: updatedShop, derivedAction } = await updateShopWithDiff(
@@ -162,9 +168,7 @@ export const updateShop = catchAsync(async (req: Request, res: Response): Promis
       data: updatedShop,
     });
   } catch (err) {
-    if (req.file?.path) {
-      await fs.promises.unlink(req.file.path).catch(() => undefined);
-    }
+    await rollbackUploadedImage(uploadedMedia);
     throw err;
   }
 });

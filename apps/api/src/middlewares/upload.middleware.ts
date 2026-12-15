@@ -1,30 +1,23 @@
 import { Request } from 'express';
 import multer from 'multer';
+import os from 'os';
 import path from 'path';
 import fs from 'fs';
-import { ApiError } from '../utils/ApiError';
 import httpStatus from 'http-status';
+import { ApiError } from '../utils/ApiError';
 
-const mallUploadDir = path.resolve(process.cwd(), 'uploads/mall');
-const shopUploadDir = path.resolve(process.cwd(), 'uploads/shop');
-
-// Ensure upload folders exist
-if (!fs.existsSync(mallUploadDir)) fs.mkdirSync(mallUploadDir, { recursive: true });
-if (!fs.existsSync(shopUploadDir)) fs.mkdirSync(shopUploadDir, { recursive: true });
+const tempUploadDir = path.resolve(os.tmpdir(), 'mallcity-upload-staging');
+if (!fs.existsSync(tempUploadDir)) {
+  fs.mkdirSync(tempUploadDir, { recursive: true });
+}
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (file.fieldname === 'mallImg') {
-      cb(null, mallUploadDir);
-    } else if (file.fieldname === 'shopImg') {
-      cb(null, shopUploadDir);
-    } else {
-      cb(null, path.resolve(process.cwd(), 'uploads'));
-    }
+  destination: (_req, _file, cb) => {
+    cb(null, tempUploadDir);
   },
-  filename: (req, file, cb) => {
+  filename: (_req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
+    const ext = path.extname(file.originalname || '') || '.jpg';
     cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
   },
 });
@@ -39,7 +32,7 @@ const fileFilter = (_req: Request, file: Express.Multer.File, cb: multer.FileFil
 
 export const upload = multer({
   storage,
-  limits: { fileSize: 15 * 1024 * 1024 }, // 15MB limit
+  limits: { fileSize: 15 * 1024 * 1024 },
   fileFilter,
 });
 

@@ -1,8 +1,12 @@
-import fs from 'fs';
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
 import { logger } from '../configs/logger';
+import {
+  persistUploadedImage,
+  rollbackUploadedImage,
+  StoredObjectResult,
+} from '../services/storage.service';
 import {
   buildRequestChangeSummary,
   deriveEntityUpdateAction,
@@ -107,10 +111,12 @@ export const getOneMall = catchAsync(async (req: Request, res: Response): Promis
 });
 
 export const createMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  let uploadedMedia: StoredObjectResult | null = null;
   try {
     const mallInput = { ...req.body };
     if (req.file) {
-      mallInput.mallImg = `/uploads/mall/${req.file.filename}`;
+      uploadedMedia = await persistUploadedImage(req.file, 'mall');
+      mallInput.mallImg = uploadedMedia.url;
     }
 
     const newMall = await createMallRecord(mallInput);
@@ -131,18 +137,18 @@ export const createMall = catchAsync(async (req: Request, res: Response): Promis
       data: newMall,
     });
   } catch (err) {
-    if (req.file?.path) {
-      await fs.promises.unlink(req.file.path).catch(() => undefined);
-    }
+    await rollbackUploadedImage(uploadedMedia);
     throw err;
   }
 });
 
 export const updateMall = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  let uploadedMedia: StoredObjectResult | null = null;
   try {
     const updateInput = { ...req.body };
     if (req.file) {
-      updateInput.mallImg = `/uploads/mall/${req.file.filename}`;
+      uploadedMedia = await persistUploadedImage(req.file, 'mall');
+      updateInput.mallImg = uploadedMedia.url;
     }
 
     const { mall: updatedMall, syncedShopsCount } = await updateMallAndSyncChildren(
@@ -166,9 +172,7 @@ export const updateMall = catchAsync(async (req: Request, res: Response): Promis
       data: updatedMall,
     });
   } catch (err) {
-    if (req.file?.path) {
-      await fs.promises.unlink(req.file.path).catch(() => undefined);
-    }
+    await rollbackUploadedImage(uploadedMedia);
     throw err;
   }
 });

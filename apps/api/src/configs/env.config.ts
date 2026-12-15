@@ -26,4 +26,14 @@ export const config = {
     email: process.env.ADMIN_EMAIL || 'admin@mallcity.com',
     password: process.env.ADMIN_PASSWORD || 'Admin@123456',
   },
+  storage: {
+    provider: (process.env.STORAGE_PROVIDER || 'local').toLowerCase(),
+    localDir: process.env.STORAGE_LOCAL_DIR || path.resolve(process.cwd(), 'uploads'),
+    publicBaseUrl: process.env.STORAGE_PUBLIC_BASE_URL || '',
+    cloudEndpoint: process.env.STORAGE_CLOUD_ENDPOINT || '',
+    cloudBucket: process.env.STORAGE_BUCKET || '',
+    cloudRegion: process.env.STORAGE_REGION || 'auto',
+    cloudAccessKey: process.env.STORAGE_ACCESS_KEY || '',
+    cloudSecretKey: process.env.STORAGE_SECRET_KEY || '',
+  },
 };

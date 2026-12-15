@@ -42,8 +42,12 @@ app.use(
   })
 );
 
-// Serve uploaded static assets
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
+// Serve configured object storage local media + legacy /uploads fallback across restarts
+app.use('/uploads', express.static(path.resolve(config.storage.localDir)));
+const legacyUploadsDir = path.resolve(process.cwd(), 'uploads');
+if (path.resolve(config.storage.localDir) !== legacyUploadsDir) {
+  app.use('/uploads', express.static(legacyUploadsDir));
+}
 
 // Mount API routes
 app.use('/api', apiRouter);
