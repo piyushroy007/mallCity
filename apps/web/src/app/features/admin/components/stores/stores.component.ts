@@ -17,6 +17,7 @@ import {
   MallDTO,
   MallFloorDTO,
   normalizeFloorCode,
+  PaginationMetaDTO,
   ShopDTO,
   ShopOfferingDTO,
   WeekdayScheduleDTO,
@@ -34,6 +35,7 @@ import {
   addShopFailure,
   addShopSuccess,
   archiveShop,
+  getAdminPagedShops,
   getAdminShopList,
   getShopList,
   restoreShop,
@@ -41,7 +43,11 @@ import {
   updateShopFailure,
   updateShopSuccess,
 } from '../../../../shared/store/shop/shop.actions';
-import { selectAdminShops } from '../../../../shared/store/shop/shop.selectors';
+import {
+  selectAdminPagedShops,
+  selectAdminShopsMeta,
+} from '../../../../shared/store/shop/shop.selectors';
+import { AdminStorePageQuery } from '../store-list/store-list.component';
 
 export interface OfferingDraftRow {
   categoryId: string;
@@ -78,7 +84,9 @@ export class StoresComponent implements OnInit, OnDestroy {
     CATALOG_STATUSES.PERMANENTLY_CLOSED,
   ];
 
-  shops$: Observable<ShopDTO[]> = this.store.select(selectAdminShops);
+  shops$: Observable<ShopDTO[]> = this.store.select(selectAdminPagedShops);
+  shopsMeta$: Observable<PaginationMetaDTO> = this.store.select(selectAdminShopsMeta);
+  currentQuery: AdminStorePageQuery = { page: 1, limit: 10, status: 'ALL', q: '' };
 
   shopForm!: FormGroup;
   offeringRows: OfferingDraftRow[] = [{ categoryId: '', audiences: [] }];
@@ -100,7 +108,7 @@ export class StoresComponent implements OnInit, OnDestroy {
     this.initForm();
     this.store.dispatch(getAdminCityList());
     this.store.dispatch(getAdminMallList());
-    this.store.dispatch(getAdminShopList());
+    this.dispatchPagedShops();
     this.loadTaxonomies();
 
     this.subs.add(
@@ -530,6 +538,25 @@ export class StoresComponent implements OnInit, OnDestroy {
     );
   }
 
+  onQueryChange(query: AdminStorePageQuery): void {
+    this.currentQuery = query;
+    this.dispatchPagedShops();
+  }
+
+  private dispatchPagedShops(): void {
+    this.store.dispatch(
+      getAdminPagedShops({
+        filters: {
+          includeUnpublished: true,
+          page: this.currentQuery.page,
+          limit: this.currentQuery.limit,
+          ...(this.currentQuery.status !== 'ALL' ? { status: this.currentQuery.status } : {}),
+          ...(this.currentQuery.q ? { q: this.currentQuery.q } : {}),
+        },
+      }),
+    );
+  }
+
   onVerifyShop(event: { shop: ShopDTO; source: string }): void {
     const id = event.shop.id || event.shop._id;
     if (!id) return;
@@ -537,6 +564,7 @@ export class StoresComponent implements OnInit, OnDestroy {
       next: () => {
         this.toastr.success(`Verified "${event.shop.name}" via ${event.source}.`, 'Verified');
         this.store.dispatch(getAdminShopList());
+        this.dispatchPagedShops();
         this.store.dispatch(getShopList({}));
       },
       error: (err) => {

@@ -3,7 +3,9 @@
   <div class="col-12 col-lg-7">
     <app-store-admin-list
       [storeListInput]="(shops$ | async) || []"
+      [paginationMeta]="(shopsMeta$ | async)!"
       [presetStatusFilter]="presetStatusFilter"
+      (queryChange)="onQueryChange($event)"
       (editShop)="onEditShop($event)"
       (archiveShop)="onArchiveShop($event)"
       (restoreShop)="onRestoreShop($event)"

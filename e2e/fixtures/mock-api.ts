@@ -21,7 +21,9 @@ import {
   ImportPreviewRowDTO,
   ImportRowIssueDTO,
   MallDTO,
+  MAX_PAGE_LIMIT,
   normalizeFloorCode,
+  paginateArray,
   ShopDTO,
   ShopOfferingDTO,
   USER_ROLES,
@@ -308,19 +310,52 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     if (pathname === '/api/v1/mall' || pathname === '/api/v1/malls') {
       if (method === 'GET') {
         const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
+        const statusParam = reqUrl.searchParams.get('status') || '';
+        const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
         const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+        const pageParam = reqUrl.searchParams.get('page');
+        const limitParam = reqUrl.searchParams.get('limit');
         const activeCities = new Set(
           state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
         );
-        const filtered = state.malls.filter((m) => {
-          const status = m.status || 'ACTIVE';
-          if (!includeUnpublished) {
-            if (!activeCities.has(m.city.toLowerCase())) return false;
-            if (status !== 'ACTIVE' && status !== 'TEMPORARILY_CLOSED') return false;
+        const filtered = state.malls
+          .filter((m) => {
+            const status = m.status || 'ACTIVE';
+            if (!includeUnpublished) {
+              if (!activeCities.has(m.city.toLowerCase())) return false;
+              if (status !== 'ACTIVE' && status !== 'TEMPORARILY_CLOSED') return false;
+            }
+            if (cityParam && m.city.toLowerCase() !== cityParam) return false;
+            if (statusParam && status !== statusParam) return false;
+            if (qParam) {
+              const haystack = `${m.name} ${m.city} ${m.address || ''}`.toLowerCase();
+              if (!haystack.includes(qParam)) return false;
+            }
+            return true;
+          })
+          .sort(
+            (a, b) =>
+              a.name.localeCompare(b.name) ||
+              String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
+          );
+
+        if (pageParam !== null || limitParam !== null) {
+          const parsedPage = pageParam !== null ? Number(pageParam) : 1;
+          const parsedLimit = limitParam !== null ? Number(limitParam) : 20;
+          if (
+            !Number.isInteger(parsedPage) ||
+            parsedPage < 1 ||
+            !Number.isInteger(parsedLimit) ||
+            parsedLimit < 1 ||
+            parsedLimit > MAX_PAGE_LIMIT
+          ) {
+            return route.fulfill({ status: 400, json: { message: 'Invalid pagination query' } });
           }
-          if (cityParam && m.city.toLowerCase() !== cityParam) return false;
-          return true;
-        });
+          return route.fulfill({
+            json: paginateArray(filtered, { page: parsedPage, limit: parsedLimit }),
+          });
+        }
+
         return route.fulfill({ json: filtered });
       }
 
@@ -869,7 +904,11 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const floorParam = reqUrl.searchParams.get('floor') || reqUrl.searchParams.get('floorNo');
       const categoryParam = (reqUrl.searchParams.get('category') || '').toLowerCase();
       const cuisineParam = (reqUrl.searchParams.get('cuisine') || '').toLowerCase();
+      const statusParam = reqUrl.searchParams.get('status') || '';
+      const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
       const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+      const pageParam = reqUrl.searchParams.get('page');
+      const limitParam = reqUrl.searchParams.get('limit');
 
       const expandedCategorySlugs = new Set<string>();
       const expandedCategoryNames = new Set<string>();
@@ -935,8 +974,38 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           const cList = (shop.cuisineIds || []).map((c) => c.toLowerCase());
           if (!cList.includes(cuisineParam)) return false;
         }
+        if (statusParam) {
+          const st = shop.status || 'ACTIVE';
+          if (st !== statusParam) return false;
+        }
+        if (qParam) {
+          const haystack = `${shop.name} ${shop.shopNumber || ''} ${shop.description || ''} ${shop.shopType || ''} ${shop.mallName} ${(shop.floorCodes || []).join(' ')}`.toLowerCase();
+          if (!haystack.includes(qParam)) return false;
+        }
         return true;
-      });
+      }).sort(
+        (a, b) =>
+          a.name.localeCompare(b.name) ||
+          String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
+      );
+
+      if (pageParam !== null || limitParam !== null) {
+        const parsedPage = pageParam !== null ? Number(pageParam) : 1;
+        const parsedLimit = limitParam !== null ? Number(limitParam) : 20;
+        if (
+          !Number.isInteger(parsedPage) ||
+          parsedPage < 1 ||
+          !Number.isInteger(parsedLimit) ||
+          parsedLimit < 1 ||
+          parsedLimit > MAX_PAGE_LIMIT
+        ) {
+          return route.fulfill({ status: 400, json: { message: 'Invalid pagination query' } });
+        }
+        return route.fulfill({
+          json: paginateArray(filtered, { page: parsedPage, limit: parsedLimit }),
+        });
+      }
+
       return route.fulfill({ json: filtered });
     }
 

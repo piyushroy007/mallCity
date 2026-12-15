@@ -1,5 +1,5 @@
 import Joi from 'joi';
-import { CATALOG_STATUSES } from '@mallcity/shared';
+import { CATALOG_STATUSES, MAX_PAGE_LIMIT } from '@mallcity/shared';
 import {
   addressDetailsSchema,
   contactSchema,
@@ -25,9 +25,13 @@ export const listMallsSchema = Joi.object({
     cityId: Joi.string().optional().trim().allow(''),
     city: Joi.string().optional().trim().allow(''),
     cityCode: Joi.number().integer().optional(),
+    q: Joi.string().optional().trim().allow(''),
+    status: Joi.string().valid(...statusValues).optional(),
     openNow: Joi.boolean().optional(),
     at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),
+    page: Joi.number().integer().min(1).optional(),
+    limit: Joi.number().integer().min(1).max(MAX_PAGE_LIMIT).optional(),
   }).optional(),
 });
 

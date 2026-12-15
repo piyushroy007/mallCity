@@ -9,6 +9,7 @@ import {
   DatedExceptionDTO,
   formatAddressSummary,
   MallDTO,
+  PaginationMetaDTO,
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
@@ -21,12 +22,17 @@ import {
   addMallSuccess,
   archiveMall,
   getAdminMallList,
+  getAdminPagedMalls,
   getMallList,
   restoreMall,
   updateMall,
   updateMallSuccess,
 } from '../../../../shared/store/mall/mall.actions';
-import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
+import {
+  selectAdminMallsMeta,
+  selectAdminPagedMalls,
+} from '../../../../shared/store/mall/mall.selectors';
+import { AdminListPageQuery } from '../mall-list/mall-list.component';
 
 @Component({
   selector: 'app-malls',
@@ -53,7 +59,9 @@ export class MallsComponent implements OnInit, OnDestroy {
   venueTypes = ['MALL', 'SHOPPING_COMPLEX', 'HIGH_STREET', 'MARKET'];
   coverageOptions = ['unknown', 'partial', 'verified'];
 
-  malls$: Observable<MallDTO[]> = this.store.select(selectAdminMalls);
+  malls$: Observable<MallDTO[]> = this.store.select(selectAdminPagedMalls);
+  mallsMeta$: Observable<PaginationMetaDTO> = this.store.select(selectAdminMallsMeta);
+  currentQuery: AdminListPageQuery = { page: 1, limit: 10, status: 'ALL', q: '' };
 
   mallForm!: FormGroup;
   selectedFile: File | null = null;
@@ -74,6 +82,7 @@ export class MallsComponent implements OnInit, OnDestroy {
     this.initForm();
     this.store.dispatch(getAdminCityList());
     this.store.dispatch(getAdminMallList());
+    this.dispatchPagedMalls();
 
     this.subs.add(
       this.store.select(selectAdminCities).subscribe((cities) => {
@@ -211,6 +220,25 @@ export class MallsComponent implements OnInit, OnDestroy {
     );
   }
 
+  onQueryChange(query: AdminListPageQuery): void {
+    this.currentQuery = query;
+    this.dispatchPagedMalls();
+  }
+
+  private dispatchPagedMalls(): void {
+    this.store.dispatch(
+      getAdminPagedMalls({
+        filters: {
+          includeUnpublished: true,
+          page: this.currentQuery.page,
+          limit: this.currentQuery.limit,
+          ...(this.currentQuery.status !== 'ALL' ? { status: this.currentQuery.status } : {}),
+          ...(this.currentQuery.q ? { q: this.currentQuery.q } : {}),
+        },
+      }),
+    );
+  }
+
   onVerifyMall(event: { mall: MallDTO; source: string }): void {
     const id = event.mall.id || event.mall._id;
     if (!id) return;
@@ -218,6 +246,7 @@ export class MallsComponent implements OnInit, OnDestroy {
       next: () => {
         this.toastr.success(`Verified "${event.mall.name}" via ${event.source}.`, 'Verified');
         this.store.dispatch(getAdminMallList());
+        this.dispatchPagedMalls();
         this.store.dispatch(getMallList({}));
       },
       error: (err) => {

@@ -21,22 +21,35 @@ import { CITY_FEATURE_KEY, CityState } from '../src/app/shared/store/city/city.s
 import {
   addMallFailure,
   getAdminMallList,
+  getAdminPagedMalls,
+  getAdminPagedMallsSuccess,
   getMallList,
   getMallListFailure,
   getMallListSuccess,
+  getPagedMalls,
+  getPagedMallsSuccess,
   updateMallSuccess,
 } from '../src/app/shared/store/mall/mall.actions';
 import { mallReducer } from '../src/app/shared/store/mall/mall.reducer';
 import {
   selectAdminMalls,
+  selectAdminMallsMeta,
+  selectAdminPagedMalls,
   selectMallError,
   selectMallLoading,
   selectMalls,
+  selectPagedMalls,
+  selectPagedMallsMeta,
 } from '../src/app/shared/store/mall/mall.selectors';
 import { MALL_FEATURE_KEY, MallState } from '../src/app/shared/store/mall/mall.state';
 import {
+  getAdminPagedShops,
+  getAdminPagedShopsSuccess,
   getAdminShopList,
   getAdminShopListFailure,
+  getPagedShops,
+  getPagedShopsFailure,
+  getPagedShopsSuccess,
   getShopList,
   getShopListFailure,
   getShopListSuccess,
@@ -44,7 +57,11 @@ import {
 } from '../src/app/shared/store/shop/shop.actions';
 import { shopReducer } from '../src/app/shared/store/shop/shop.reducer';
 import {
+  selectAdminPagedShops,
   selectAdminShops,
+  selectAdminShopsMeta,
+  selectPagedShops,
+  selectPagedShopsMeta,
   selectShopError,
   selectShopLoading,
   selectShops,
@@ -231,5 +248,81 @@ describe('MC-001: Separate NgRx Feature States Isolation', () => {
     state = rootReducer(state, updateShopSuccess({ shop: sampleShop('shop-1', 'Y') }));
     assert.equal(selectMallError(state), null);
     assert.equal(selectShopError(state), null);
+  });
+
+  it('tracks paginated public and admin metadata independently across mall and shop slices (MC-008/MC-067)', () => {
+    let state = rootReducer(undefined, { type: '@@INIT' });
+
+    state = rootReducer(state, getPagedMalls({ filters: { city: 'Gurugram', page: 2, limit: 6 } }));
+    assert.equal(selectMallLoading(state), true);
+    assert.equal(selectShopLoading(state), false);
+
+    state = rootReducer(
+      state,
+      getPagedMallsSuccess({
+        response: {
+          items: [sampleMall('mall-2', 'MGF Metropolitan')],
+          meta: { page: 2, limit: 6, total: 7, totalPages: 2, hasNextPage: false, hasPrevPage: true },
+        },
+      }),
+    );
+    assert.equal(selectPagedMalls(state).length, 1);
+    assert.equal(selectPagedMallsMeta(state).total, 7);
+    assert.equal(selectPagedMallsMeta(state).page, 2);
+
+    state = rootReducer(
+      state,
+      getAdminPagedMalls({ filters: { includeUnpublished: true, status: 'DRAFT', page: 1, limit: 10 } }),
+    );
+    state = rootReducer(
+      state,
+      getAdminPagedMallsSuccess({
+        response: {
+          items: [sampleMall('mall-3', 'Draft Plaza')],
+          meta: { page: 1, limit: 10, total: 1, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+        },
+      }),
+    );
+    assert.equal(selectAdminPagedMalls(state)[0].name, 'Draft Plaza');
+    assert.equal(selectAdminMallsMeta(state).total, 1);
+
+    state = rootReducer(state, getPagedShops({ filters: { mallId: 'mall-1', page: 1, limit: 2 } }));
+    state = rootReducer(
+      state,
+      getPagedShopsFailure({ error: 'Shop page error' }),
+    );
+    assert.equal(selectShopError(state), 'Shop page error');
+    assert.equal(selectMallError(state), null);
+    assert.equal(selectPagedShops(state).length, 0);
+
+    state = rootReducer(
+      state,
+      getPagedShopsSuccess({
+        response: {
+          items: [sampleShop('shop-1', 'Nike')],
+          meta: { page: 1, limit: 2, total: 3, totalPages: 2, hasNextPage: true, hasPrevPage: false },
+        },
+      }),
+    );
+    state = rootReducer(
+      state,
+      getAdminPagedShops({ filters: { includeUnpublished: true, page: 1, limit: 10 } }),
+    );
+    state = rootReducer(
+      state,
+      getAdminPagedShopsSuccess({
+        response: {
+          items: [sampleShop('shop-1', 'Nike')],
+          meta: { page: 1, limit: 10, total: 4, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+        },
+      }),
+    );
+    assert.equal(selectPagedShopsMeta(state).total, 3);
+    assert.equal(selectAdminPagedShops(state).length, 1);
+    assert.equal(selectAdminShopsMeta(state).total, 4);
+
+    // Updating an outlet updates matching row in adminPagedShops cleanly
+    state = rootReducer(state, updateShopSuccess({ shop: sampleShop('shop-1', 'Nike Factory') }));
+    assert.equal(selectAdminPagedShops(state)[0].name, 'Nike Factory');
   });
 });

@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { ToastrService } from 'ngx-toastr';
 import { of } from 'rxjs';
-import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
+import { catchError, exhaustMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ShopService } from '../../../core/services/shop.service';
 import {
   addShop,
@@ -11,9 +12,15 @@ import {
   archiveShop,
   archiveShopFailure,
   archiveShopSuccess,
+  getAdminPagedShops,
+  getAdminPagedShopsFailure,
+  getAdminPagedShopsSuccess,
   getAdminShopList,
   getAdminShopListFailure,
   getAdminShopListSuccess,
+  getPagedShops,
+  getPagedShopsFailure,
+  getPagedShopsSuccess,
   getShopList,
   getShopListFailure,
   getShopListSuccess,
@@ -24,10 +31,12 @@ import {
   updateShopFailure,
   updateShopSuccess,
 } from './shop.actions';
+import { selectLastAdminShopsQuery, selectLastShopsQuery } from './shop.selectors';
 
 @Injectable()
 export class ShopEffects {
   private actions$ = inject(Actions);
+  private store = inject(Store);
   private shopService = inject(ShopService);
   private toastr = inject(ToastrService);
 
@@ -40,6 +49,21 @@ export class ShopEffects {
           catchError((error) => {
             this.toastr.error('Failed to load shops list', 'Error');
             return of(getShopListFailure({ error: error.message || 'Error loading shops' }));
+          }),
+        ),
+      ),
+    ),
+  );
+
+  getPagedShops$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getPagedShops),
+      switchMap((action) =>
+        this.shopService.getShopsPaged(action.filters).pipe(
+          map((response) => getPagedShopsSuccess({ response })),
+          catchError((error) => {
+            this.toastr.error('Failed to load paginated outlets', 'Error');
+            return of(getPagedShopsFailure({ error: error.message || 'Error loading shops' }));
           }),
         ),
       ),
@@ -63,14 +87,45 @@ export class ShopEffects {
     ),
   );
 
+  getAdminPagedShops$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(getAdminPagedShops),
+      switchMap((action) =>
+        this.shopService
+          .getShopsPaged({ includeUnpublished: true, ...(action.filters ?? {}) })
+          .pipe(
+            map((response) => getAdminPagedShopsSuccess({ response })),
+            catchError((error) => {
+              this.toastr.error('Failed to load admin outlets page', 'Error');
+              return of(
+                getAdminPagedShopsFailure({
+                  error: error.message || 'Error loading admin shops',
+                }),
+              );
+            }),
+          ),
+      ),
+    ),
+  );
+
   addShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(addShop),
-      exhaustMap((action) =>
+      withLatestFrom(
+        this.store.select(selectLastAdminShopsQuery),
+        this.store.select(selectLastShopsQuery),
+      ),
+      exhaustMap(([action, adminQuery, publicQuery]) =>
         this.shopService.createShop(action.formData).pipe(
           switchMap((res) => {
             this.toastr.success(`Shop "${res.name}" added successfully!`, 'Success');
-            return of(addShopSuccess(), getShopList({}), getAdminShopList());
+            return of(
+              addShopSuccess(),
+              getShopList({}),
+              getPagedShops({ filters: publicQuery }),
+              getAdminShopList(),
+              getAdminPagedShops({ filters: adminQuery }),
+            );
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error adding shop', 'Error');
@@ -84,11 +139,21 @@ export class ShopEffects {
   updateShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateShop),
-      exhaustMap((action) =>
+      withLatestFrom(
+        this.store.select(selectLastAdminShopsQuery),
+        this.store.select(selectLastShopsQuery),
+      ),
+      exhaustMap(([action, adminQuery, publicQuery]) =>
         this.shopService.updateShop(action.shopId, action.payload).pipe(
           switchMap((res) => {
             this.toastr.success(`Outlet "${res.data.name}" updated successfully!`, 'Success');
-            return of(updateShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+            return of(
+              updateShopSuccess({ shop: res.data }),
+              getShopList({}),
+              getPagedShops({ filters: publicQuery }),
+              getAdminShopList(),
+              getAdminPagedShops({ filters: adminQuery }),
+            );
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error updating outlet', 'Error');
@@ -102,11 +167,21 @@ export class ShopEffects {
   archiveShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(archiveShop),
-      exhaustMap((action) =>
+      withLatestFrom(
+        this.store.select(selectLastAdminShopsQuery),
+        this.store.select(selectLastShopsQuery),
+      ),
+      exhaustMap(([action, adminQuery, publicQuery]) =>
         this.shopService.archiveShop(action.shopId).pipe(
           switchMap((res) => {
             this.toastr.success(`Outlet "${res.data.name}" archived.`, 'Archived');
-            return of(archiveShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+            return of(
+              archiveShopSuccess({ shop: res.data }),
+              getShopList({}),
+              getPagedShops({ filters: publicQuery }),
+              getAdminShopList(),
+              getAdminPagedShops({ filters: adminQuery }),
+            );
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error archiving outlet', 'Error');
@@ -120,11 +195,21 @@ export class ShopEffects {
   restoreShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(restoreShop),
-      exhaustMap((action) =>
+      withLatestFrom(
+        this.store.select(selectLastAdminShopsQuery),
+        this.store.select(selectLastShopsQuery),
+      ),
+      exhaustMap(([action, adminQuery, publicQuery]) =>
         this.shopService.restoreShop(action.shopId).pipe(
           switchMap((res) => {
             this.toastr.success(`Outlet "${res.data.name}" restored.`, 'Restored');
-            return of(restoreShopSuccess({ shop: res.data }), getShopList({}), getAdminShopList());
+            return of(
+              restoreShopSuccess({ shop: res.data }),
+              getShopList({}),
+              getPagedShops({ filters: publicQuery }),
+              getAdminShopList(),
+              getAdminPagedShops({ filters: adminQuery }),
+            );
           }),
           catchError((err) => {
             this.toastr.error(err.error?.message || 'Error restoring outlet', 'Error');

@@ -524,10 +524,32 @@ export async function updateMallAndSyncChildren(
  * Build a transition-safe Mongoose filter for listing Malls by cityId, cityCode, city name/alias,
  * and publication visibility.
  */
+function buildStatusFilterClause(
+  status: string | undefined,
+  includeUnpublished: boolean,
+): Record<string, unknown> | null {
+  if (!status || !status.trim()) return null;
+  const normalized = status.trim();
+  if (
+    !includeUnpublished &&
+    !PUBLIC_VISIBLE_STATUSES.includes(normalized as CatalogStatus)
+  ) {
+    return { _id: { $in: [] } };
+  }
+  if (normalized === CATALOG_STATUSES.ACTIVE) {
+    return {
+      $or: [{ status: CATALOG_STATUSES.ACTIVE }, { status: { $exists: false } }],
+    };
+  }
+  return { status: normalized };
+}
+
 export async function buildMallFilter(query: {
   city?: string;
   cityId?: string;
   cityCode?: number | string;
+  status?: string;
+  q?: string;
   includeUnpublished?: boolean | string;
 }): Promise<Record<string, unknown>> {
   const clauses: Record<string, unknown>[] = [];
@@ -539,6 +561,23 @@ export async function buildMallFilter(query: {
       $or: [
         { status: { $in: [...PUBLIC_VISIBLE_STATUSES] } },
         { status: { $exists: false } },
+      ],
+    });
+  }
+
+  const statusClause = buildStatusFilterClause(query.status, includeUnpublished);
+  if (statusClause) {
+    clauses.push(statusClause);
+  }
+
+  if (query.q && query.q.trim()) {
+    const searchRegex = new RegExp(escapeRegex(query.q.trim()), 'i');
+    clauses.push({
+      $or: [
+        { name: searchRegex },
+        { city: searchRegex },
+        { address: searchRegex },
+        { 'addressDetails.locality': searchRegex },
       ],
     });
   }
@@ -610,6 +649,7 @@ export async function buildShopFilter(query: {
   city?: string;
   floorNo?: string;
   shopType?: string;
+  status?: string;
   includeUnpublished?: boolean | string;
 }): Promise<Record<string, unknown>> {
   const clauses: Record<string, unknown>[] = [];
@@ -623,6 +663,39 @@ export async function buildShopFilter(query: {
         { status: { $exists: false } },
       ],
     });
+
+    const [inactiveCities, hiddenMalls] = await Promise.all([
+      CityModel.find({ isActive: false }).select('_id name').lean(),
+      MallModel.find({ status: { $exists: true, $nin: [...PUBLIC_VISIBLE_STATUSES] } })
+        .select('_id')
+        .lean(),
+    ]);
+    const inactiveCityMalls =
+      inactiveCities.length > 0
+        ? await MallModel.find({ cityId: { $in: inactiveCities.map((c) => c._id) } })
+            .select('_id')
+            .lean()
+        : [];
+    const hiddenMallRefs = Array.from(
+      new Set([...hiddenMalls, ...inactiveCityMalls].flatMap((m) => [m._id, m._id.toString()])),
+    );
+    if (hiddenMallRefs.length > 0) {
+      clauses.push({ mallId: { $nin: hiddenMallRefs } });
+    }
+    if (inactiveCities.length > 0) {
+      const inactiveCityNames = inactiveCities.map((c) => exactCaseInsensitiveRegex(c.name));
+      clauses.push({
+        $or: [
+          { mallId: { $exists: true, $ne: null } },
+          { city: { $nin: inactiveCityNames } },
+        ],
+      });
+    }
+  }
+
+  const statusClause = buildStatusFilterClause(query.status, includeUnpublished);
+  if (statusClause) {
+    clauses.push(statusClause);
   }
 
   if (query.mallId && query.mallId.trim()) {

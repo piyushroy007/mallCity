@@ -3,7 +3,7 @@
     <div>
       <h4 class="m-0 d-flex align-items-center gap-2">
         <mat-icon class="header-icon">storefront</mat-icon>
-        <span>Existing Malls ({{ dataSource.data.length }} / {{ mallListInput.length }})</span>
+        <span>Existing Malls ({{ dataSource.data.length }} / {{ paginationMeta.total }})</span>
       </h4>
     </div>
 
@@ -249,8 +249,12 @@
   </div>
 
   <mat-paginator
-    [pageSizeOptions]="[5, 10, 20]"
+    [length]="paginationMeta.total"
+    [pageIndex]="paginationMeta.page - 1"
+    [pageSize]="paginationMeta.limit"
+    [pageSizeOptions]="[5, 10, 20, 50]"
     showFirstLastButtons
+    (page)="onPageChange($event)"
     aria-label="Select page of Mall List Table"
   ></mat-paginator>
 </div>

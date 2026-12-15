@@ -2,11 +2,16 @@ import httpStatus from 'http-status';
 import { Types } from 'mongoose';
 import {
   buildGoogleMapsDirectionsUrl,
+  buildPaginationMeta,
   CATALOG_STATUSES,
   CreateMallDTO,
   evaluateOpeningStatus,
   MallDTO,
+  normalizePagination,
   normalizeSlug,
+  PagedResponseDTO,
+  paginateArray,
+  PaginationQueryDTO,
   PUBLIC_VISIBLE_STATUSES,
 } from '@mallcity/shared';
 import { CityModel } from '../models/city.model';
@@ -23,6 +28,8 @@ export interface MallListQuery {
   city?: string;
   cityId?: string;
   cityCode?: number | string;
+  q?: string;
+  status?: string;
   openNow?: boolean | string;
   at?: string | Date;
   includeUnpublished?: boolean | string;
@@ -37,12 +44,8 @@ function parseEvalDate(at?: string | Date): Date {
   return new Date();
 }
 
-/** List malls using canonical city filters, deterministic sorting, openingStatus, and optional openNow. */
-export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
-  const filter = await buildMallFilter(query);
-  const malls = await MallModel.find(filter).sort({ name: 1, _id: 1 });
-  const now = parseEvalDate(query.at);
-  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+async function enrichMalls(malls: MallDocument[], now: Date): Promise<MallDTO[]> {
+  if (malls.length === 0) return [];
 
   const cityIds = Array.from(
     new Set(malls.map((m) => (m.cityId ? String(m.cityId) : '')).filter(Boolean)),
@@ -61,8 +64,7 @@ export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
     }
   }
 
-  const enriched: MallDTO[] = [];
-  for (const mall of malls) {
+  return malls.map((mall) => {
     const dto = mall.toJSON() as unknown as MallDTO;
     const timezone = dto.cityId ? timezoneByCityId.get(dto.cityId) : undefined;
     const openingStatus = evaluateOpeningStatus({
@@ -73,18 +75,50 @@ export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
       mallWeeklyHours: dto.openingHours,
       mallExceptions: dto.exceptions,
     });
-    if (wantOpenNow && openingStatus.status !== 'OPEN') {
-      continue;
-    }
     const directionsUrl = buildGoogleMapsDirectionsUrl(dto.location);
-    enriched.push({
+    return {
       ...dto,
       openingStatus,
       ...(directionsUrl ? { directionsUrl } : {}),
-    });
+    };
+  });
+}
+
+/** List malls using canonical city filters, deterministic sorting, openingStatus, and optional openNow. */
+export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
+  const filter = await buildMallFilter(query);
+  const malls = await MallModel.find(filter).sort({ name: 1, _id: 1 });
+  const enriched = await enrichMalls(malls, parseEvalDate(query.at));
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  return wantOpenNow
+    ? enriched.filter((mall) => mall.openingStatus?.status === 'OPEN')
+    : enriched;
+}
+
+/** List malls with validated server-side pagination and stable { name: 1, _id: 1 } ordering. */
+export async function listMallsPaged(
+  query: MallListQuery & PaginationQueryDTO = {},
+): Promise<PagedResponseDTO<MallDTO>> {
+  const { page, limit, skip } = normalizePagination(query);
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  if (wantOpenNow) {
+    const allOpen = await listMalls(query);
+    return paginateArray(allOpen, { page, limit });
   }
 
-  return enriched;
+  const filter = await buildMallFilter(query);
+  const [total, pageDocs] = await Promise.all([
+    MallModel.countDocuments(filter),
+    MallModel.find(filter).sort({ name: 1, _id: 1 }).skip(skip).limit(limit),
+  ]);
+  const items = await enrichMalls(pageDocs, parseEvalDate(query.at));
+
+  return {
+    items,
+    meta: buildPaginationMeta(total, page, limit),
+  };
 }
 
 /**

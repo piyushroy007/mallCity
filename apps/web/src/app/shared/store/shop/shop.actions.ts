@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ShopDTO, UpdateShopDTO } from '@mallcity/shared';
+import { PagedResponseDTO, ShopDTO, UpdateShopDTO } from '@mallcity/shared';
 import { ShopQueryFilters } from '../../../core/services/shop.service';
 
 export const getShopList = createAction(
@@ -15,6 +15,19 @@ export const getShopListFailure = createAction(
   props<{ error: string }>(),
 );
 
+export const getPagedShops = createAction(
+  '[Shop API] Get Paged Shops',
+  props<{ filters?: ShopQueryFilters }>(),
+);
+export const getPagedShopsSuccess = createAction(
+  '[Shop API] Get Paged Shops Success',
+  props<{ response: PagedResponseDTO<ShopDTO> }>(),
+);
+export const getPagedShopsFailure = createAction(
+  '[Shop API] Get Paged Shops Failure',
+  props<{ error: string }>(),
+);
+
 export const getAdminShopList = createAction('[Admin Shop API] Get Admin Shop List');
 export const getAdminShopListSuccess = createAction(
   '[Admin Shop API] Get Admin Shop List Success',
@@ -22,6 +35,19 @@ export const getAdminShopListSuccess = createAction(
 );
 export const getAdminShopListFailure = createAction(
   '[Admin Shop API] Get Admin Shop List Failure',
+  props<{ error: string }>(),
+);
+
+export const getAdminPagedShops = createAction(
+  '[Admin Shop API] Get Admin Paged Shops',
+  props<{ filters?: ShopQueryFilters }>(),
+);
+export const getAdminPagedShopsSuccess = createAction(
+  '[Admin Shop API] Get Admin Paged Shops Success',
+  props<{ response: PagedResponseDTO<ShopDTO> }>(),
+);
+export const getAdminPagedShopsFailure = createAction(
+  '[Admin Shop API] Get Admin Paged Shops Failure',
   props<{ error: string }>(),
 );
 

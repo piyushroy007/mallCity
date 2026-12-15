@@ -71,7 +71,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | A13 | Edit or move shop | V1 | API PUT/PATCH /shops/:shopId validates floorCodes and supports moving malls, and Admin `StoresComponent` / `StoreAdminListComponent` support editing details, floors, offerings, and moving outlets between malls (MC-020/MC-029) | Implemented |
 | A14 | Delete or restore shop | V1 | API POST /shops/:shopId/archive and /restore track previousStatus and check parent visibility, and Admin `StoreAdminListComponent` / `StoresComponent` provide inline archive confirmation, Trash (`Archived`) filter, and prior-status restoration (MC-020/MC-030) | Implemented |
 | A15 | Shop image upload | V1 | Multipart upload | Implemented |
-| A16 | Admin search and pagination | V1 | Client-side tables | Implemented |
+| A16 | Admin search and pagination | V1 | Server-backed bounded `page`/`limit`, status pills, and text search (`getAdminPagedMalls`/`getAdminPagedShops`) with automatic reset to page 1 on filter change implemented across Malls & Outlets Admin tables (MC-008/MC-067) | Implemented |
 | A17 | Category management | V1 | Category CRUD, tree, archive/reassignment, cycle validation APIs, and Admin `CategoriesComponent` UI with synonyms, cycle blocking, and safe retirement implemented (MC-018/MC-027) | Implemented |
 | A18 | Floor management | V1 | Mall schema enforces ordered unique floors[], occupied-level guard blocks unsafe removal with 409 Conflict, and Admin `FloorsComponent` UI is implemented (MC-026) | Implemented |
 | A19 | Timing management | V1 | Weekly schedule, overnight spillover, dated exceptions, `hoursMode` override/inherit APIs, and reusable Admin `HoursEditorComponent` across Malls & Outlets implemented (MC-021/MC-062) | Implemented |
@@ -94,7 +94,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | Q05 | Resilience and accessibility | V1 | Some fallback and empty states | Partially implemented |
 | Q06 | Analytics and operations | V1 | Health and logging routes | Partially implemented |
 | Q07 | Automated E2E coverage | V1 | `@playwright/test` suite (`e2e/smoke.spec.ts`), static SPA runner (`e2e/serve-web.mjs`), and GitHub Actions CI workflow (`.github/workflows/ci.yml` with MongoDB 7 + `seed:gurgaon`) implemented (MC-061); expanded page/admin specs added per Phase 3–4 | Partially implemented |
-| Q08 | Server pagination | V1 | Shared `PaginationQueryDTO`/`PagedResponseDTO` and normalization helpers added (MC-022); endpoint and UI wiring pending in MC-008/MC-067 | Partially implemented |
+| Q08 | Server pagination | V1 | Validated bounded server pagination (`page >= 1`, `1 <= limit <= 100`) with `{ name: 1, _id: 1 }` sorting, shared `PagedResponseDTO` envelope + legacy array fallback on `/malls` and `/shops`, NgRx slice support, and Admin + Public UI adoption resetting to page 1 on filter changes implemented (MC-008/MC-067) | Implemented |
 | Q09 | Validation and sessions | V1 | Strict Joi validation across routes with temp upload cleanup (MC-003) and documented ADR 007 JWT session lifecycle policy & E2E lifecycle coverage (MC-004); HttpOnly/401/hardening tracked in MC-066 | Partially implemented |
 
 ### Future feature inventory

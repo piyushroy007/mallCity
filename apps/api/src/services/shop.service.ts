@@ -5,12 +5,17 @@ import {
   AudienceCode,
   BrandDTO,
   buildGoogleMapsDirectionsUrl,
+  buildPaginationMeta,
   CATALOG_STATUSES,
   CreateShopDTO,
   evaluateOpeningStatus,
   MallDTO,
   normalizeFloorCode,
+  normalizePagination,
   normalizeSlug,
+  PagedResponseDTO,
+  paginateArray,
+  PaginationQueryDTO,
   PUBLIC_VISIBLE_STATUSES,
   ShopDetailResponseDTO,
   ShopDTO,
@@ -44,6 +49,7 @@ export interface ShopListQuery {
   shopType?: string | string[];
   audience?: string | string[];
   cuisine?: string | string[];
+  status?: string;
   q?: string;
   openNow?: boolean | string;
   at?: string | Date;
@@ -169,11 +175,7 @@ async function resolveBrandObjectId(brandId?: string | null): Promise<Types.Obje
   return objectId;
 }
 
-/**
- * List shops with canonical mall/city refs, exact floorCodes membership,
- * $elemMatch category + audience filtering, cuisine, and text search.
- */
-export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
+async function buildShopListFilter(query: ShopListQuery): Promise<Record<string, unknown>> {
   const includeUnpublished =
     query.includeUnpublished === true || query.includeUnpublished === 'true';
 
@@ -182,6 +184,7 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
     mallName: query.mallName,
     cityId: query.cityId,
     city: query.city,
+    status: query.status,
     includeUnpublished,
   });
 
@@ -289,12 +292,15 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
     });
   }
 
-  const finalFilter =
-    clauses.length === 0 ? {} : clauses.length === 1 ? clauses[0] : { $and: clauses };
+  return clauses.length === 0 ? {} : clauses.length === 1 ? clauses[0] : { $and: clauses };
+}
 
-  const shops = await ShopModel.find(finalFilter).sort({ name: 1, _id: 1 });
-  const now = parseEvalDate(query.at);
-  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+async function hydrateAndEvaluateShops(
+  shops: ShopDocument[],
+  now: Date,
+  includeUnpublished: boolean,
+): Promise<ShopDTO[]> {
+  if (shops.length === 0) return [];
 
   const mallIds = Array.from(
     new Set(shops.map((s) => (s.mallId ? String(s.mallId) : '')).filter(Boolean)),
@@ -312,9 +318,7 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
     }
 
     const cityIds = Array.from(
-      new Set(
-        malls.map((m) => (m.cityId ? String(m.cityId) : '')).filter(Boolean),
-      ),
+      new Set(malls.map((m) => (m.cityId ? String(m.cityId) : '')).filter(Boolean)),
     );
     if (cityIds.length > 0) {
       const cities = await CityModel.find({
@@ -358,9 +362,6 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
       mallWeeklyHours: parentMall?.openingHours,
       mallExceptions: parentMall?.exceptions,
     });
-    if (wantOpenNow && openingStatus.status !== 'OPEN') {
-      continue;
-    }
     enriched.push({
       ...dto,
       openingStatus,
@@ -368,6 +369,58 @@ export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
   }
 
   return enriched;
+}
+
+/**
+ * List shops with canonical mall/city refs, exact floorCodes membership,
+ * $elemMatch category + audience filtering, cuisine, and text search.
+ */
+export async function listShops(query: ShopListQuery = {}): Promise<ShopDTO[]> {
+  const includeUnpublished =
+    query.includeUnpublished === true || query.includeUnpublished === 'true';
+  const finalFilter = await buildShopListFilter(query);
+  const shops = await ShopModel.find(finalFilter).sort({ name: 1, _id: 1 });
+  const enriched = await hydrateAndEvaluateShops(
+    shops,
+    parseEvalDate(query.at),
+    includeUnpublished,
+  );
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  return wantOpenNow
+    ? enriched.filter((shop) => shop.openingStatus?.status === 'OPEN')
+    : enriched;
+}
+
+/** List shops with validated server-side pagination and stable { name: 1, _id: 1 } ordering. */
+export async function listShopsPaged(
+  query: ShopListQuery & PaginationQueryDTO = {},
+): Promise<PagedResponseDTO<ShopDTO>> {
+  const { page, limit, skip } = normalizePagination(query);
+  const wantOpenNow = query.openNow === true || query.openNow === 'true';
+
+  if (wantOpenNow) {
+    const allOpen = await listShops(query);
+    return paginateArray(allOpen, { page, limit });
+  }
+
+  const includeUnpublished =
+    query.includeUnpublished === true || query.includeUnpublished === 'true';
+  const finalFilter = await buildShopListFilter(query);
+  const [total, pageDocs] = await Promise.all([
+    ShopModel.countDocuments(finalFilter),
+    ShopModel.find(finalFilter).sort({ name: 1, _id: 1 }).skip(skip).limit(limit),
+  ]);
+  const items = await hydrateAndEvaluateShops(
+    pageDocs,
+    parseEvalDate(query.at),
+    includeUnpublished,
+  );
+
+  return {
+    items,
+    meta: buildPaginationMeta(total, page, limit),
+  };
 }
 
 /**

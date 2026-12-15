@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { MallDTO, UpdateMallDTO } from '@mallcity/shared';
+import { MallDTO, PagedResponseDTO, UpdateMallDTO } from '@mallcity/shared';
+import { MallQueryFilters } from '../../../core/services/mall.service';
 
 export const getMallList = createAction(
   '[Mall API] Get Mall List',
@@ -14,6 +15,19 @@ export const getMallListFailure = createAction(
   props<{ error: string }>(),
 );
 
+export const getPagedMalls = createAction(
+  '[Mall API] Get Paged Malls',
+  props<{ filters?: MallQueryFilters }>(),
+);
+export const getPagedMallsSuccess = createAction(
+  '[Mall API] Get Paged Malls Success',
+  props<{ response: PagedResponseDTO<MallDTO> }>(),
+);
+export const getPagedMallsFailure = createAction(
+  '[Mall API] Get Paged Malls Failure',
+  props<{ error: string }>(),
+);
+
 export const getAdminMallList = createAction('[Admin Mall API] Get Admin Mall List');
 export const getAdminMallListSuccess = createAction(
   '[Admin Mall API] Get Admin Mall List Success',
@@ -21,6 +35,19 @@ export const getAdminMallListSuccess = createAction(
 );
 export const getAdminMallListFailure = createAction(
   '[Admin Mall API] Get Admin Mall List Failure',
+  props<{ error: string }>(),
+);
+
+export const getAdminPagedMalls = createAction(
+  '[Admin Mall API] Get Admin Paged Malls',
+  props<{ filters?: MallQueryFilters }>(),
+);
+export const getAdminPagedMallsSuccess = createAction(
+  '[Admin Mall API] Get Admin Paged Malls Success',
+  props<{ response: PagedResponseDTO<MallDTO> }>(),
+);
+export const getAdminPagedMallsFailure = createAction(
+  '[Admin Mall API] Get Admin Paged Malls Failure',
   props<{ error: string }>(),
 );
 

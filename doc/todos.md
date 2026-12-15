@@ -74,7 +74,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-064 | Operations and analytics | Q05–06 | To do |
 | MC-065 | Dining and cuisine | P22 | Done |
 | MC-066 | Sessions and authorization | P26, A01–02, Q09 | To do |
-| MC-067 | Server pagination adoption | A16, Q08 | To do |
+| MC-067 | Server pagination adoption | A16, Q08 | Done |
 | MC-068 | Customizable homepage, header mode and city brand shortcuts | P20, P23, Q01–02 | Done |
 
 ### MC-069 · Verify developer commands
@@ -163,7 +163,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 
 ### MC-008 · Paginate growing lists on the server
 
-**Status** — To do
+**Status** — Done
 
 **Problem** — Mall and shop endpoints return every match. Client-side pagination still transfers the full dataset.
 
@@ -268,6 +268,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | 2026-12-14 | MC-065 | Done | Added shared `CUISINE_OPTIONS` & `formatCuisineLabel` in `packages/shared`, `cuisineIds` multi-select editor & display chips in Admin `StoresComponent`/`StoreAdminListComponent`, public `/dining` route (`ShopListComponent` presetting `food-and-beverages` descendant category filter) & header `Dining` link, live cuisine filter bar & card chips on `/dining` & `/shops`, `apps/api/tests/cuisine.dining.test.ts`, and `e2e/public-dining.spec.ts` (41/41 test:api, full build, 19/19 test:e2e pass). |
 | 2026-12-14 | MC-001 | Done | Split monolithic `globalState` NgRx store into isolated `city`, `mall`, and `shop` feature slices under `apps/web/src/app/shared/store/{city,mall,shop}` with shared `entity.utils.ts`, migrated `app.module.ts` and all 9 public/admin consumers to per-slice actions/selectors (`selectCityLoading`/`selectCityError`, `selectMallLoading`/`selectMallError`, `selectShopLoading`/`selectShopError`), added `npm run test:web` + `apps/web/tests/store-isolation.test.ts` (3/3 pass), added `e2e/store-isolation.spec.ts`, and updated README (`MC-069`) in `0b0a239`. |
 | 2026-12-14 | MC-005 | Done | Extracted `SharedModule` and lazy-loaded `AdminModule`, `MallsModule`, `ShopsModule`, and `AuthModule` in `app-routing.module.ts` while keeping `HomeComponent` eager and all three NgRx root slices registered; added `CanMatch` alongside `CanActivate` on `AuthGuard` and `RoleGuard`, preserved `/dining` `data`, query params, and legacy redirects (`core/mallslist`, `core/shopslist`, `auth`, `**`), and verified separate production chunks (`features-admin-admin-module` 202.23 kB + malls/shops/auth) + Home skipping admin code in `e2e/lazy-routes.spec.ts` (test:web 3/3, test:api 41/41, build pass, test:e2e 23/23). |
+| 2026-12-15 | MC-008, MC-067 | Done | Added Joi-validated bounded server pagination (`page >= 1`, `1 <= limit <= 100`), server-side `q`/`status` + parent-visibility filtering before paging, and deterministic `{ name: 1, _id: 1 }` ordering across `listMallsPaged`, `listShopsPaged`, `mall.controller.ts`, and `shop.controller.ts` returning `PagedResponseDTO` when paged while preserving raw arrays for legacy unpaged callers; adopted server pagination across NgRx `mall`/`shop` slices (`getPagedMalls`, `getAdminPagedMalls`, `getPagedShops`, `getAdminPagedShops`), Admin (`MallAdminListComponent`, `StoreAdminListComponent`), and Public (`/malls`, `/shops`, `/dining`) views resetting cleanly to page 1 on filter changes; verified with `pagination.mc008.test.ts`, `store-isolation.test.ts` (4/4 test:web), `test:api` (44/44 across 19 suites), full build, and `e2e/pagination.spec.ts` (25/25 test:e2e). |
 
 ## Template for future tasks
 

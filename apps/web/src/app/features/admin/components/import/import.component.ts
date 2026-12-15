@@ -10,7 +10,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ImportService } from '../../../../core/services/import.service';
 import { getAdminMallList } from '../../../../shared/store/mall/mall.actions';
 import { selectAdminMalls } from '../../../../shared/store/mall/mall.selectors';
-import { getAdminShopList, getShopList } from '../../../../shared/store/shop/shop.actions';
+import { getAdminPagedShops, getAdminShopList, getShopList } from '../../../../shared/store/shop/shop.actions';
 
 @Component({
   selector: 'app-import',
@@ -121,6 +121,7 @@ export class ImportComponent implements OnInit, OnDestroy {
         this.commitResult = res;
         this.loading = false;
         this.store.dispatch(getAdminShopList());
+        this.store.dispatch(getAdminPagedShops({ filters: { includeUnpublished: true } }));
         this.store.dispatch(getShopList({}));
         this.toastr.success(
           `Imported ${res.createdCount} new and ${res.updatedCount} updated outlets.`,

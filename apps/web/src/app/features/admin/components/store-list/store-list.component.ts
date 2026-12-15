@@ -1,14 +1,23 @@
-import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import { CATALOG_STATUSES, formatCuisineLabel, ShopDTO } from '@mallcity/shared';
+import { formatCuisineLabel, PaginationMetaDTO, ShopDTO } from '@mallcity/shared';
+
+export type AdminStoreStatusFilter = 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+
+export interface AdminStorePageQuery {
+  page: number;
+  limit: number;
+  status: AdminStoreStatusFilter;
+  q: string;
+}
 
 @Component({
   selector: 'app-store-admin-list',
   templateUrl: './store-list.component.html',
   styleUrls: ['./store-list.component.scss'],
 })
-export class StoreAdminListComponent implements AfterViewInit {
+export class StoreAdminListComponent {
   displayedColumns: string[] = [
     'image',
     'name',
@@ -20,31 +29,40 @@ export class StoreAdminListComponent implements AfterViewInit {
   ];
   dataSource = new MatTableDataSource<ShopDTO>([]);
   searchQuery = '';
-  statusFilter: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED' = 'ALL';
+  statusFilter: AdminStoreStatusFilter = 'ALL';
+  page = 1;
+  limit = 10;
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-
-  private _storeList: ShopDTO[] = [];
   @Input() set storeListInput(value: ShopDTO[]) {
-    this._storeList = value || [];
-    this.applyFilter(false);
+    this.dataSource.data = value || [];
   }
   get storeListInput(): ShopDTO[] {
-    return this._storeList;
+    return this.dataSource.data;
   }
+
+  @Input() paginationMeta: PaginationMetaDTO = {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  };
 
   private _presetCounter = 0;
   @Input() set presetStatusFilter(value: {
-    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    status: AdminStoreStatusFilter;
     nonce: number;
   } | null) {
     if (value && value.nonce !== this._presetCounter) {
       this._presetCounter = value.nonce;
       this.statusFilter = value.status;
-      this.applyFilter(true);
+      this.page = 1;
+      this.emitQuery();
     }
   }
 
+  @Output() queryChange = new EventEmitter<AdminStorePageQuery>();
   @Output() editShop = new EventEmitter<ShopDTO>();
   @Output() archiveShop = new EventEmitter<ShopDTO>();
   @Output() restoreShop = new EventEmitter<ShopDTO>();
@@ -56,32 +74,23 @@ export class StoreAdminListComponent implements AfterViewInit {
   pendingVerifyId: string | null = null;
   verifySource = 'Field verification';
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
+  private emitQuery(): void {
+    this.queryChange.emit({
+      page: this.page,
+      limit: this.limit,
+      status: this.statusFilter,
+      q: this.searchQuery.trim(),
+    });
   }
 
   applyFilter(resetPage = true): void {
-    const term = this.searchQuery.trim().toLowerCase();
-    const filtered = this._storeList.filter((s) => {
-      const status = s.status || CATALOG_STATUSES.ACTIVE;
-      if (this.statusFilter !== 'ALL' && status !== this.statusFilter) return false;
-      if (!term) return true;
-      return (
-        s.name.toLowerCase().includes(term) ||
-        s.mallName.toLowerCase().includes(term) ||
-        s.city.toLowerCase().includes(term) ||
-        (s.shopNumber || '').toLowerCase().includes(term) ||
-        (s.shopType || '').toLowerCase().includes(term) ||
-        (s.floorCodes || []).some((f) => f.toLowerCase().includes(term))
-      );
-    });
-    this.dataSource.data = filtered;
-    if (resetPage && this.paginator) {
-      this.paginator.firstPage();
+    if (resetPage) {
+      this.page = 1;
     }
+    this.emitQuery();
   }
 
-  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED'): void {
+  setStatusFilter(next: AdminStoreStatusFilter): void {
     this.statusFilter = next;
     this.applyFilter(true);
   }
@@ -89,6 +98,12 @@ export class StoreAdminListComponent implements AfterViewInit {
   clearFilter(): void {
     this.searchQuery = '';
     this.applyFilter(true);
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.page = event.pageIndex + 1;
+    this.limit = event.pageSize;
+    this.emitQuery();
   }
 
   entityId(shop: ShopDTO): string {

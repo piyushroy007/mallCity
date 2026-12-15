@@ -12,6 +12,7 @@ import {
   createShopRecord,
   getShopDetail,
   listShops,
+  listShopsPaged,
   restoreShopRecord,
   updateShopWithDiff,
 } from '../services/shop.service';
@@ -34,6 +35,7 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
     shopType,
     audience,
     cuisine,
+    status,
     q,
     city,
     cityId,
@@ -41,9 +43,11 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
     openNow,
     at,
     includeUnpublished,
+    page,
+    limit,
   } = req.query;
 
-  const shops = await listShops({
+  const filterQuery = {
     mallId: typeof mallId === 'string' ? mallId : req.params.mallId,
     mallName: typeof mallName === 'string' ? mallName : undefined,
     cityId: typeof cityId === 'string' ? cityId : undefined,
@@ -55,6 +59,7 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
     shopType: parseQueryList(shopType),
     audience: parseQueryList(audience),
     cuisine: parseQueryList(cuisine),
+    status: typeof status === 'string' ? status : undefined,
     q: typeof q === 'string' ? q : undefined,
     openNow:
       typeof openNow === 'boolean' || typeof openNow === 'string'
@@ -65,8 +70,22 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
         : undefined,
-  });
+  };
 
+  if (page !== undefined || limit !== undefined) {
+    const paged = await listShopsPaged({
+      ...filterQuery,
+      ...(page !== undefined ? { page: Number(page) } : {}),
+      ...(limit !== undefined ? { limit: Number(limit) } : {}),
+    });
+    logger.info(
+      `Fetched page ${paged.meta.page}/${paged.meta.totalPages} (${paged.items.length} of ${paged.meta.total} shops)`,
+    );
+    res.status(httpStatus.OK).json(paged);
+    return;
+  }
+
+  const shops = await listShops(filterQuery);
   logger.info(`Fetched ${shops.length} shops`);
   res.status(httpStatus.OK).json(shops);
 });

@@ -1,42 +1,60 @@
-import { AfterViewInit, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
-import { CATALOG_STATUSES, MallDTO } from '@mallcity/shared';
+import { MallDTO, PaginationMetaDTO } from '@mallcity/shared';
+
+export type AdminMallStatusFilter = 'ALL' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'DRAFT' | 'ARCHIVED';
+
+export interface AdminListPageQuery {
+  page: number;
+  limit: number;
+  status: AdminMallStatusFilter;
+  q: string;
+}
 
 @Component({
   selector: 'app-mall-admin-list',
   templateUrl: './mall-list.component.html',
   styleUrls: ['./mall-list.component.scss'],
 })
-export class MallAdminListComponent implements AfterViewInit {
+export class MallAdminListComponent {
   displayedColumns: string[] = ['image', 'name', 'city', 'noOffloor', 'status', 'actions'];
   dataSource = new MatTableDataSource<MallDTO>([]);
   searchQuery = '';
-  statusFilter: 'ALL' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'DRAFT' | 'ARCHIVED' = 'ALL';
+  statusFilter: AdminMallStatusFilter = 'ALL';
+  page = 1;
+  limit = 10;
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-
-  private _mallList: MallDTO[] = [];
   @Input() set mallListInput(value: MallDTO[]) {
-    this._mallList = value || [];
-    this.applyFilter(false);
+    this.dataSource.data = value || [];
   }
   get mallListInput(): MallDTO[] {
-    return this._mallList;
+    return this.dataSource.data;
   }
+
+  @Input() paginationMeta: PaginationMetaDTO = {
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPrevPage: false,
+  };
 
   private _presetCounter = 0;
   @Input() set presetStatusFilter(value: {
-    status: 'ALL' | 'ACTIVE' | 'DRAFT' | 'TEMPORARILY_CLOSED' | 'ARCHIVED';
+    status: AdminMallStatusFilter;
     nonce: number;
   } | null) {
     if (value && value.nonce !== this._presetCounter) {
       this._presetCounter = value.nonce;
       this.statusFilter = value.status;
-      this.applyFilter(true);
+      this.page = 1;
+      this.emitQuery();
     }
   }
 
+  @Output() queryChange = new EventEmitter<AdminListPageQuery>();
   @Output() editMall = new EventEmitter<MallDTO>();
   @Output() manageFloors = new EventEmitter<MallDTO>();
   @Output() toggleArchive = new EventEmitter<MallDTO>();
@@ -47,31 +65,23 @@ export class MallAdminListComponent implements AfterViewInit {
   pendingVerifyId: string | null = null;
   verifySource = 'Field verification';
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
+  private emitQuery(): void {
+    this.queryChange.emit({
+      page: this.page,
+      limit: this.limit,
+      status: this.statusFilter,
+      q: this.searchQuery.trim(),
+    });
   }
 
   applyFilter(resetPage = true): void {
-    const term = this.searchQuery.trim().toLowerCase();
-    const filtered = this._mallList.filter((m) => {
-      const status = m.status || CATALOG_STATUSES.ACTIVE;
-      if (this.statusFilter !== 'ALL' && status !== this.statusFilter) {
-        return false;
-      }
-      if (!term) return true;
-      return (
-        m.name.toLowerCase().includes(term) ||
-        m.city.toLowerCase().includes(term) ||
-        (m.address || '').toLowerCase().includes(term)
-      );
-    });
-    this.dataSource.data = filtered;
-    if (resetPage && this.paginator) {
-      this.paginator.firstPage();
+    if (resetPage) {
+      this.page = 1;
     }
+    this.emitQuery();
   }
 
-  setStatusFilter(next: 'ALL' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'DRAFT' | 'ARCHIVED'): void {
+  setStatusFilter(next: AdminMallStatusFilter): void {
     this.statusFilter = next;
     this.applyFilter(true);
   }
@@ -79,6 +89,12 @@ export class MallAdminListComponent implements AfterViewInit {
   clearFilter(): void {
     this.searchQuery = '';
     this.applyFilter(true);
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.page = event.pageIndex + 1;
+    this.limit = event.pageSize;
+    this.emitQuery();
   }
 
   handleEdit(mall: MallDTO): void {

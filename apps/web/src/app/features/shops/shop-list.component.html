@@ -138,5 +138,19 @@
         </div>
       </div>
     </div>
+
+    <ng-container *ngIf="!(loading$ | async) && (meta$ | async) as meta">
+      <mat-paginator
+        *ngIf="meta.total > 0"
+        [length]="meta.total"
+        [pageIndex]="meta.page - 1"
+        [pageSize]="meta.limit"
+        [pageSizeOptions]="[6, 12, 24]"
+        showFirstLastButtons
+        (page)="onPageChange($event)"
+        aria-label="Outlets directory pagination"
+        class="mt-4"
+      ></mat-paginator>
+    </ng-container>
   </div>
 </div>

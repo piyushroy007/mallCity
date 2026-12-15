@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test';
+import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@mallcity.com';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'Admin@123456';
+
+test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
+  test('public /shops requests paginated server data, advances pages, and resets to page 1 on filter change', async ({
+    page,
+  }) => {
+    const requestedShopQueries: string[] = [];
+    await attachApiFixturesIfOffline(page);
+
+    page.on('request', (req) => {
+      if (req.url().includes('/api/v1/shop')) {
+        requestedShopQueries.push(req.url());
+      }
+    });
+
+    // Public listing with small server page limit=2 across the 4 active fixture outlets
+    await page.goto('/shops?limit=2');
+    await expect(page.getByText('Adidas').first()).toBeVisible();
+
+    // First sorted page (Adidas, Garden Bistro) should omit Zara (page 2)
+    await expect(page.getByText('Zara').first()).toBeHidden();
+    await expect(page.locator('mat-paginator')).toContainText('1 – 2 of');
+
+    // Advance to page 2 -> server returns Nike & Zara
+    await page.locator('mat-paginator button[aria-label="Next page"]').click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByText('Zara').first()).toBeVisible();
+    await expect(page.locator('mat-paginator')).toContainText('3 – 4 of');
+
+    // Changing category filter while on page 2 MUST reset pagination back to page 1
+    await page.locator('.category-filter button.filter-btn').click();
+    await page.getByRole('menuitem', { name: 'Restaurant' }).click();
+    await expect(page).toHaveURL(/page=1/);
+    await expect(page).toHaveURL(/category=Restaurant/);
+    await expect(page.getByText('Garden Bistro').first()).toBeVisible();
+
+    // Confirm server pagination parameters were actually sent
+    expect(requestedShopQueries.some((u) => u.includes('page=2') && u.includes('limit=2'))).toBe(true);
+    expect(
+      requestedShopQueries.some(
+        (u) => u.includes('category=Restaurant') && u.includes('page=1'),
+      ),
+    ).toBe(true);
+  });
+
+  test('admin Stores table adopts server pagination and resets to page 1 on status/search filter change', async ({
+    page,
+  }) => {
+    await attachApiFixturesIfOffline(page);
+
+    await page.goto('/login');
+    await page.locator('input[formcontrolname="email"]').fill(ADMIN_EMAIL);
+    await page.locator('input[formcontrolname="password"]').fill(ADMIN_PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/admin/);
+
+    await page.getByRole('tab', { name: 'Stores' }).click();
+
+    // Create 2 extra outlets so total >= 6 (triggers page 2 with pageSize 5)
+    for (const extraName of ['Page Anchor Alpha', 'Page Anchor Omega']) {
+      await page.locator('app-stores mat-select[formcontrolname="city"]').click({ force: true });
+      await page.locator('mat-option', { hasText: /Gurugram/i }).first().click();
+
+      await page.locator('app-stores mat-select[formcontrolname="mallId"]').click({ force: true });
+      await page.locator('mat-option', { hasText: /Ambience Mall/i }).first().click();
+
+      await page.locator('app-stores mat-select[formcontrolname="floorCodes"]').click({ force: true });
+      await page.getByRole('option', { name: /L1/i }).first().click();
+      await page.keyboard.press('Escape');
+
+      await page.locator('app-stores input[formcontrolname="name"]').fill(extraName);
+
+      await page.locator('app-stores .offering-row').first().locator('mat-select').click({ force: true });
+      await page.locator('mat-option', { hasText: 'Footwear' }).first().click();
+
+      await page.locator('app-stores textarea[formcontrolname="description"]').fill(`${extraName} test outlet`);
+      await page.locator('app-stores button[type="submit"]').click();
+      await expect(page.locator('app-stores input[formcontrolname="name"]')).toHaveValue('');
+      await expect(page.locator('app-store-admin-list')).toContainText(extraName);
+    }
+
+    // Switch admin table page size to 5 -> 6+ outlets spans multiple pages
+    const storePaginator = page.locator('app-store-admin-list mat-paginator');
+    await storePaginator.locator('mat-select').click();
+    await page.getByRole('option', { name: '5', exact: true }).click();
+    await expect(storePaginator).toContainText('1 – 5 of');
+
+    // Move to Page 2
+    await storePaginator.locator('button[aria-label="Next page"]').click();
+    await expect(storePaginator).toContainText('6 –');
+
+    // Search filter while on Page 2 must reset paginator cleanly back to Page 1!
+    await page.locator('app-store-admin-list input.admin-search-input').fill('Nike');
+    await expect(storePaginator).toContainText('1 – 1 of 1');
+    await expect(page.locator('app-store-admin-list')).toContainText('Nike');
+
+    // Clear search and test status pill reset from Page 2
+    await page.locator('app-store-admin-list input.admin-search-input').fill('');
+    await expect(storePaginator).toContainText('1 – 5 of');
+    await storePaginator.locator('button[aria-label="Next page"]').click();
+    await expect(storePaginator).toContainText('6 –');
+    await page.locator('app-store-admin-list .status-pill', { hasText: 'Active' }).click();
+    await expect(storePaginator).toContainText('1 – 5 of');
+  });
+});

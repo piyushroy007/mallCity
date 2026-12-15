@@ -1,5 +1,5 @@
 import Joi from 'joi';
-import { AUDIENCE_CODES, CATALOG_STATUSES } from '@mallcity/shared';
+import { AUDIENCE_CODES, CATALOG_STATUSES, MAX_PAGE_LIMIT } from '@mallcity/shared';
 import {
   contactSchema,
   exceptionsSchema,
@@ -42,9 +42,12 @@ export const listShopsSchema = Joi.object({
     audience: stringOrStringArray.optional(),
     cuisine: stringOrStringArray.optional(),
     q: Joi.string().optional().trim().allow(''),
+    status: Joi.string().valid(...statusValues).optional(),
     openNow: Joi.boolean().optional(),
     at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),
+    page: Joi.number().integer().min(1).optional(),
+    limit: Joi.number().integer().min(1).max(MAX_PAGE_LIMIT).optional(),
   }).optional(),
 });
 

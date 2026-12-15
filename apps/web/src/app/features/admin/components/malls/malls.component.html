@@ -3,7 +3,9 @@
   <div class="col-12 col-lg-7">
     <app-mall-admin-list
       [mallListInput]="(malls$ | async) || []"
+      [paginationMeta]="(mallsMeta$ | async)!"
       [presetStatusFilter]="presetStatusFilter"
+      (queryChange)="onQueryChange($event)"
       (editMall)="onEditMall($event)"
       (manageFloors)="onManageFloors($event)"
       (toggleArchive)="onArchiveToggle($event)"

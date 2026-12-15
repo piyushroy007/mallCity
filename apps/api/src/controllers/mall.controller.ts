@@ -17,15 +17,19 @@ import {
   createMallRecord,
   getMallOverview,
   listMalls,
+  listMallsPaged,
+  MallListQuery,
   restoreMallRecord,
 } from '../services/mall.service';
 
-export const getAllMalls = catchAsync(async (req: Request, res: Response): Promise<void> => {
-  const { city, cityId, cityCode, openNow, at, includeUnpublished } = req.query;
-  const malls = await listMalls({
+function extractMallListQuery(req: Request, cityIdOverride?: string): MallListQuery {
+  const { city, cityId, cityCode, q, status, openNow, at, includeUnpublished } = req.query;
+  return {
     city: typeof city === 'string' ? city : undefined,
-    cityId: typeof cityId === 'string' ? cityId : undefined,
+    cityId: cityIdOverride ?? (typeof cityId === 'string' ? cityId : undefined),
     cityCode: typeof cityCode === 'string' ? cityCode : undefined,
+    q: typeof q === 'string' ? q : undefined,
+    status: typeof status === 'string' ? status : undefined,
     openNow:
       typeof openNow === 'boolean' || typeof openNow === 'string'
         ? openNow
@@ -35,14 +39,33 @@ export const getAllMalls = catchAsync(async (req: Request, res: Response): Promi
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
         : undefined,
-  });
+  };
+}
+
+export const getAllMalls = catchAsync(async (req: Request, res: Response): Promise<void> => {
+  const filterQuery = extractMallListQuery(req);
+  const { page, limit } = req.query;
+
+  if (page !== undefined || limit !== undefined) {
+    const paged = await listMallsPaged({
+      ...filterQuery,
+      ...(page !== undefined ? { page: Number(page) } : {}),
+      ...(limit !== undefined ? { limit: Number(limit) } : {}),
+    });
+    logger.info(
+      `Fetched page ${paged.meta.page}/${paged.meta.totalPages} (${paged.items.length} of ${paged.meta.total} malls)`,
+    );
+    res.status(httpStatus.OK).json(paged);
+    return;
+  }
+
+  const malls = await listMalls(filterQuery);
   logger.info(`Fetched ${malls.length} malls`);
   res.status(httpStatus.OK).json(malls);
 });
 
 export const getMallsByCity = catchAsync(async (req: Request, res: Response): Promise<void> => {
   const param = req.params.cityId;
-  const { openNow, at, includeUnpublished } = req.query;
   const cityDoc =
     /^[0-9a-fA-F]{24}$/.test(param)
       ? await resolveCityReference({ cityId: param })
@@ -50,18 +73,20 @@ export const getMallsByCity = catchAsync(async (req: Request, res: Response): Pr
         ? await resolveCityReference({ cityCode: Number(param) })
         : await resolveCityReference({ city: param });
 
-  const malls = await listMalls({
-    cityId: cityDoc.id,
-    openNow:
-      typeof openNow === 'boolean' || typeof openNow === 'string'
-        ? openNow
-        : undefined,
-    at: typeof at === 'string' ? at : undefined,
-    includeUnpublished:
-      typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
-        ? includeUnpublished
-        : undefined,
-  });
+  const filterQuery = extractMallListQuery(req, cityDoc.id);
+  const { page, limit } = req.query;
+
+  if (page !== undefined || limit !== undefined) {
+    const paged = await listMallsPaged({
+      ...filterQuery,
+      ...(page !== undefined ? { page: Number(page) } : {}),
+      ...(limit !== undefined ? { limit: Number(limit) } : {}),
+    });
+    res.status(httpStatus.OK).json(paged);
+    return;
+  }
+
+  const malls = await listMalls(filterQuery);
   res.status(httpStatus.OK).json(malls);
 });
 
