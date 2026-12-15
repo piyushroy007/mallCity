@@ -73,7 +73,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-063 | Gurgaon verification and onboarding | P25 | Done |
 | MC-064 | Operations and analytics | Q05–06 | Done |
 | MC-065 | Dining and cuisine | P22 | Done |
-| MC-066 | Sessions and authorization | P26, A01–02, Q09 | To do |
+| MC-066 | Sessions and authorization | P26, A01–02, Q09 | Done |
 | MC-067 | Server pagination adoption | A16, Q08 | Done |
 | MC-068 | Customizable homepage, header mode and city brand shortcuts | P20, P23, Q01–02 | Done |
 

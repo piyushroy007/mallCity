@@ -48,6 +48,20 @@ test.describe('MC-004 Auth Session Lifecycle (Login, Reload, Expiry, Logout, Adm
 
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/login/);
+
+    // 5. Stale currentUser without valid/unexpired token is purged on startup (ADR 007)
+    await page.evaluate((expired) => {
+      localStorage.setItem('authToken', expired);
+      localStorage.setItem(
+        'currentUser',
+        JSON.stringify({ id: 'stale', email: 'admin@mallcity.com', role: 'admin' }),
+      );
+    }, expiredToken);
+    await page.goto('/');
+    const purgedUser = await page.evaluate(() => localStorage.getItem('currentUser'));
+    const purgedToken = await page.evaluate(() => localStorage.getItem('authToken'));
+    expect(purgedUser).toBeNull();
+    expect(purgedToken).toBeNull();
   });
 
   test('denies /admin navigation to authenticated non-admin regular user', async ({ page }) => {

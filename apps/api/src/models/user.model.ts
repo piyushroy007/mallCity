@@ -4,6 +4,7 @@ import { UserDTO, UserRole, USER_ROLES } from '@mallcity/shared';
 
 export interface UserDocument extends Document, Omit<UserDTO, 'id' | '_id'> {
   password: string;
+  tokenVersion: number;
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
 
@@ -39,6 +40,10 @@ const userSchema = new Schema<UserDocument>(
       default: USER_ROLES.USER,
       required: true,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
@@ -46,6 +51,7 @@ const userSchema = new Schema<UserDocument>(
       virtuals: true,
       transform: (_doc, ret: Record<string, unknown>) => {
         delete ret.password;
+        delete ret.tokenVersion;
         ret.id = ret._id ? String(ret._id) : '';
         delete ret._id;
         delete ret.__v;

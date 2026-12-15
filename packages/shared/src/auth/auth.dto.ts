@@ -33,6 +33,9 @@ export interface JwtPayload {
   userId: string;
   email: string;
   role: UserRole;
+  jti?: string;
+  tokenVersion?: number;
+  tokenType?: 'access' | 'refresh';
   iat?: number;
   exp?: number;
 }

@@ -32,7 +32,7 @@ export class RoleGuard implements CanActivate, CanMatch {
   private checkAdminRole(returnUrl: string): boolean | UrlTree {
     const user = this.authService.currentUserValue;
 
-    if (!user) {
+    if (!this.authService.isAuthenticated() || !user) {
       this.toastr.warning('Please login first', 'Unauthorized');
       return this.router.createUrlTree(['/login'], { queryParams: { returnUrl } });
     }

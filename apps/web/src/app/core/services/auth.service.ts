@@ -5,7 +5,13 @@ import { catchError, map } from 'rxjs/operators';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { API_BASEURL, APIS } from '../../constant/app.constant';
 import { LoggerService } from './logger.service';
-import { AuthResponseDTO, LoginRequestDTO, RegisterRequestDTO, UserDTO, USER_ROLES } from '@mallcity/shared';
+import {
+  AuthResponseDTO,
+  LoginRequestDTO,
+  RegisterRequestDTO,
+  UserDTO,
+  USER_ROLES,
+} from '@mallcity/shared';
 
 @Injectable({
   providedIn: 'root',
@@ -19,9 +25,15 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private jwtHelper: JwtHelperService,
-    private logs: LoggerService
+    private logs: LoggerService,
   ) {
-    this.currentUserSubject = new BehaviorSubject<UserDTO | null>(this.getStoredUser());
+    // Discard stale/expired user state if stored token is missing or expired (ADR 007)
+    const initialUser = this.isAuthenticated() ? this.getStoredUser() : null;
+    if (!initialUser) {
+      this.removeToken();
+      this.removeUser();
+    }
+    this.currentUserSubject = new BehaviorSubject<UserDTO | null>(initialUser);
     this.currentUser$ = this.currentUserSubject.asObservable();
   }
 
@@ -32,22 +44,28 @@ export class AuthService {
   login(credentials: LoginRequestDTO): Observable<AuthResponseDTO> {
     this.logs.info(`AuthService: Login initiated for ${credentials.email}`);
     return this.http
-      .post<AuthResponseDTO>(`${API_BASEURL}${APIS.AUTH}${APIS.LOGIN}`, credentials)
+      .post<AuthResponseDTO>(`${API_BASEURL}${APIS.AUTH}${APIS.LOGIN}`, credentials, {
+        withCredentials: true,
+      })
       .pipe(
         map((response) => {
           this.setToken(response.token);
           this.setUser(response.user);
           this.currentUserSubject.next(response.user);
-          this.logs.info(`AuthService: Logged in successfully as ${response.user.email} (${response.user.role})`);
+          this.logs.info(
+            `AuthService: Logged in successfully as ${response.user.email} (${response.user.role})`,
+          );
           return response;
-        })
+        }),
       );
   }
 
   signUp(registrationData: RegisterRequestDTO): Observable<AuthResponseDTO> {
     this.logs.info(`AuthService: Registration initiated for ${registrationData.email}`);
     return this.http
-      .post<AuthResponseDTO>(`${API_BASEURL}${APIS.AUTH}`, registrationData)
+      .post<AuthResponseDTO>(`${API_BASEURL}${APIS.AUTH}`, registrationData, {
+        withCredentials: true,
+      })
       .pipe(
         map((response) => {
           this.setToken(response.token);
@@ -55,15 +73,42 @@ export class AuthService {
           this.currentUserSubject.next(response.user);
           this.logs.info(`AuthService: Registered and logged in as ${response.user.email}`);
           return response;
-        })
+        }),
       );
+  }
+
+  refreshSession(): Observable<AuthResponseDTO> {
+    return this.http
+      .post<AuthResponseDTO>(
+        `${API_BASEURL}${APIS.AUTH}/refresh`,
+        {},
+        { withCredentials: true },
+      )
+      .pipe(
+        map((response) => {
+          this.setToken(response.token);
+          this.setUser(response.user);
+          this.currentUserSubject.next(response.user);
+          return response;
+        }),
+      );
+  }
+
+  clearLocalSession(): void {
+    this.removeToken();
+    this.removeUser();
+    this.currentUserSubject.next(null);
   }
 
   logout(): void {
     this.logs.info('AuthService: User logged out');
-    this.removeToken();
-    this.removeUser();
-    this.currentUserSubject.next(null);
+    this.http
+      .post(`${API_BASEURL}${APIS.AUTH}/logout`, {}, { withCredentials: true })
+      .subscribe({
+        next: () => {},
+        error: () => {},
+      });
+    this.clearLocalSession();
   }
 
   isAuthenticated(): boolean {
@@ -89,17 +134,19 @@ export class AuthService {
       return of(null);
     }
 
-    return this.http.get<UserDTO>(`${API_BASEURL}${APIS.AUTH}/me`).pipe(
+    return this.http.get<UserDTO>(`${API_BASEURL}${APIS.AUTH}/me`, { withCredentials: true }).pipe(
       map((freshUser) => {
         this.setUser(freshUser);
         this.currentUserSubject.next(freshUser);
-        this.logs.info(`AuthService: Session refreshed from server for ${freshUser.email} (Role: ${freshUser.role})`);
+        this.logs.info(
+          `AuthService: Session refreshed from server for ${freshUser.email} (Role: ${freshUser.role})`,
+        );
         return freshUser;
       }),
       catchError((err) => {
         this.logs.warn(`AuthService: Failed to refresh user profile`, err);
         return of(null);
-      })
+      }),
     );
   }
 

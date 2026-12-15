@@ -384,6 +384,14 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       return route.fulfill({ json: response });
     }
 
+    if (pathname === '/api/v1/auth/refresh' && method === 'POST') {
+      return route.fulfill({ status: 401, json: { message: 'Refresh token missing or expired' } });
+    }
+
+    if (pathname === '/api/v1/auth/logout' && method === 'POST') {
+      return route.fulfill({ json: { message: 'Logged out successfully' } });
+    }
+
     if (pathname === '/api/v1/auth/me' && method === 'GET') {
       const auth = route.request().headers()['authorization'] || '';
       if (!auth.startsWith('Bearer ')) {

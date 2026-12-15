@@ -12,6 +12,9 @@ import { notFound, errorHandler } from './middlewares/error.middleware';
 
 const app: Express = express();
 
+// Trust reverse-proxy forwarded protocol/IP headers (required for Secure cookies behind TLS proxy)
+app.set('trust proxy', 1);
+
 // Security HTTP headers
 app.use(helmet({
   crossOriginResourcePolicy: false,

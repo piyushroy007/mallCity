@@ -17,6 +17,8 @@ export const config = {
   jwt: {
     secret: process.env.JWT_SECRET || 'supersecret_jwt_key_mallcity_2026',
     expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+    refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+    refreshCookieName: process.env.JWT_REFRESH_COOKIE_NAME || 'mc_refresh',
   },
   adminSeed: {
     name: process.env.ADMIN_NAME || 'Super Admin',

@@ -1,9 +1,15 @@
 import { Injectable, Injector, inject } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { AuthService } from '../services/auth.service';
+import {
+  HttpErrorResponse,
+  HttpEvent,
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
+} from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { AuthService } from '../services/auth.service';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
@@ -13,23 +19,56 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const token = localStorage.getItem('authToken');
 
+    let cloned = request.clone({ withCredentials: true });
     if (token) {
-      request = request.clone({
+      cloned = cloned.clone({
         setHeaders: {
           Authorization: `Bearer ${token}`,
         },
       });
     }
 
-    return next.handle(request).pipe(
+    const isAuthLifecycleEndpoint =
+      request.url.includes('/auth/login') ||
+      request.url.includes('/auth/refresh') ||
+      request.url.includes('/auth/logout') ||
+      request.url.endsWith('/v1/auth');
+
+    return next.handle(cloned).pipe(
       catchError((error: HttpErrorResponse) => {
         if (error.status === 401) {
           const authService = this.injector.get(AuthService);
-          authService.logout();
-          this.router.navigate(['/login']);
+
+          if (!isAuthLifecycleEndpoint && token) {
+            return authService.refreshSession().pipe(
+              switchMap((refreshed) => {
+                const retryReq = request.clone({
+                  withCredentials: true,
+                  setHeaders: {
+                    Authorization: `Bearer ${refreshed.token}`,
+                  },
+                });
+                return next.handle(retryReq);
+              }),
+              catchError((refreshErr) => {
+                authService.clearLocalSession();
+                this.router.navigate(['/login'], {
+                  queryParams: { returnUrl: this.router.url || '/' },
+                });
+                return throwError(() => refreshErr);
+              }),
+            );
+          }
+
+          if (!isAuthLifecycleEndpoint) {
+            authService.clearLocalSession();
+            this.router.navigate(['/login'], {
+              queryParams: { returnUrl: this.router.url || '/' },
+            });
+          }
         }
         return throwError(() => error);
-      })
+      }),
     );
   }
 }
