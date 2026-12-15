@@ -785,17 +785,76 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
 
     const shopItemMatch = pathname.match(/^\/api\/v1\/shops?\/([^/]+)$/);
     if (shopItemMatch && method === 'GET') {
-      const shopId = shopItemMatch[1];
-      const existing = state.shops.find(
-        (s) => s.id === shopId || s._id === shopId || s.slug === shopId,
-      );
+      const shopId = decodeURIComponent(shopItemMatch[1]);
+      const mallIdParam = reqUrl.searchParams.get('mallId') || '';
+      const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
+      const atParam = reqUrl.searchParams.get('at');
+      const evalNow = atParam ? new Date(atParam) : new Date();
+
+      const matching = state.shops.filter((s) => {
+        const idMatch =
+          s.id === shopId ||
+          s._id === shopId ||
+          (s.slug || '').toLowerCase() === shopId.toLowerCase();
+        if (!idMatch) return false;
+        if (mallIdParam && s.mallId !== mallIdParam && (s.id || s._id) !== shopId) return false;
+        return true;
+      });
+      if (matching.length > 1) {
+        return route.fulfill({
+          status: 409,
+          json: { message: `Multiple outlets match slug "${shopId}"; specify mallId` },
+        });
+      }
+      const existing = matching[0];
       if (!existing) {
         return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
       }
       const mall = state.malls.find(
         (m) => (m.id || m._id) === existing.mallId || m.name === existing.mallName,
       );
-      return route.fulfill({ json: { shop: existing, mall } });
+      const parentCity = mall
+        ? state.cities.find(
+            (c) => (c.id || c._id) === mall.cityId || c.name.toLowerCase() === mall.city.toLowerCase(),
+          )
+        : undefined;
+      if (!includeUnpublished) {
+        const shopSt = existing.status || 'ACTIVE';
+        const mallSt = mall?.status || 'ACTIVE';
+        if (
+          (shopSt !== 'ACTIVE' && shopSt !== 'TEMPORARILY_CLOSED') ||
+          (mallSt !== 'ACTIVE' && mallSt !== 'TEMPORARILY_CLOSED') ||
+          parentCity?.isActive === false
+        ) {
+          return route.fulfill({ status: 404, json: { message: 'Shop not found' } });
+        }
+      }
+      const brand = existing.brandId
+        ? state.brands.find((b) => (b.id || b._id) === existing.brandId)
+        : undefined;
+      const directionsUrl = mall
+        ? buildGoogleMapsDirectionsUrl(mall.location) ?? mall.directionsUrl
+        : undefined;
+      const openingStatus = evaluateOpeningStatus({
+        now: evalNow,
+        timezone: parentCity?.timezone,
+        entityStatus: existing.status,
+        mallStatus: mall?.status,
+        closureReason: existing.closureReason ?? mall?.closureReason,
+        hoursMode: existing.hoursMode,
+        outletWeeklyHours: existing.openingHours,
+        outletExceptions: existing.exceptions,
+        mallWeeklyHours: mall?.openingHours,
+        mallExceptions: mall?.exceptions,
+      });
+      return route.fulfill({
+        json: {
+          shop: { ...existing, openingStatus },
+          ...(mall ? { mall } : {}),
+          ...(brand ? { brand } : {}),
+          ...(directionsUrl ? { directionsUrl } : {}),
+        },
+      });
     }
 
     if (shopItemMatch && (method === 'PUT' || method === 'PATCH')) {

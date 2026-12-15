@@ -1,0 +1,205 @@
+@use '../../../../breakpoints' as t;
+
+.shop-detail-page {
+  padding-bottom: calc(12 * var(--space));
+
+  .content-container {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding-inline: calc(4 * var(--space));
+  }
+
+  .detail-hero {
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
+    gap: var(--grid-gap);
+    padding: calc(6 * var(--space));
+    background: var(--bg-soft);
+  }
+
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: var(--radius-card);
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+
+  .pill,
+  .aud-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: calc(0.75 * var(--space)) calc(2.5 * var(--space));
+    border-radius: var(--radius-pill);
+    border: var(--stroke);
+    background: var(--bg-surface);
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    color: var(--text-muted);
+  }
+
+  .pill-open {
+    background: var(--highlight);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .pill-closed {
+    color: var(--warning);
+  }
+
+  .closure-banner {
+    background: var(--badge);
+    color: var(--warning);
+    border-radius: var(--radius-standard);
+    padding: calc(1.5 * var(--space)) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+  }
+
+  .hero-body h1 {
+    font-size: var(--title-size);
+    font-weight: var(--bold);
+    color: var(--text-primary);
+    margin: 0 0 var(--gap);
+  }
+
+  .shop-description {
+    color: var(--text-primary);
+    margin-bottom: var(--grid-gap);
+  }
+
+  .fact-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--space));
+
+    .fact-item {
+      display: flex;
+      align-items: center;
+      gap: calc(2 * var(--space));
+      color: var(--text-muted);
+      font-size: var(--label-size);
+
+      mat-icon {
+        font-size: var(--icon-small);
+        width: var(--icon-small);
+        height: var(--icon-small);
+        color: var(--color-primary);
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .floor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(1.5 * var(--space));
+  }
+
+  .floor-link-pill {
+    background: var(--bg-surface);
+    border: var(--stroke);
+    color: var(--text-primary);
+    border-radius: var(--radius-pill);
+    padding: calc(0.5 * var(--space)) calc(2.5 * var(--space));
+    font-size: var(--small-size);
+    font-weight: var(--medium);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .section-title {
+    font-size: var(--card-title);
+    font-weight: var(--bold);
+    color: var(--text-primary);
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--gap);
+  }
+
+  .sub-heading {
+    font-size: var(--label-size);
+    font-weight: var(--bold);
+    color: var(--text-primary);
+  }
+
+  .offerings-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--space));
+
+    .offering-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      padding: calc(2 * var(--space));
+      background: var(--bg-surface);
+      border: var(--stroke);
+      border-radius: var(--radius-standard);
+
+      .audience-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(1 * var(--space));
+      }
+    }
+  }
+
+  .hours-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.5 * var(--space));
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--gap);
+      padding-bottom: calc(1 * var(--space));
+      border-bottom: var(--stroke);
+      font-size: var(--label-size);
+    }
+  }
+
+  .empty-state {
+    .empty-icon {
+      font-size: calc(10 * var(--space));
+      width: calc(10 * var(--space));
+      height: calc(10 * var(--space));
+      color: var(--text-muted);
+    }
+  }
+
+  @media (max-width: t.$tablet) {
+    .detail-hero,
+    .detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

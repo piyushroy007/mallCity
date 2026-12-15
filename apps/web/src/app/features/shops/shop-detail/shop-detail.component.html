@@ -1,0 +1,216 @@
+<div class="shop-detail-page">
+  <div class="container-fluid content-container py-4">
+    <div class="top-actions mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <button type="button" mat-stroked-button (click)="backToDirectory()" class="back-btn">
+        <mat-icon class="me-1">arrow_back</mat-icon>
+        <span>Back to Mall Directory</span>
+      </button>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a
+          *ngIf="mall || shop?.mallId"
+          mat-stroked-button
+          color="primary"
+          [routerLink]="['/malls', mall?.slug || mall?.id || mall?._id || shop?.mallId]"
+        >
+          Mall Overview
+        </a>
+        <button type="button" mat-stroked-button (click)="shareOutlet()" *ngIf="shop">
+          <mat-icon class="me-1">share</mat-icon>
+          <span>{{ copiedLink ? 'Link Copied' : 'Share' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-5">
+      <mat-spinner diameter="48" class="mx-auto"></mat-spinner>
+      <p class="mt-3 text-muted">Loading outlet details...</p>
+    </div>
+
+    <div *ngIf="!loading && notFound" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">storefront</mat-icon>
+      <h2>Outlet not found</h2>
+      <p class="text-muted">This store may have moved, closed permanently, or is not published yet.</p>
+      <button mat-flat-button color="primary" routerLink="/malls">Browse Malls</button>
+    </div>
+
+    <div *ngIf="!loading && errorBanner" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">cloud_off</mat-icon>
+      <h2>Unable to load outlet</h2>
+      <p class="text-muted">{{ errorBanner }}</p>
+      <button mat-flat-button color="primary" (click)="loadDetail()">Retry</button>
+    </div>
+
+    <ng-container *ngIf="!loading && shop">
+      <!-- Outlet Hero -->
+      <section class="detail-hero glass-panel mb-4">
+        <div class="hero-media">
+          <img
+            [src]="shop.shopImg || shop.images?.[0] || 'assets/images/m1.jpg'"
+            [alt]="shop.name"
+            (error)="onImageError($event)"
+          />
+        </div>
+
+        <div class="hero-body">
+          <div class="badge-row mb-2">
+            <span
+              class="pill"
+              [class.pill-open]="shop.openingStatus?.status === 'OPEN'"
+              [class.pill-closed]="
+                shop.openingStatus?.status === 'CLOSED' ||
+                shop.openingStatus?.status === 'TEMPORARILY_CLOSED' ||
+                shop.status === 'TEMPORARILY_CLOSED'
+              "
+            >
+              {{ openStatusLabel }}
+            </span>
+            <span class="pill" *ngIf="shop.shopType">{{ shop.shopType }}</span>
+            <span class="pill" *ngIf="brand?.name">Brand: {{ brand?.name }}</span>
+            <span class="pill" *ngIf="shop.verification?.lastVerifiedAt; else unverifiedBadge">
+              Verified {{ shop.verification?.lastVerifiedAt | date: 'mediumDate' }}
+            </span>
+            <ng-template #unverifiedBadge>
+              <span class="pill">Unverified</span>
+            </ng-template>
+          </div>
+
+          <div
+            class="closure-banner mb-3"
+            *ngIf="shop.status === 'TEMPORARILY_CLOSED' || mall?.status === 'TEMPORARILY_CLOSED'"
+          >
+            <strong>Temporarily closed</strong>
+            <span *ngIf="shop.closureReason || mall?.closureReason">
+              · {{ shop.closureReason || mall?.closureReason }}
+            </span>
+            <span *ngIf="shop.reopenAt || mall?.reopenAt">
+              · Reopens {{ shop.reopenAt || mall?.reopenAt | date: 'mediumDate' }}
+            </span>
+          </div>
+
+          <h1>{{ shop.name }}</h1>
+          <p class="shop-description">{{ shop.description }}</p>
+
+          <div class="fact-list mb-3">
+            <div class="fact-item" *ngIf="shop.shopNumber || shop.zone">
+              <mat-icon>tag</mat-icon>
+              <span>
+                <ng-container *ngIf="shop.shopNumber">Unit {{ shop.shopNumber }}</ng-container>
+                <ng-container *ngIf="shop.shopNumber && shop.zone"> · </ng-container>
+                <ng-container *ngIf="shop.zone">{{ shop.zone }}</ng-container>
+              </span>
+            </div>
+
+            <div class="fact-item" *ngIf="resolvedFloors.length > 0">
+              <mat-icon>layers</mat-icon>
+              <div class="floor-pills">
+                <button
+                  type="button"
+                  class="floor-link-pill"
+                  *ngFor="let fl of resolvedFloors"
+                  (click)="navigateToFloor(fl.code)"
+                >
+                  {{ fl.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="fact-item" *ngIf="formattedAddress || shop.mallName">
+              <mat-icon>place</mat-icon>
+              <span>
+                <strong>{{ shop.mallName || mall?.name }}</strong>
+                <ng-container *ngIf="formattedAddress"> · {{ formattedAddress }}</ng-container>
+              </span>
+            </div>
+          </div>
+
+          <!-- Contact & Action Controls -->
+          <div class="contact-actions d-flex flex-wrap gap-2">
+            <a *ngIf="phoneNumber" mat-flat-button color="primary" [href]="'tel:' + phoneNumber">
+              <mat-icon class="me-1">call</mat-icon>
+              <span>{{ phoneNumber }}</span>
+            </a>
+            <a *ngIf="emailAddress" mat-stroked-button [href]="'mailto:' + emailAddress">
+              <mat-icon class="me-1">mail</mat-icon>
+              <span>{{ emailAddress }}</span>
+            </a>
+            <a
+              *ngIf="websiteUrl"
+              mat-stroked-button
+              [href]="websiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">language</mat-icon>
+              <span>Website</span>
+            </a>
+            <a
+              *ngIf="directionsUrl"
+              mat-stroked-button
+              [href]="directionsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">directions</mat-icon>
+              <span>Directions</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Offerings & Opening Hours -->
+      <div class="detail-grid">
+        <section id="outlet-offerings" class="glass-panel p-4">
+          <h2 class="section-title mb-3">What This Store Carries</h2>
+
+          <div class="offerings-list" *ngIf="shop.offerings?.length; else legacyCategoryBlock">
+            <div class="offering-row" *ngFor="let off of shop.offerings">
+              <strong>{{ off.categoryName || off.categorySlug || off.categoryId }}</strong>
+              <span class="audience-summary" *ngIf="off.audiences?.length">
+                <span class="aud-badge" *ngFor="let aud of off.audiences">{{ audienceLabel(aud) }}</span>
+              </span>
+            </div>
+          </div>
+          <ng-template #legacyCategoryBlock>
+            <p class="text-muted">{{ shop.shopType || 'General retail outlet' }}</p>
+          </ng-template>
+
+          <div class="mt-3" *ngIf="shop.cuisineIds?.length">
+            <h3 class="sub-heading mb-2">Cuisines</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="pill" *ngFor="let cid of shop.cuisineIds">{{ cuisineLabel(cid) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="outlet-hours" class="glass-panel p-4">
+          <div class="section-header mb-3">
+            <h2 class="section-title m-0">Opening Hours</h2>
+            <span class="small text-muted" *ngIf="usesInheritedHours">Inherited from mall</span>
+          </div>
+
+          <p class="text-muted" *ngIf="effectiveWeeklyHours.length === 0">
+            Weekly schedule has not been verified yet.
+          </p>
+
+          <ul class="hours-list" *ngIf="effectiveWeeklyHours.length > 0">
+            <li *ngFor="let day of effectiveWeeklyHours">
+              <strong>{{ day.day }}</strong>
+              <span>{{ formatIntervals(day) }}</span>
+            </li>
+          </ul>
+
+          <div class="exceptions-block mt-3" *ngIf="effectiveExceptions.length > 0">
+            <h3 class="sub-heading mb-2">Holiday & Special Hours</h3>
+            <ul class="hours-list">
+              <li *ngFor="let ex of effectiveExceptions">
+                <strong>{{ ex.date }}</strong>
+                <span>{{ formatException(ex) }}</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </ng-container>
+  </div>
+</div>

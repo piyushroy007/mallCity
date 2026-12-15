@@ -446,3 +446,23 @@ export function evaluateOpeningStatus(input: {
     localTime: local.localTime,
   };
 }
+
+export function formatScheduleIntervals(
+  daySchedule: Pick<WeekdayScheduleDTO, 'isClosed' | 'intervals'>,
+): string {
+  if (daySchedule.isClosed || !daySchedule.intervals || daySchedule.intervals.length === 0) {
+    return 'Closed';
+  }
+  return daySchedule.intervals
+    .map((i) => `${i.open}–${i.close}${i.endsNextDay ? ' (+1d)' : ''}`)
+    .join(', ');
+}
+
+export function formatScheduleException(ex: DatedExceptionDTO): string {
+  const intervals = ex.intervals ?? [];
+  if (ex.isClosed || intervals.length === 0) {
+    return ex.reason ? `${ex.reason} · Closed` : 'Closed';
+  }
+  const hrs = intervals.map((i) => `${i.open}–${i.close}`).join(', ');
+  return ex.reason ? `${ex.reason} · ${hrs}` : hrs;
+}

@@ -184,7 +184,14 @@
         <div class="outlet-list" *ngIf="outlets.length > 0">
           <div class="outlet-row" *ngFor="let shop of outlets">
             <div class="outlet-main">
-              <strong>{{ shop.name }}</strong>
+              <strong>
+                <a
+                  [routerLink]="['/shops', shop.id || shop._id || shop.slug]"
+                  [queryParams]="!shop.id && !shop._id && shop.mallId ? { mallId: shop.mallId } : null"
+                >
+                  {{ shop.name }}
+                </a>
+              </strong>
               <span class="outlet-sub">
                 {{ shop.floorCodes?.join(', ') || shop.floorNo }}
                 <ng-container *ngIf="shop.shopNumber"> · Unit {{ shop.shopNumber }}</ng-container>

@@ -90,10 +90,21 @@ export class ShopService {
     return this.http.get<PagedResponseDTO<ShopDTO>>(this.baseUrl, { params });
   }
 
-  getShopDetail(shopId: string, includeUnpublished = false): Observable<ShopDetailResponseDTO> {
+  getShopDetail(
+    shopId: string,
+    options: boolean | { mallId?: string; includeUnpublished?: boolean; at?: string } = false,
+  ): Observable<ShopDetailResponseDTO> {
+    const normalized =
+      typeof options === 'boolean' ? { includeUnpublished: options } : options;
     let params = new HttpParams();
-    if (includeUnpublished) {
+    if (normalized.mallId) {
+      params = params.set('mallId', normalized.mallId);
+    }
+    if (normalized.includeUnpublished) {
       params = params.set('includeUnpublished', 'true');
+    }
+    if (normalized.at) {
+      params = params.set('at', normalized.at);
     }
     return this.http.get<ShopDetailResponseDTO>(`${this.baseUrl}/${shopId}`, { params });
   }

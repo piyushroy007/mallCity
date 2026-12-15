@@ -6,6 +6,8 @@ import {
   buildDefaultFloors,
   DatedExceptionDTO,
   formatAddressSummary,
+  formatScheduleException,
+  formatScheduleIntervals,
   MallDTO,
   MallFloorDTO,
   normalizeAndSortFloors,
@@ -140,21 +142,11 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
   }
 
   formatIntervals(daySchedule: WeekdayScheduleDTO): string {
-    if (daySchedule.isClosed || daySchedule.intervals.length === 0) {
-      return 'Closed';
-    }
-    return daySchedule.intervals
-      .map((i) => `${i.open}–${i.close}${i.endsNextDay ? ' (+1d)' : ''}`)
-      .join(', ');
+    return formatScheduleIntervals(daySchedule);
   }
 
   formatException(ex: DatedExceptionDTO): string {
-    const intervals = ex.intervals ?? [];
-    if (ex.isClosed || intervals.length === 0) {
-      return ex.reason ? `${ex.reason} · Closed` : 'Closed';
-    }
-    const hrs = intervals.map((i) => `${i.open}–${i.close}`).join(', ');
-    return ex.reason ? `${ex.reason} · ${hrs}` : hrs;
+    return formatScheduleException(ex);
   }
 
   navigateToFloor(code?: string): void {

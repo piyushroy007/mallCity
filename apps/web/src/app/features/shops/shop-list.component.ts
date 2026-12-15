@@ -24,6 +24,7 @@ import {
 } from '@mallcity/shared';
 import { CategoryService } from '../../core/services/category.service';
 import { MallService } from '../../core/services/mall.service';
+import { ToastrService } from 'ngx-toastr';
 import { getPagedShops } from '../../shared/store/shop/shop.actions';
 import {
   selectPagedShops,
@@ -42,14 +43,18 @@ export class ShopListComponent implements OnInit, OnDestroy {
   private store = inject(Store);
   private mallService = inject(MallService);
   private categoryService = inject(CategoryService);
+  private toastr = inject(ToastrService);
 
   brand = '';
+  searchText = '';
+  searchDraft = '';
   city = '';
   mallId = '';
   mallSlug = '';
   presetCategory = '';
   pageTitle = '';
   mallName = 'Selected Mall';
+  copiedDirectory = false;
 
   page = 1;
   limit = 12;
@@ -110,6 +115,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
         const nextMallId = paramMap.get('mallId') || '';
         const nextCity = paramMap.get('city') || '';
         const nextBrand = paramMap.get('brand') || '';
+        const nextQuery = (paramMap.get('q') || '').trim();
         const rawFloor = paramMap.get('floor') || 'ALL';
         const nextFloor = rawFloor === 'ALL' ? 'ALL' : normalizeFloorCode(rawFloor);
         const nextCategories = this.normalizeCategoryTokens(
@@ -130,11 +136,14 @@ export class ShopListComponent implements OnInit, OnDestroy {
         this.mallId = nextMallId;
         this.city = nextCity;
         this.brand = nextBrand;
+        this.searchText = nextQuery;
+        this.searchDraft = nextQuery;
         this.selectedFloor = nextFloor;
         this.selectedCategories = nextCategories;
         this.selectedAudiences = nextAudiences;
         this.selectedCuisine = nextCuisine;
         this.mallName = paramMap.get('mallName') || this.pageTitle || 'Mall Stores';
+        this.copiedDirectory = false;
 
         if (this.mallId && this.loadedMallOverviewId !== this.mallId) {
           this.loadedMallOverviewId = this.mallId;
@@ -148,6 +157,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
           this.mallId,
           this.city,
           this.brand,
+          this.searchText,
           this.selectedFloor,
           this.selectedCategories.join(','),
           this.selectedAudiences.join(','),
@@ -176,13 +186,14 @@ export class ShopListComponent implements OnInit, OnDestroy {
             : this.presetCategory
               ? [this.presetCategory]
               : [];
+        const queryTerm = this.searchText || this.brand;
 
         this.store.dispatch(
           getPagedShops({
             filters: {
               ...(this.mallId ? { mallId: this.mallId } : {}),
               ...(this.city ? { city: this.city } : {}),
-              ...(this.brand ? { q: this.brand } : {}),
+              ...(queryTerm ? { q: queryTerm } : {}),
               ...(this.selectedFloor !== 'ALL' ? { floor: this.selectedFloor } : {}),
               ...(activeCats.length > 0 ? { category: activeCats } : {}),
               ...(this.selectedAudiences.length > 0 ? { audience: this.selectedAudiences } : {}),
@@ -403,6 +414,48 @@ export class ShopListComponent implements OnInit, OnDestroy {
     });
   }
 
+  applySearch(term: string): void {
+    const trimmed = term.trim();
+    this.searchDraft = trimmed;
+    this.searchText = trimmed;
+    this.updateQueryFilters({
+      q: trimmed || null,
+      page: 1,
+    });
+  }
+
+  clearSearch(): void {
+    this.applySearch('');
+  }
+
+  shareDirectory(): void {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).catch(() => undefined);
+    }
+    this.copiedDirectory = true;
+    this.toastr.success('Directory link copied to clipboard!');
+  }
+
+  get currentDirectoryUrl(): string {
+    return this.router.url;
+  }
+
+  shopDetailId(shop: ShopDTO): string {
+    return shop.id || shop._id || shop.slug || '';
+  }
+
+  shopDetailQueryParams(shop: ShopDTO): Record<string, string> | null {
+    return !shop.id && !shop._id && shop.mallId ? { mallId: shop.mallId } : null;
+  }
+
+  shopPhone(shop: ShopDTO): string {
+    return (shop.contact?.phone || shop.contactNumber || '').trim();
+  }
+
+  shopImageSrc(shop: ShopDTO): string {
+    return (shop.shopImg || shop.images?.[0] || 'assets/images/m1.jpg').trim();
+  }
+
   onPageChange(event: PageEvent): void {
     this.updateQueryFilters({
       page: event.pageIndex + 1,
@@ -435,6 +488,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
   get activeFilterSummaryText(): string {
     const parts: string[] = [];
+    if (this.searchText) parts.push(`search "${this.searchText}"`);
     if (this.selectedFloor !== 'ALL') parts.push(`floor ${this.selectedFloor}`);
     if (this.selectedCategories.length > 0) {
       parts.push(`categories (${this.selectedCategoriesSummary})`);
@@ -480,6 +534,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
   get hasActiveFilters(): boolean {
     return Boolean(
       this.brand ||
+        this.searchText ||
         this.selectedFloor !== 'ALL' ||
         this.selectedCategories.length > 0 ||
         this.selectedAudiences.length > 0 ||
@@ -489,12 +544,15 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
   resetFilters(): void {
     this.brand = '';
+    this.searchDraft = '';
+    this.searchText = '';
     this.selectedFloor = 'ALL';
     this.selectedCategories = [];
     this.selectedAudiences = [];
     this.selectedCuisine = 'ALL';
     this.updateQueryFilters({
       brand: null,
+      q: null,
       floor: null,
       category: null,
       audience: null,
