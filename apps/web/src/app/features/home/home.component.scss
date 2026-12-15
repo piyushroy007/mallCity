@@ -221,6 +221,51 @@ button[aria-pressed='true'] {
   min-height: var(--brand-height);
   background: var(--bg-soft);
 }
+.popular-cities {
+  max-width: var(--search-width);
+}
+.popular-cities,
+.recent-searches,
+.disambiguate-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap);
+  margin-top: var(--space);
+}
+.popular-label {
+  font-size: var(--small-size);
+  font-weight: var(--bold);
+  color: var(--text-muted);
+}
+.city-chip {
+  padding: 6px 12px !important;
+  border-radius: var(--radius-pill, 999px);
+  border: var(--stroke);
+  background: var(--bg-surface) !important;
+  font-size: var(--small-size);
+}
+.city-chip[aria-pressed='true'],
+.city-chip.active {
+  background: var(--highlight) !important;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.disambiguate-banner {
+  margin-top: var(--grid-gap);
+  padding: var(--card-padding);
+  border-radius: var(--radius-standard);
+  border: var(--stroke);
+  background: var(--bg-soft);
+}
+.recent-searches {
+  margin-bottom: var(--grid-gap);
+}
+.auto-kind {
+  font-size: var(--small-size);
+  font-weight: var(--bold);
+  color: var(--color-primary);
+}
 @media (max-width: t.$phone) {
   .hero {
     padding-bottom: 0;

@@ -4,20 +4,54 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
 import { CityDTO, MallDTO, normalizeCityText, ShopDTO } from '@mallcity/shared';
 import { getCityList } from '../../shared/store/city/city.actions';
-import { selectCities, selectCityError, selectCityLoading } from '../../shared/store/city/city.selectors';
+import {
+  selectCities,
+  selectCityError,
+  selectCityLoading,
+} from '../../shared/store/city/city.selectors';
 import { MallService } from '../../core/services/mall.service';
 import { ShopService } from '../../core/services/shop.service';
+import {
+  RecentHistoryService,
+  RecentMallEntry,
+  RecentSearchEntry,
+} from '../../core/services/recent-history.service';
+
+export interface HomeSuggestionOption {
+  kind: 'city' | 'mall' | 'brand';
+  label: string;
+  city?: CityDTO;
+}
 
 const normalize = (name: string) => normalizeCityText(name);
 const cityKey = (name: string) =>
   normalize(name)
     .replace(/^gurugram$/, 'gurgaon')
     .replace(/^bangalore$/, 'bengaluru');
-const matchesCityTerm = (city: CityDTO, term: string) => {
+
+const matchesCityTerm = (city: CityDTO, term: string): boolean => {
   const key = cityKey(term);
   if (!key) return false;
   const candidates = [city.name, city.displayName, city.slug, ...(city.aliases ?? [])];
   return candidates.some((candidate) => typeof candidate === 'string' && cityKey(candidate) === key);
+};
+
+const matchesCityQuery = (city: CityDTO, term: string): boolean => {
+  const key = cityKey(term);
+  const raw = normalize(term);
+  if (!raw) return true;
+  const candidates = [
+    city.name,
+    city.displayName,
+    city.slug,
+    city.state,
+    ...(city.aliases ?? []),
+  ];
+  return candidates.some((candidate) => {
+    if (typeof candidate !== 'string') return false;
+    const norm = normalize(candidate);
+    return norm.includes(raw) || cityKey(candidate).includes(key);
+  });
 };
 
 @Component({
@@ -29,7 +63,10 @@ export class HomeComponent implements OnInit {
   private store = inject(Store);
   private malls = inject(MallService);
   private shops = inject(ShopService);
-  private requests = new Subject<string>();
+  private history = inject(RecentHistoryService);
+  private requests = new Subject<{ city: string; cityId?: string }>();
+  private skipNextSubmit = false;
+
   readonly loading$ = this.store.select(selectCityLoading);
   readonly error$ = this.store.select(selectCityError);
   readonly suggestions = ['Nike', 'Adidas', 'Zara', 'Croma', 'Starbucks', 'H&M'];
@@ -49,8 +86,12 @@ export class HomeComponent implements OnInit {
     { label: 'Tech', types: ['electronics', 'tech'] },
     { label: 'Cinema', types: ['cinema', 'movies'] },
   ];
+
   cities: CityDTO[] = [];
   city = '';
+  selectedCityId = '';
+  selectedCityKey = '';
+  ambiguousCities: CityDTO[] = [];
   input = '';
   query = '';
   selectedBrand = '';
@@ -58,21 +99,59 @@ export class HomeComponent implements OnInit {
   catalog: MallDTO[] = [];
   outlets: ShopDTO[] = [];
   results: MallDTO[] = [];
+  recentMalls: RecentMallEntry[] = [];
+  recentSearches: RecentSearchEntry[] = [];
   pending = false;
   failed = false;
 
   get cityLabel(): string {
-    const selected = this.cities.find((c) => c.name === this.city);
+    const selected = this.findSelectedCity();
     return selected?.displayName || selected?.name || this.city;
+  }
+
+  get popularCities(): CityDTO[] {
+    return this.cities.slice(0, 4);
+  }
+
+  get autocompleteOptions(): HomeSuggestionOption[] {
+    const term = typeof this.input === 'string' ? this.input.trim() : '';
+    const cityMatches: HomeSuggestionOption[] = this.cities
+      .filter((c) => matchesCityQuery(c, term))
+      .slice(0, 6)
+      .map((c) => ({
+        kind: 'city',
+        label: this.cityOptionLabel(c),
+        city: c,
+      }));
+
+    if (!term) {
+      return cityMatches;
+    }
+
+    const raw = normalize(term);
+    const mallMatches: HomeSuggestionOption[] = this.catalog
+      .filter((m) => normalize(m.name).includes(raw))
+      .slice(0, 4)
+      .map((m) => ({ kind: 'mall', label: m.name }));
+
+    const brandMatches: HomeSuggestionOption[] = (this.brands.length ? this.brands : this.suggestions)
+      .filter((b) => normalize(b).includes(raw))
+      .slice(0, 5)
+      .map((b) => ({ kind: 'brand', label: b }));
+
+    return [...cityMatches, ...mallMatches, ...brandMatches];
   }
 
   constructor() {
     this.requests
       .pipe(
-        switchMap((city) =>
+        switchMap((target) =>
           forkJoin({
-            malls: this.malls.getAllMalls(city),
-            shops: this.shops.getShops({ city }),
+            malls: this.malls.getAllMalls(target.city, false, target.cityId),
+            shops: this.shops.getShops({
+              city: target.city,
+              ...(target.cityId ? { cityId: target.cityId } : {}),
+            }),
           }).pipe(catchError(() => of(null))),
         ),
         takeUntilDestroyed(),
@@ -88,49 +167,181 @@ export class HomeComponent implements OnInit {
           .sort((a, b) => a.localeCompare(b));
         this.filter();
       });
+
     this.store
       .select(selectCities)
       .pipe(takeUntilDestroyed())
       .subscribe((cities) => {
         this.cities = cities;
-        if (cities.length)
-          this.choose(
-            cities.find((c) => c.name === this.city)?.name ??
-              cities.find((c) => matchesCityTerm(c, 'gurgaon'))?.name ??
-              cities[0].name,
-          );
+        if (cities.length) {
+          const preferred =
+            this.findSelectedCity() ??
+            cities.find((c) => matchesCityTerm(c, 'gurgaon')) ??
+            cities[0];
+          this.chooseCity(preferred);
+        }
       });
   }
-  ngOnInit() {
+
+  ngOnInit(): void {
+    this.refreshRecentHistory();
     this.reload();
   }
-  reload() {
+
+  reload(): void {
     this.store.dispatch(getCityList());
   }
-  choose(city: string) {
-    this.city = city;
+
+  cityOptionKey(location: CityDTO): string {
+    const duplicateCount = this.cities.filter(
+      (c) => normalize(c.name) === normalize(location.name),
+    ).length;
+    if (duplicateCount > 1) {
+      const idPart = location.id || location._id || String(location.cityCode);
+      return `${location.name}::${idPart}`;
+    }
+    return location.name;
+  }
+
+  cityOptionLabel(location: CityDTO): string {
+    const title = location.displayName || location.name;
+    const region = location.countryCode
+      ? `${location.state}, ${location.countryCode}`
+      : location.state;
+    return `${title} · ${region}`;
+  }
+
+  choose(optionValueOrName: string): void {
+    const matched =
+      this.cities.find((c) => this.cityOptionKey(c) === optionValueOrName) ??
+      this.cities.find((c) => normalize(c.name) === normalize(optionValueOrName));
+    if (matched) {
+      this.chooseCity(matched);
+      return;
+    }
+
+    this.city = optionValueOrName;
+    this.selectedCityId = '';
+    this.selectedCityKey = optionValueOrName;
+    this.ambiguousCities = [];
     this.selectedBrand = this.input = this.query = '';
     this.catalog = this.results = [];
     this.brands = [];
     this.outlets = [];
     this.pending = true;
     this.failed = false;
-    this.requests.next(city);
+    this.requests.next({ city: optionValueOrName });
   }
-  search(term: string) {
-    const city = this.cities.find((c) => matchesCityTerm(c, term));
-    if (city) this.choose(city.name);
-    else {
-      this.selectedBrand = this.input = this.query = term.trim();
-      this.filter();
+
+  chooseCity(selected: CityDTO): void {
+    this.city = selected.name;
+    this.selectedCityId = selected.id || selected._id || '';
+    this.selectedCityKey = this.cityOptionKey(selected);
+    this.ambiguousCities = [];
+    this.selectedBrand = this.input = this.query = '';
+    this.catalog = this.results = [];
+    this.brands = [];
+    this.outlets = [];
+    this.pending = true;
+    this.failed = false;
+    this.requests.next({
+      city: selected.name,
+      ...(this.selectedCityId ? { cityId: this.selectedCityId } : {}),
+    });
+  }
+
+  isSelectedCity(location: CityDTO): boolean {
+    const id = location.id || location._id || '';
+    if (id && this.selectedCityId) {
+      return id === this.selectedCityId;
     }
+    return normalize(location.name) === normalize(this.city);
+  }
+
+  displaySuggestion = (value: HomeSuggestionOption | string | null): string => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    return value.kind === 'city' ? '' : value.label;
+  };
+
+  onAutocompleteSelected(option: HomeSuggestionOption): void {
+    this.skipNextSubmit = true;
+    queueMicrotask(() => {
+      this.skipNextSubmit = false;
+    });
+
+    if (option.kind === 'city' && option.city) {
+      this.chooseCity(option.city);
+      document.getElementById('matches')?.focus();
+      return;
+    }
+
+    this.search(option.label);
+  }
+
+  search(term: string | HomeSuggestionOption): void {
+    if (this.skipNextSubmit) {
+      this.skipNextSubmit = false;
+      return;
+    }
+
+    const raw = typeof term === 'string' ? term : term?.label || '';
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      this.ambiguousCities = [];
+      this.selectedBrand = this.input = this.query = '';
+      this.filter();
+      return;
+    }
+
+    const matchingCities = this.cities.filter((c) => matchesCityTerm(c, trimmed));
+    if (matchingCities.length === 1) {
+      this.chooseCity(matchingCities[0]);
+      document.getElementById('matches')?.focus();
+      return;
+    }
+    if (matchingCities.length > 1) {
+      this.ambiguousCities = matchingCities;
+      this.input = trimmed;
+      return;
+    }
+
+    this.ambiguousCities = [];
+    this.selectedBrand = this.input = this.query = trimmed;
+    this.recentSearches = this.history.recordSearch(trimmed, this.city);
+    this.filter();
     document.getElementById('matches')?.focus();
   }
-  fallback(event: Event) {
+
+  recordMallVisit(mall: MallDTO): void {
+    this.recentMalls = this.history.recordMallView(mall);
+  }
+
+  clearRecentHistory(): void {
+    this.history.clearHistory();
+    this.recentMalls = [];
+    this.recentSearches = [];
+  }
+
+  fallback(event: Event): void {
     const image = event.target as HTMLImageElement;
     if (!image.src.endsWith('/assets/images/m1.jpg')) image.src = 'assets/images/m1.jpg';
   }
-  private filter() {
+
+  private findSelectedCity(): CityDTO | undefined {
+    if (this.selectedCityId) {
+      const byId = this.cities.find((c) => (c.id || c._id) === this.selectedCityId);
+      if (byId) return byId;
+    }
+    return this.cities.find((c) => c.name === this.city);
+  }
+
+  private refreshRecentHistory(): void {
+    this.recentMalls = this.history.getRecentMalls();
+    this.recentSearches = this.history.getRecentSearches();
+  }
+
+  private filter(): void {
     const key = normalize(this.query);
     this.selectedBrand = this.brands.find((name) => normalize(name) === key) || '';
     const types = this.categories.find((c) => normalize(c.label) === key)?.types;

@@ -11,6 +11,7 @@ import {
 } from '../../shared/store/mall/mall.selectors';
 import { MallDTO, PaginationMetaDTO } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
+import { RecentHistoryService } from '../../core/services/recent-history.service';
 
 @Component({
   selector: 'app-mall-list',
@@ -22,6 +23,7 @@ export class MallListComponent implements OnInit {
   private router = inject(Router);
   private store = inject(Store);
   private toastr = inject(ToastrService);
+  private history = inject(RecentHistoryService);
 
   selectedCity = '';
   page = 1;
@@ -67,6 +69,7 @@ export class MallListComponent implements OnInit {
   }
 
   navigateToShops(mall: MallDTO): void {
+    this.history.recordMallView(mall);
     this.router.navigate(['/shops'], {
       queryParams: {
         mallId: mall.id || mall._id,

@@ -2,12 +2,12 @@
   <div class="eyebrow">
     <select
       *ngIf="cities.length"
-      [ngModel]="city"
+      [ngModel]="selectedCityKey"
       (ngModelChange)="choose($event)"
       aria-label="Choose city"
     >
-      <option *ngFor="let location of cities" [value]="location.name">
-        {{ location.displayName || location.name }} · {{ location.state }}
+      <option *ngFor="let location of cities" [value]="cityOptionKey(location)">
+        {{ cityOptionLabel(location) }}
       </option>
     </select>
     <span *ngIf="!cities.length">MallCity</span> / City guide
@@ -24,12 +24,18 @@
       placeholder="City, mall or brand"
       name="search"
       [(ngModel)]="input"
-      list="options"
+      [matAutocomplete]="homeAuto"
+      autocomplete="off"
     />
-    <datalist id="options">
-      <option *ngFor="let c of cities" [value]="c.displayName || c.name"></option>
-      <option *ngFor="let name of brands" [value]="name"></option>
-    </datalist>
+    <mat-autocomplete
+      #homeAuto="matAutocomplete"
+      [displayWith]="displaySuggestion"
+      (optionSelected)="onAutocompleteSelected($event.option.value)"
+    >
+      <mat-option *ngFor="let opt of autocompleteOptions" [value]="opt">
+        <span class="auto-kind">{{ opt.kind | uppercase }}</span> · {{ opt.label }}
+      </mat-option>
+    </mat-autocomplete>
     <button class="mc-action" aria-label="Search"><span>Search</span> →</button>
   </form>
   <div class="quick">
@@ -38,11 +44,39 @@
       {{ label }}
     </button>
   </div>
+  <div id="popular-cities" class="popular-cities" *ngIf="popularCities.length > 0">
+    <span class="popular-label">Popular cities:</span>
+    <button
+      type="button"
+      *ngFor="let pop of popularCities"
+      class="city-chip"
+      [class.active]="isSelectedCity(pop)"
+      [attr.aria-pressed]="isSelectedCity(pop)"
+      (click)="chooseCity(pop)"
+    >
+      {{ pop.displayName || pop.name }}
+    </button>
+  </div>
   <img src="assets/images/bg1.jpg" alt="" />
   <div class="stamp" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M4 8h16l2 14H2zM8 11V6a4 4 0 0 1 8 0v5" /></svg>City<br />guide
   </div>
 </section>
+
+<div id="disambiguate-city" class="disambiguate-banner" *ngIf="ambiguousCities.length > 1" role="region" aria-label="Choose matching city">
+  <p class="m-0">Multiple cities match “{{ input }}”. Choose a city:</p>
+  <div class="disambiguate-options">
+    <button
+      type="button"
+      class="city-chip"
+      *ngFor="let match of ambiguousCities"
+      (click)="chooseCity(match)"
+    >
+      {{ cityOptionLabel(match) }}
+    </button>
+  </div>
+</div>
+
 <h2>Explore by category</h2>
 <div class="categories">
   <button
@@ -63,7 +97,7 @@
     <p *ngIf="pending || (loading$ | async); else loaded">Loading directory…</p>
     <ng-template #loaded>
       <p *ngIf="failed || (error$ | async); else catalogReady">
-        Directory unavailable. <button (click)="failed ? choose(city) : reload()">Retry</button>
+        Directory unavailable. <button (click)="failed ? choose(selectedCityKey || city) : reload()">Retry</button>
       </p>
       <ng-template #catalogReady>
         <p *ngIf="!results.length">
@@ -78,6 +112,7 @@
               mallName: mall.name,
               brand: selectedBrand || null,
             }"
+            (click)="recordMallVisit(mall)"
           >
             <img
               [src]="mall.mallImg || 'assets/images/m1.jpg'"
@@ -93,6 +128,38 @@
     </ng-template>
   </div>
 </div>
+
+<section id="recent-history" *ngIf="recentMalls.length > 0 || recentSearches.length > 0">
+  <div class="heading">
+    <h2>Recently viewed</h2>
+    <button type="button" (click)="clearRecentHistory()" aria-label="Clear history">
+      Clear history
+    </button>
+  </div>
+  <div class="recent-searches" *ngIf="recentSearches.length > 0">
+    <button
+      type="button"
+      class="city-chip"
+      *ngFor="let item of recentSearches"
+      (click)="search(item.term)"
+    >
+      {{ item.term }}<span *ngIf="item.city"> · {{ item.city }}</span>
+    </button>
+  </div>
+  <div class="results" *ngIf="recentMalls.length > 0">
+    <a
+      *ngFor="let mall of recentMalls"
+      routerLink="/shops"
+      [queryParams]="{ mallId: mall.id, mallName: mall.name }"
+    >
+      <img [src]="mall.mallImg" alt="" (error)="fallback($event)" />
+      <strong>{{ mall.name }}</strong>
+      <span>{{ mall.address || mall.city }}</span>
+      <b>{{ mall.noOffloor }} floors · Revisit →</b>
+    </a>
+  </div>
+</section>
+
 <section id="brands">
   <h2>{{ brands.length ? 'Brands in ' + city : 'Try a brand search' }}</h2>
   <div class="brands">

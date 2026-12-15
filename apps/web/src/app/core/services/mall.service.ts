@@ -43,8 +43,12 @@ export class MallService {
     return params;
   }
 
-  getAllMalls(cityName?: string, includeUnpublished = false): Observable<MallDTO[]> {
-    const params = this.buildMallParams({ cityName, includeUnpublished });
+  getAllMalls(
+    cityName?: string,
+    includeUnpublished = false,
+    cityId?: string,
+  ): Observable<MallDTO[]> {
+    const params = this.buildMallParams({ cityName, cityId, includeUnpublished });
     return this.http.get<MallDTO[]>(this.baseUrl, { params });
   }
 

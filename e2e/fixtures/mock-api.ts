@@ -310,22 +310,39 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     if (pathname === '/api/v1/mall' || pathname === '/api/v1/malls') {
       if (method === 'GET') {
         const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
+        const cityIdParam = reqUrl.searchParams.get('cityId') || '';
         const statusParam = reqUrl.searchParams.get('status') || '';
         const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
         const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
         const pageParam = reqUrl.searchParams.get('page');
         const limitParam = reqUrl.searchParams.get('limit');
-        const activeCities = new Set(
-          state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
-        );
+        const activeCities = state.cities.filter((c) => c.isActive !== false);
+        const activeCityNames = new Set(activeCities.map((c) => c.name.toLowerCase()));
+        const aliasMatchedCityIds = cityParam
+          ? new Set(
+              activeCities
+                .filter(
+                  (c) =>
+                    c.name.toLowerCase() === cityParam ||
+                    (c.displayName || '').toLowerCase() === cityParam ||
+                    (c.slug || '').toLowerCase() === cityParam ||
+                    (c.aliases || []).some((a) => a.toLowerCase() === cityParam),
+                )
+                .map((c) => c.id || c._id)
+                .filter(Boolean),
+            )
+          : new Set<string>();
         const filtered = state.malls
           .filter((m) => {
             const status = m.status || 'ACTIVE';
             if (!includeUnpublished) {
-              if (!activeCities.has(m.city.toLowerCase())) return false;
+              if (!activeCityNames.has(m.city.toLowerCase())) return false;
               if (status !== 'ACTIVE' && status !== 'TEMPORARILY_CLOSED') return false;
             }
-            if (cityParam && m.city.toLowerCase() !== cityParam) return false;
+            if (cityIdParam && m.cityId !== cityIdParam) return false;
+            if (cityParam && m.city.toLowerCase() !== cityParam && !(m.cityId && aliasMatchedCityIds.has(m.cityId))) {
+              return false;
+            }
             if (statusParam && status !== statusParam) return false;
             if (qParam) {
               const haystack = `${m.name} ${m.city} ${m.address || ''}`.toLowerCase();
@@ -899,6 +916,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       }
 
       const mallId = reqUrl.searchParams.get('mallId');
+      const cityIdParam = reqUrl.searchParams.get('cityId') || '';
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
       const mallName = (reqUrl.searchParams.get('mallName') || '').toLowerCase();
       const floorParam = reqUrl.searchParams.get('floor') || reqUrl.searchParams.get('floorNo');
@@ -954,6 +972,10 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') return false;
         }
         if (mallId && shop.mallId !== mallId) return false;
+        if (cityIdParam) {
+          const parentMall = state.malls.find((m) => (m.id || m._id) === shop.mallId);
+          if (parentMall?.cityId && parentMall.cityId !== cityIdParam) return false;
+        }
         if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
         if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
         if (floorParam) {

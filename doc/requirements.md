@@ -27,7 +27,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 |---|---|---|---|---|
 | P01 | Home and public browsing | V1 | Landing page and public catalog routes | Implemented |
 | P02 | City selection | V1 | API-backed dropdown shows state | Implemented |
-| P03 | Type a city | V1 | API supports alias search (?q=Gurgaon), slug/alias check, and state/country disambiguation; homepage matches aliases/displayName. Full autocomplete UI in MC-034 | Partially implemented |
+| P03 | Type a city | V1 | API supports alias search (?q=Gurgaon), slug/alias check, and state/country disambiguation; Home `MatAutocomplete` matches city names/aliases/states via keyboard or search and disambiguates duplicate same-name cities by state & country (`MC-034`) | Implemented |
 | P04 | Malls by city | V1 | City query filters collection | Implemented |
 | P05 | Mall image and description | V1 | Mall fields and cards | Implemented |
 | P06 | Mall address | V1 | Mall card shows saved address; schema syncs structured street/locality/postalCode in addressDetails | Implemented |
@@ -47,7 +47,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P20 | City-wide brand search | V1 | Brand schema, Shop.brandId, and GET /api/v1/cities/:cityId/brands/:brandSlug/shops implemented (MC-019/MC-020); UI integration pending in MC-040 | Partially implemented |
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Dining (`Food and beverages` descendant taxonomy), `CUISINE_OPTIONS` / `cuisineIds` tagging in Admin `StoresComponent`, public `/dining` route & header shortcut, and cuisine chip filters across `/dining` & `/shops` implemented (MC-065) | Implemented |
-| P23 | Home discovery | V1 | Search, category shortcuts, mall cards and brand buttons live. Recent history pending | Partially implemented |
+| P23 | Home discovery | V1 | Search, popular city quick chips, category shortcuts, mall cards, brand buttons, and `localStorage`-persisted recently viewed malls & searches with Clear history implemented (`MC-034`) | Implemented |
 | P24 | City listing controls | V1 | Basic listing exists | Missing |
 | P25 | Verification date | V1 | Admin explicit verification API/UI (`verification.service.ts`, inline Verify on Malls & Outlets) updates source/reviewer/dates without mutating on routine edits, and public outlet cards display last verification date or Unverified flag (MC-063) | Implemented |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |

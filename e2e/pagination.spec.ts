@@ -59,22 +59,29 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await expect(page).toHaveURL(/\/admin/);
 
     await page.getByRole('tab', { name: 'Stores' }).click();
+    await expect(page.locator('app-store-admin-list')).toContainText('Existing Outlets');
 
     // Create 2 extra outlets so total >= 6 (triggers page 2 with pageSize 5)
     for (const extraName of ['Page Anchor Alpha', 'Page Anchor Omega']) {
-      await page.locator('app-stores mat-select[formcontrolname="city"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="city"]') })
+        .click();
       await page.locator('mat-option', { hasText: /Gurugram/i }).first().click();
 
-      await page.locator('app-stores mat-select[formcontrolname="mallId"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="mallId"]') })
+        .click();
       await page.locator('mat-option', { hasText: /Ambience Mall/i }).first().click();
 
-      await page.locator('app-stores mat-select[formcontrolname="floorCodes"]').click({ force: true });
+      await page
+        .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="floorCodes"]') })
+        .click();
       await page.getByRole('option', { name: /L1/i }).first().click();
       await page.keyboard.press('Escape');
 
       await page.locator('app-stores input[formcontrolname="name"]').fill(extraName);
 
-      await page.locator('app-stores .offering-row').first().locator('mat-select').click({ force: true });
+      await page.locator('app-stores .offering-row').first().locator('mat-form-field').first().click();
       await page.locator('mat-option', { hasText: 'Footwear' }).first().click();
 
       await page.locator('app-stores textarea[formcontrolname="description"]').fill(`${extraName} test outlet`);
