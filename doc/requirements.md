@@ -48,7 +48,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P21 | Shopping intent search | V1 | No city-wide product matching | Missing |
 | P22 | Dining and entertainment | V1 | Dining (`Food and beverages` descendant taxonomy), `CUISINE_OPTIONS` / `cuisineIds` tagging in Admin `StoresComponent`, public `/dining` route & header shortcut, and cuisine chip filters across `/dining` & `/shops` implemented (MC-065) | Implemented |
 | P23 | Home discovery | V1 | Search, popular city quick chips, category shortcuts, mall cards, brand buttons, and `localStorage`-persisted recently viewed malls & searches with Clear history implemented (`MC-034`) | Implemented |
-| P24 | City listing controls | V1 | Basic listing exists | Missing |
+| P24 | City listing controls | V1 | `/malls` provides result counts, name/locality search, `Open now` filter, sort by name or active stores (`sort=stores` + `activeShopCount`), coverage badges (`Verified`/`Partial`/`Unknown`), empty-city CTA, and retry/filter-reset controls (`MC-035`) | Implemented |
 | P25 | Verification date | V1 | Admin explicit verification API/UI (`verification.service.ts`, inline Verify on Malls & Outlets) updates source/reviewer/dates without mutating on routine edits, and public outlet cards display last verification date or Unverified flag (MC-063) | Implemented |
 | P26 | User authentication | V1 | Registration, login and token support | Implemented |
 

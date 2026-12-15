@@ -14,7 +14,7 @@ export class CardComponent {
 
   onImageError(event: Event): void {
     const img = event.target as HTMLImageElement | null;
-    if (img) {
+    if (img && !img.src.endsWith('/assets/images/m1.jpg')) {
       img.src = 'assets/images/m1.jpg'; // fallback
     }
   }

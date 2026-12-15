@@ -23,13 +23,14 @@ import {
 } from '../services/mall.service';
 
 function extractMallListQuery(req: Request, cityIdOverride?: string): MallListQuery {
-  const { city, cityId, cityCode, q, status, openNow, at, includeUnpublished } = req.query;
+  const { city, cityId, cityCode, q, status, sort, openNow, at, includeUnpublished } = req.query;
   return {
     city: typeof city === 'string' ? city : undefined,
     cityId: cityIdOverride ?? (typeof cityId === 'string' ? cityId : undefined),
     cityCode: typeof cityCode === 'string' ? cityCode : undefined,
     q: typeof q === 'string' ? q : undefined,
     status: typeof status === 'string' ? status : undefined,
+    sort: sort === 'stores' ? 'stores' : sort === 'name' ? 'name' : undefined,
     openNow:
       typeof openNow === 'boolean' || typeof openNow === 'string'
         ? openNow

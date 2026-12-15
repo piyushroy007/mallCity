@@ -30,6 +30,7 @@ export interface MallListQuery {
   cityCode?: number | string;
   q?: string;
   status?: string;
+  sort?: 'name' | 'stores';
   openNow?: boolean | string;
   at?: string | Date;
   includeUnpublished?: boolean | string;
@@ -64,6 +65,33 @@ async function enrichMalls(malls: MallDocument[], now: Date): Promise<MallDTO[]>
     }
   }
 
+  const mallIds = malls.flatMap((m) => [m._id, String(m._id)]);
+  const activeCountByMallId = new Map<string, number>();
+  if (mallIds.length > 0 && typeof ShopModel.aggregate === 'function') {
+    try {
+      const counts = await ShopModel.aggregate<{ _id: unknown; count: number }>([
+        {
+          $match: {
+            mallId: { $in: mallIds },
+            $or: [
+              { status: { $in: [...PUBLIC_VISIBLE_STATUSES] } },
+              { status: { $exists: false } },
+            ],
+          },
+        },
+        { $group: { _id: '$mallId', count: { $sum: 1 } } },
+      ]);
+      if (Array.isArray(counts)) {
+        for (const row of counts) {
+          const key = String(row._id);
+          activeCountByMallId.set(key, (activeCountByMallId.get(key) ?? 0) + Number(row.count || 0));
+        }
+      }
+    } catch {
+      /* ignore aggregate mock fallbacks */
+    }
+  }
+
   return malls.map((mall) => {
     const dto = mall.toJSON() as unknown as MallDTO;
     const timezone = dto.cityId ? timezoneByCityId.get(dto.cityId) : undefined;
@@ -76,8 +104,10 @@ async function enrichMalls(malls: MallDocument[], now: Date): Promise<MallDTO[]>
       mallExceptions: dto.exceptions,
     });
     const directionsUrl = buildGoogleMapsDirectionsUrl(dto.location);
+    const activeShopCount = activeCountByMallId.get(String(mall._id)) ?? 0;
     return {
       ...dto,
+      activeShopCount,
       openingStatus,
       ...(directionsUrl ? { directionsUrl } : {}),
     };
@@ -91,9 +121,20 @@ export async function listMalls(query: MallListQuery = {}): Promise<MallDTO[]> {
   const enriched = await enrichMalls(malls, parseEvalDate(query.at));
   const wantOpenNow = query.openNow === true || query.openNow === 'true';
 
-  return wantOpenNow
+  const filtered = wantOpenNow
     ? enriched.filter((mall) => mall.openingStatus?.status === 'OPEN')
     : enriched;
+
+  if (query.sort === 'stores') {
+    return [...filtered].sort(
+      (a, b) =>
+        (b.activeShopCount ?? 0) - (a.activeShopCount ?? 0) ||
+        a.name.localeCompare(b.name) ||
+        String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
+    );
+  }
+
+  return filtered;
 }
 
 /** List malls with validated server-side pagination and stable { name: 1, _id: 1 } ordering. */
@@ -103,9 +144,9 @@ export async function listMallsPaged(
   const { page, limit, skip } = normalizePagination(query);
   const wantOpenNow = query.openNow === true || query.openNow === 'true';
 
-  if (wantOpenNow) {
-    const allOpen = await listMalls(query);
-    return paginateArray(allOpen, { page, limit });
+  if (wantOpenNow || query.sort === 'stores') {
+    const allSorted = await listMalls(query);
+    return paginateArray(allSorted, { page, limit });
   }
 
   const filter = await buildMallFilter(query);

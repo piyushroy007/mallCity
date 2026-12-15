@@ -13,6 +13,7 @@ import { listMallsSchema } from '../src/validators/mall.validator';
 import { listShopsSchema } from '../src/validators/shop.validator';
 import { ApiError } from '../src/utils/ApiError';
 import { CityModel } from '../src/models/city.model';
+import { listMalls } from '../src/services/mall.service';
 
 function invokeController(
   handler: (req: Request, res: Response, next: (err?: unknown) => void) => unknown,
@@ -300,6 +301,40 @@ describe('MC-008: Server-Side Bounded Pagination, Tie-Breaking Sort, Filters & L
       MallModel.countDocuments = origCount;
       MallModel.find = origFind;
       CityModel.find = origCityFind;
+    }
+  });
+
+  it('enriches activeShopCount and supports sort=stores descending with { name: 1, _id: 1 } tie-break', async () => {
+    const dataset = [
+      makeFakeMallDoc('507f1f77bcf86cd799439301', 'Alpha Mall', 'Gurugram', 'ACTIVE'),
+      makeFakeMallDoc('507f1f77bcf86cd799439302', 'Beta Mall', 'Gurugram', 'ACTIVE'),
+      makeFakeMallDoc('507f1f77bcf86cd799439303', 'Gamma Mall', 'Gurugram', 'ACTIVE'),
+    ];
+    const origMallFind = MallModel.find;
+    const origShopAggregate = ShopModel.aggregate;
+
+    try {
+      (MallModel as unknown as { find: () => unknown }).find = () => ({
+        sort: () => Promise.resolve(dataset),
+      });
+      (ShopModel as unknown as { aggregate: () => Promise<unknown[]> }).aggregate = async () => [
+        { _id: '507f1f77bcf86cd799439301', count: 2 },
+        { _id: '507f1f77bcf86cd799439302', count: 8 },
+        { _id: '507f1f77bcf86cd799439303', count: 8 },
+      ];
+
+      const sorted = await listMalls({ sort: 'stores' });
+      assert.deepEqual(
+        sorted.map((m) => ({ name: m.name, count: m.activeShopCount })),
+        [
+          { name: 'Beta Mall', count: 8 },
+          { name: 'Gamma Mall', count: 8 },
+          { name: 'Alpha Mall', count: 2 },
+        ],
+      );
+    } finally {
+      MallModel.find = origMallFind;
+      ShopModel.aggregate = origShopAggregate;
     }
   });
 });

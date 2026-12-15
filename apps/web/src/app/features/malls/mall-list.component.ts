@@ -3,13 +3,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { CatalogCoverage, formatAddressSummary, MallDTO, PaginationMetaDTO } from '@mallcity/shared';
 import { getPagedMalls } from '../../shared/store/mall/mall.actions';
 import {
+  selectMallError,
   selectMallLoading,
   selectPagedMalls,
   selectPagedMallsMeta,
 } from '../../shared/store/mall/mall.selectors';
-import { MallDTO, PaginationMetaDTO } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { RecentHistoryService } from '../../core/services/recent-history.service';
 
@@ -26,45 +27,87 @@ export class MallListComponent implements OnInit {
   private history = inject(RecentHistoryService);
 
   selectedCity = '';
+  searchQuery = '';
+  openNow = false;
+  sortBy: 'name' | 'stores' = 'name';
   page = 1;
   limit = 12;
-  private hasLoadedOnce = false;
+  private lastFilterSignature = '';
 
   malls$: Observable<MallDTO[]> = this.store.select(selectPagedMalls);
   meta$: Observable<PaginationMetaDTO> = this.store.select(selectPagedMallsMeta);
   loading$: Observable<boolean> = this.store.select(selectMallLoading);
+  error$: Observable<string | null> = this.store.select(selectMallError);
+
+  get hasActiveFilters(): boolean {
+    return Boolean(this.searchQuery.trim() || this.openNow || this.sortBy !== 'name');
+  }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      const nextCity = params['city'] || '';
-      const cityChanged = this.hasLoadedOnce && nextCity !== this.selectedCity;
-      this.selectedCity = nextCity;
-      this.page = cityChanged ? 1 : Math.max(1, Number(params['page']) || 1);
+      this.selectedCity = params['city'] || '';
+      this.searchQuery = params['q'] || '';
+      this.openNow = params['openNow'] === 'true';
+      this.sortBy = params['sort'] === 'stores' ? 'stores' : 'name';
+
+      const signature = [this.selectedCity, this.searchQuery.trim(), this.openNow, this.sortBy].join('|');
+      const filtersChanged = this.lastFilterSignature !== '' && this.lastFilterSignature !== signature;
+      this.lastFilterSignature = signature;
+
+      this.page = filtersChanged ? 1 : Math.max(1, Number(params['page']) || 1);
       const rawLimit = Number(params['limit']);
       this.limit =
         Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 100 ? rawLimit : 12;
-      this.hasLoadedOnce = true;
 
-      this.store.dispatch(
-        getPagedMalls({
-          filters: {
-            cityName: this.selectedCity,
-            page: this.page,
-            limit: this.limit,
-          },
-        }),
-      );
+      this.fetchMalls();
     });
   }
 
+  fetchMalls(): void {
+    this.store.dispatch(
+      getPagedMalls({
+        filters: {
+          cityName: this.selectedCity,
+          ...(this.searchQuery.trim() ? { q: this.searchQuery.trim() } : {}),
+          ...(this.openNow ? { openNow: true } : {}),
+          sort: this.sortBy,
+          page: this.page,
+          limit: this.limit,
+        },
+      }),
+    );
+  }
+
+  onSearchSubmit(): void {
+    this.syncQuery({ q: this.searchQuery.trim() || null, page: 1 });
+  }
+
+  onSearchInput(val: string): void {
+    this.searchQuery = val;
+    this.syncQuery({ q: val.trim() || null, page: 1 });
+  }
+
+  toggleOpenNow(): void {
+    this.openNow = !this.openNow;
+    this.syncQuery({ openNow: this.openNow ? 'true' : null, page: 1 });
+  }
+
+  onSortChange(next: string): void {
+    this.sortBy = next === 'stores' ? 'stores' : 'name';
+    this.syncQuery({ sort: this.sortBy === 'name' ? null : this.sortBy, page: 1 });
+  }
+
+  clearFilters(): void {
+    this.searchQuery = '';
+    this.openNow = false;
+    this.sortBy = 'name';
+    this.syncQuery({ q: null, openNow: null, sort: null, page: 1 });
+  }
+
   onPageChange(event: PageEvent): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        page: event.pageIndex + 1,
-        limit: event.pageSize,
-      },
-      queryParamsHandling: 'merge',
+    this.syncQuery({
+      page: event.pageIndex + 1,
+      limit: event.pageSize,
     });
   }
 
@@ -78,13 +121,36 @@ export class MallListComponent implements OnInit {
     });
   }
 
+  formatAddress(mall: MallDTO): string {
+    if (mall.addressDetails?.street) {
+      return formatAddressSummary(mall.addressDetails) || mall.address;
+    }
+    return mall.address;
+  }
+
   formatMallContent(mall: MallDTO): string {
     if (mall.status === 'TEMPORARILY_CLOSED') {
       const reason = mall.closureReason ? `Reason: ${mall.closureReason}` : 'Maintenance in progress';
       const reopen = mall.reopenAt ? ` · Reopens ${String(mall.reopenAt).slice(0, 10)}` : '';
       return `Temporarily closed (${reason}${reopen}). ${mall.description || ''}`.trim();
     }
-    return mall.description || '';
+    return mall.description || 'Explore stores, dining, and directory details inside.';
+  }
+
+  coverageLabel(coverage?: CatalogCoverage): string {
+    if (coverage === 'verified') return 'Verified catalog';
+    if (coverage === 'partial') return 'Partial catalog';
+    return 'Coverage unknown';
+  }
+
+  openStatusLabel(mall: MallDTO): string {
+    const status = mall.openingStatus?.status;
+    if (mall.status === 'TEMPORARILY_CLOSED' || status === 'TEMPORARILY_CLOSED') {
+      return 'Temporarily closed';
+    }
+    if (status === 'OPEN') return 'Open now';
+    if (status === 'CLOSED') return 'Closed';
+    return 'Hours unavailable';
   }
 
   toggleLike(mall: MallDTO): void {
@@ -96,5 +162,13 @@ export class MallListComponent implements OnInit {
       navigator.clipboard.writeText(window.location.href);
       this.toastr.success('Link copied to clipboard!');
     }
+  }
+
+  private syncQuery(patch: Record<string, string | number | null>): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: patch,
+      queryParamsHandling: 'merge',
+    });
   }
 }

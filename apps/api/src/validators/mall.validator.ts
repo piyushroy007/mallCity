@@ -27,6 +27,7 @@ export const listMallsSchema = Joi.object({
     cityCode: Joi.number().integer().optional(),
     q: Joi.string().optional().trim().allow(''),
     status: Joi.string().valid(...statusValues).optional(),
+    sort: Joi.string().valid('name', 'stores').optional(),
     openNow: Joi.boolean().optional(),
     at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),

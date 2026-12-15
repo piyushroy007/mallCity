@@ -15,6 +15,7 @@ export interface MallQueryFilters {
   cityId?: string;
   q?: string;
   status?: string;
+  sort?: 'name' | 'stores';
   openNow?: boolean;
   includeUnpublished?: boolean;
   page?: number;
@@ -36,6 +37,7 @@ export class MallService {
     if (filters.cityId) params = params.set('cityId', filters.cityId);
     if (filters.q && filters.q.trim()) params = params.set('q', filters.q.trim());
     if (filters.status && filters.status !== 'ALL') params = params.set('status', filters.status);
+    if (filters.sort) params = params.set('sort', filters.sort);
     if (filters.openNow) params = params.set('openNow', 'true');
     if (filters.includeUnpublished) params = params.set('includeUnpublished', 'true');
     if (filters.page !== undefined) params = params.set('page', String(filters.page));

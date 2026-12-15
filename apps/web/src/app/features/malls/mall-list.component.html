@@ -1,9 +1,80 @@
 <div class="mall-list-page">
   <!-- Hero Section -->
   <div class="mall-hero glass-panel">
-    <div class="hero-inner">
-      <h1>Explore Malls in <span class="highlight-city">{{ selectedCity || 'All Locations' }}</span></h1>
-      <p>Discover premier shopping destinations, entertainment, and top dining experiences.</p>
+    <div class="hero-inner d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div>
+        <h1>
+          Explore Malls in
+          <span class="highlight-city">{{ selectedCity || 'All Locations' }}</span>
+        </h1>
+        <p>Discover premier shopping destinations, entertainment, and verified store directories.</p>
+      </div>
+      <div class="result-count-pill" aria-live="polite" *ngIf="(meta$ | async) as meta">
+        <strong>{{ meta.total }}</strong>&nbsp;<span>mall{{ meta.total === 1 ? '' : 's' }} found</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discovery Controls Toolbar -->
+  <div class="controls-wrapper content-container mb-4">
+    <div class="discovery-controls glass-panel">
+      <form class="mall-search-box" (ngSubmit)="onSearchSubmit()" role="search">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          type="search"
+          name="mallSearch"
+          [ngModel]="searchQuery"
+          (ngModelChange)="onSearchInput($event)"
+          aria-label="Search malls by name or locality"
+          placeholder="Search mall name or locality..."
+          class="mall-search-input"
+        />
+        <button
+          *ngIf="searchQuery"
+          type="button"
+          mat-icon-button
+          (click)="onSearchInput('')"
+          aria-label="Clear mall search"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </form>
+
+      <div class="control-actions d-flex flex-wrap align-items-center gap-2">
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="openNow"
+          [attr.aria-pressed]="openNow"
+          (click)="toggleOpenNow()"
+        >
+          <mat-icon class="pill-icon">schedule</mat-icon>
+          <span>Open now</span>
+        </button>
+
+        <label class="sort-control">
+          <span class="sort-label">Sort:</span>
+          <select
+            [ngModel]="sortBy"
+            (ngModelChange)="onSortChange($event)"
+            aria-label="Sort malls by"
+            class="sort-select"
+          >
+            <option value="name">Name (A–Z)</option>
+            <option value="stores">Most Active Stores</option>
+          </select>
+        </label>
+
+        <button
+          *ngIf="hasActiveFilters"
+          type="button"
+          mat-stroked-button
+          (click)="clearFilters()"
+          class="clear-filters-btn"
+        >
+          Clear Filters
+        </button>
+      </div>
     </div>
   </div>
 
@@ -14,22 +85,73 @@
       <p class="mt-3 text-muted">Loading premier malls...</p>
     </div>
 
-    <div *ngIf="!(loading$ | async) && (malls$ | async)?.length === 0" class="empty-state glass-panel text-center py-5">
-      <mat-icon class="empty-icon">storefront</mat-icon>
-      <h3>No malls found for {{ selectedCity }}</h3>
-      <p class="text-muted">Check back later or select another city.</p>
-      <button mat-flat-button color="primary" routerLink="/">Choose Another City</button>
+    <div *ngIf="!(loading$ | async) && (error$ | async)" class="empty-state glass-panel text-center py-5">
+      <mat-icon class="empty-icon">cloud_off</mat-icon>
+      <h3>Unable to load malls</h3>
+      <p class="text-muted">Please check your connection and try again.</p>
+      <button mat-flat-button color="primary" (click)="fetchMalls()">Retry</button>
     </div>
 
-    <div class="mall-grid" *ngIf="!(loading$ | async)">
+    <div
+      *ngIf="!(loading$ | async) && !(error$ | async) && (malls$ | async)?.length === 0"
+      class="empty-state glass-panel text-center py-5"
+    >
+      <mat-icon class="empty-icon">{{ hasActiveFilters ? 'search_off' : 'storefront' }}</mat-icon>
+      <h3>
+        {{
+          hasActiveFilters
+            ? 'No malls match your active filters'
+            : 'No malls found for ' + (selectedCity || 'this selection')
+        }}
+      </h3>
+      <p class="text-muted">
+        {{
+          hasActiveFilters
+            ? 'Try clearing filters or broadening your search term.'
+            : 'This city is not covered yet or has no published malls.'
+        }}
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <button *ngIf="hasActiveFilters" mat-flat-button color="primary" (click)="clearFilters()">
+          Clear Filters
+        </button>
+        <button mat-stroked-button color="primary" routerLink="/">Choose Another City</button>
+      </div>
+    </div>
+
+    <div class="mall-grid" *ngIf="!(loading$ | async) && !(error$ | async)">
       <app-card
         *ngFor="let mall of (malls$ | async)"
         [title]="mall.name"
-        [subtitle]="mall.address"
+        [subtitle]="formatAddress(mall)"
         [imageUrl]="mall.mallImg"
         [content]="formatMallContent(mall)"
-        [badge]="mall.status === 'TEMPORARILY_CLOSED' ? 'Temporarily closed' : mall.noOffloor + ' Floors'"
+        [badge]="
+          mall.status === 'TEMPORARILY_CLOSED'
+            ? 'Temporarily closed'
+            : mall.noOffloor + (mall.noOffloor === 1 ? ' Floor' : ' Floors')
+        "
       >
+        <div meta class="mall-meta-chips mt-2">
+          <span
+            class="meta-pill"
+            [class.status-open]="mall.openingStatus?.status === 'OPEN'"
+            [class.status-closed]="mall.openingStatus?.status === 'CLOSED' || mall.openingStatus?.status === 'TEMPORARILY_CLOSED'"
+          >
+            {{ openStatusLabel(mall) }}
+          </span>
+          <span class="meta-pill">
+            {{ mall.activeShopCount ?? 0 }} active {{ mall.activeShopCount === 1 ? 'store' : 'stores' }}
+          </span>
+          <span
+            class="meta-pill"
+            [class.coverage-verified]="mall.coverage === 'verified'"
+            [class.coverage-partial]="mall.coverage === 'partial'"
+          >
+            {{ coverageLabel(mall.coverage) }}
+          </span>
+        </div>
+
         <div actions class="w-100 d-flex align-items-center justify-content-between">
           <button
             mat-flat-button

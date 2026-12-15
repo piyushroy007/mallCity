@@ -82,6 +82,7 @@ export const getCityMallsSchema = Joi.object({
   query: Joi.object({
     q: Joi.string().optional().trim().allow(''),
     status: Joi.string().valid(...statusValues).optional(),
+    sort: Joi.string().valid('name', 'stores').optional(),
     openNow: Joi.boolean().optional(),
     at: Joi.date().iso().optional(),
     includeUnpublished: Joi.boolean().optional(),

@@ -15,6 +15,7 @@ import {
   CityDTO,
   DashboardSummaryDTO,
   DatedExceptionDTO,
+  evaluateOpeningStatus,
   HoursMode,
   ImportCommitResponseDTO,
   ImportPreviewResponseDTO,
@@ -312,12 +313,28 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
         const cityIdParam = reqUrl.searchParams.get('cityId') || '';
         const statusParam = reqUrl.searchParams.get('status') || '';
+        const sortParam = reqUrl.searchParams.get('sort') || 'name';
+        const openNowParam = reqUrl.searchParams.get('openNow') === 'true';
+        const atParam = reqUrl.searchParams.get('at');
         const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
         const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
         const pageParam = reqUrl.searchParams.get('page');
         const limitParam = reqUrl.searchParams.get('limit');
+        const evalNow = atParam ? new Date(atParam) : new Date();
         const activeCities = state.cities.filter((c) => c.isActive !== false);
         const activeCityNames = new Set(activeCities.map((c) => c.name.toLowerCase()));
+        const timezoneByCityId = new Map(
+          state.cities
+            .filter((c) => Boolean(c.id || c._id) && Boolean(c.timezone))
+            .map((c) => [String(c.id || c._id), String(c.timezone)]),
+        );
+        const activeCountsByMallId = new Map<string, number>();
+        for (const s of state.shops) {
+          const st = s.status || 'ACTIVE';
+          if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') continue;
+          const mId = s.mallId || '';
+          if (mId) activeCountsByMallId.set(mId, (activeCountsByMallId.get(mId) ?? 0) + 1);
+        }
         const aliasMatchedCityIds = cityParam
           ? new Set(
               activeCities
@@ -333,6 +350,23 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
             )
           : new Set<string>();
         const filtered = state.malls
+          .map((m) => {
+            const mallId = String(m.id || m._id || '');
+            const timezone = m.cityId ? timezoneByCityId.get(m.cityId) : undefined;
+            const openingStatus = evaluateOpeningStatus({
+              now: evalNow,
+              timezone,
+              entityStatus: m.status,
+              closureReason: m.closureReason,
+              mallWeeklyHours: m.openingHours,
+              mallExceptions: m.exceptions,
+            });
+            return {
+              ...m,
+              activeShopCount: activeCountsByMallId.get(mallId) ?? m.activeShopCount ?? 0,
+              openingStatus,
+            };
+          })
           .filter((m) => {
             const status = m.status || 'ACTIVE';
             if (!includeUnpublished) {
@@ -344,17 +378,23 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
               return false;
             }
             if (statusParam && status !== statusParam) return false;
+            if (openNowParam && m.openingStatus?.status !== 'OPEN') return false;
             if (qParam) {
-              const haystack = `${m.name} ${m.city} ${m.address || ''}`.toLowerCase();
+              const haystack = `${m.name} ${m.city} ${m.address || ''} ${m.addressDetails?.locality || ''}`.toLowerCase();
               if (!haystack.includes(qParam)) return false;
             }
             return true;
           })
-          .sort(
-            (a, b) =>
+          .sort((a, b) => {
+            if (sortParam === 'stores') {
+              const countDiff = (b.activeShopCount ?? 0) - (a.activeShopCount ?? 0);
+              if (countDiff !== 0) return countDiff;
+            }
+            return (
               a.name.localeCompare(b.name) ||
-              String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
-          );
+              String(a.id || a._id || '').localeCompare(String(b.id || b._id || ''))
+            );
+          });
 
         if (pageParam !== null || limitParam !== null) {
           const parsedPage = pageParam !== null ? Number(pageParam) : 1;
