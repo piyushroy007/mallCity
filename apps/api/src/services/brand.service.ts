@@ -3,14 +3,15 @@ import { Types } from 'mongoose';
 import {
   BrandBranchDTO,
   BrandDTO,
-  buildGoogleMapsDirectionsUrl,
   CityBrandBranchesResponseDTO,
   CityDTO,
   CreateBrandDTO,
   evaluateOpeningStatus,
+  MallDTO,
   normalizeCityText,
   normalizeSlug,
   PUBLIC_VISIBLE_STATUSES,
+  resolveMallDirectionsUrl,
   ShopDTO,
   UpdateBrandDTO,
 } from '@mallcity/shared';
@@ -281,18 +282,8 @@ export async function listBrandBranchesInCity(
     const mall = mallById.get(String(shop.mallId));
     if (!mall) continue;
     const shopDto = shop.toJSON() as unknown as ShopDTO;
-    const mallDto = mall.toJSON() as unknown as {
-      id?: string;
-      name: string;
-      slug?: string;
-      address: string;
-      status?: BrandBranchDTO['mall']['status'];
-      openingHours?: ShopDTO['openingHours'];
-      exceptions?: ShopDTO['exceptions'];
-      closureReason?: string;
-      location?: Parameters<typeof buildGoogleMapsDirectionsUrl>[0];
-    };
-    const directionsUrl = buildGoogleMapsDirectionsUrl(mallDto.location);
+    const mallDto = mall.toJSON() as unknown as MallDTO;
+    const directionsUrl = resolveMallDirectionsUrl(mallDto);
     const openingStatus = evaluateOpeningStatus({
       now: new Date(),
       timezone: cityDoc.timezone,

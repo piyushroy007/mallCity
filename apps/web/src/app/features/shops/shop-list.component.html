@@ -310,6 +310,22 @@
 
           <div class="shop-card-footer mt-3">
             <a
+              *ngIf="shopDirectionsUrl(shop) as dirUrl; else disabledShopCardDirections"
+              mat-stroked-button
+              class="directions-link-btn"
+              [href]="dirUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">directions</mat-icon>
+              <span>Directions</span>
+            </a>
+            <ng-template #disabledShopCardDirections>
+              <button type="button" mat-stroked-button disabled class="directions-disabled-btn">
+                Directions unavailable
+              </button>
+            </ng-template>
+            <a
               mat-stroked-button
               color="primary"
               class="details-btn"

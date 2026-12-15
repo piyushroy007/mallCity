@@ -14,6 +14,7 @@ import {
   normalizeAndSortFloors,
   normalizeFloorCode,
   PagedResponseDTO,
+  resolveMallDirectionsUrl,
   ShopDTO,
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
@@ -148,6 +149,10 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
 
   shopStatusLabel(shop: ShopDTO): string {
     return formatOpeningStatusLabel(shop.openingStatus, shop.status, this.mall?.status);
+  }
+
+  get mallDirectionsUrl(): string | undefined {
+    return resolveMallDirectionsUrl(this.mall);
   }
 
   formatIntervals(daySchedule: WeekdayScheduleDTO): string {

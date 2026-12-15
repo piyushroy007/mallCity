@@ -11,7 +11,6 @@ import {
   AuthResponseDTO,
   BrandDTO,
   buildDefaultFloors,
-  buildGoogleMapsDirectionsUrl,
   buildSeedCategoryList,
   CategoryDTO,
   CityDTO,
@@ -29,6 +28,7 @@ import {
   normalizeFloorCode,
   normalizeSlug,
   paginateArray,
+  resolveMallDirectionsUrl,
   ShopDTO,
   ShopOfferingDTO,
   USER_ROLES,
@@ -359,10 +359,12 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
               mallWeeklyHours: m.openingHours,
               mallExceptions: m.exceptions,
             });
+            const directionsUrl = resolveMallDirectionsUrl(m);
             return {
               ...m,
               activeShopCount: activeCountsByMallId.get(mallId) ?? m.activeShopCount ?? 0,
               openingStatus,
+              ...(directionsUrl ? { directionsUrl } : {}),
             };
           })
           .filter((m) => {
@@ -527,7 +529,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         mallWeeklyHours: found.openingHours,
         mallExceptions: found.exceptions,
       });
-      const directionsUrl = buildGoogleMapsDirectionsUrl(found.location) ?? found.directionsUrl;
+      const directionsUrl = resolveMallDirectionsUrl(found);
       return route.fulfill({
         json: {
           ...found,
@@ -790,7 +792,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         })
         .map((shop) => {
           const mall = mallById.get(shop.mallId || shop.mallName)!;
-          const directionsUrl = buildGoogleMapsDirectionsUrl(mall.location) ?? mall.directionsUrl;
+          const directionsUrl = resolveMallDirectionsUrl(mall);
           const openingStatus = evaluateOpeningStatus({
             now: new Date(),
             timezone: cityDoc.timezone,
@@ -931,9 +933,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const brand = existing.brandId
         ? state.brands.find((b) => (b.id || b._id) === existing.brandId)
         : undefined;
-      const directionsUrl = mall
-        ? buildGoogleMapsDirectionsUrl(mall.location) ?? mall.directionsUrl
-        : undefined;
+      const directionsUrl = mall ? resolveMallDirectionsUrl(mall) : undefined;
       const openingStatus = evaluateOpeningStatus({
         now: evalNow,
         timezone: parentCity?.timezone,
@@ -1242,7 +1242,12 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
             mallWeeklyHours: parentMall?.openingHours,
             mallExceptions: parentMall?.exceptions,
           });
-          return { ...shop, openingStatus };
+          const directionsUrl = resolveMallDirectionsUrl(parentMall);
+          return {
+            ...shop,
+            openingStatus,
+            ...(directionsUrl ? { directionsUrl } : {}),
+          };
         })
         .filter((shop) => {
           if (!includeUnpublished) {

@@ -63,3 +63,57 @@ export function buildGoogleMapsDirectionsUrl(location?: GeoPointDTO | null): str
   const [lng, lat] = location.coordinates;
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 }
+
+/**
+ * Resolve directions from verified GeoJSON coordinates first, falling back to a
+ * verified address query when coordinates are absent, or undefined when neither exists.
+ */
+export function buildVerifiedDirectionsUrl(input: {
+  location?: GeoPointDTO | null;
+  addressDetails?: CatalogAddressDTO;
+  address?: string;
+  city?: string;
+  name?: string;
+  isVerified?: boolean;
+}): string | undefined {
+  const coordUrl = buildGoogleMapsDirectionsUrl(input.location);
+  if (coordUrl) return coordUrl;
+
+  if (!input.isVerified) return undefined;
+  const summary = formatAddressSummary(input.addressDetails, input.address);
+  if (!summary) return undefined;
+
+  const destination = [input.name, summary, input.city]
+    .map((p) => (typeof p === 'string' ? p.trim() : ''))
+    .filter(Boolean)
+    .join(', ');
+  if (!destination) return undefined;
+
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}
+
+export function resolveMallDirectionsUrl(mall?: {
+  location?: GeoPointDTO | null;
+  addressDetails?: CatalogAddressDTO;
+  address?: string;
+  city?: string;
+  name?: string;
+  coverage?: string;
+  verification?: { lastVerifiedAt?: string | Date };
+  directionsUrl?: string;
+} | null): string | undefined {
+  if (!mall) return undefined;
+  const coordUrl = buildGoogleMapsDirectionsUrl(mall.location);
+  if (coordUrl) return coordUrl;
+  if (mall.directionsUrl) return mall.directionsUrl;
+  const isVerified =
+    mall.coverage === 'verified' || Boolean(mall.verification?.lastVerifiedAt);
+  return buildVerifiedDirectionsUrl({
+    location: mall.location,
+    addressDetails: mall.addressDetails,
+    address: mall.address,
+    city: mall.city,
+    name: mall.name,
+    isVerified,
+  });
+}

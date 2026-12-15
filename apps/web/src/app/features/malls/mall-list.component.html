@@ -171,6 +171,22 @@
             >
               <span>Overview</span>
             </button>
+            <a
+              *ngIf="directionsLink(mall) as dirUrl; else disabledMallDirections"
+              mat-stroked-button
+              class="directions-link-btn"
+              [href]="dirUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <mat-icon class="me-1">directions</mat-icon>
+              <span>Directions</span>
+            </a>
+            <ng-template #disabledMallDirections>
+              <button type="button" mat-stroked-button disabled class="directions-disabled-btn">
+                Directions unavailable
+              </button>
+            </ng-template>
           </div>
 
           <div class="action-icons">

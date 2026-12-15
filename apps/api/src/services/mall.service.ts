@@ -1,7 +1,6 @@
 import httpStatus from 'http-status';
 import { Types } from 'mongoose';
 import {
-  buildGoogleMapsDirectionsUrl,
   buildPaginationMeta,
   CATALOG_STATUSES,
   CreateMallDTO,
@@ -14,6 +13,7 @@ import {
   paginateArray,
   PaginationQueryDTO,
   PUBLIC_VISIBLE_STATUSES,
+  resolveMallDirectionsUrl,
 } from '@mallcity/shared';
 import { CityModel } from '../models/city.model';
 import { MallDocument, MallModel } from '../models/mall.model';
@@ -104,7 +104,7 @@ async function enrichMalls(malls: MallDocument[], now: Date): Promise<MallDTO[]>
       mallWeeklyHours: dto.openingHours,
       mallExceptions: dto.exceptions,
     });
-    const directionsUrl = buildGoogleMapsDirectionsUrl(dto.location);
+    const directionsUrl = resolveMallDirectionsUrl(dto);
     const activeShopCount = activeCountByMallId.get(String(mall._id)) ?? 0;
     return {
       ...dto,
@@ -255,7 +255,7 @@ export async function getMallOverview(
   }
 
   const serialized = mall.toJSON() as unknown as MallDTO;
-  const directionsUrl = buildGoogleMapsDirectionsUrl(serialized.location);
+  const directionsUrl = resolveMallDirectionsUrl(serialized);
   const openingStatus = evaluateOpeningStatus({
     now: parseEvalDate(options.at),
     timezone: parentCityTimezone,

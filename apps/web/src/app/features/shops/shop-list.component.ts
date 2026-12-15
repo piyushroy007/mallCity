@@ -482,6 +482,10 @@ export class ShopListComponent implements OnInit, OnDestroy {
     return (shop.shopImg || shop.images?.[0] || 'assets/images/m1.jpg').trim();
   }
 
+  shopDirectionsUrl(shop: ShopDTO): string | undefined {
+    return shop.directionsUrl || undefined;
+  }
+
   onPageChange(event: PageEvent): void {
     this.updateQueryFilters({
       page: event.pageIndex + 1,

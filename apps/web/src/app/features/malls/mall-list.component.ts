@@ -9,6 +9,7 @@ import {
   formatOpeningStatusLabel,
   MallDTO,
   PaginationMetaDTO,
+  resolveMallDirectionsUrl,
 } from '@mallcity/shared';
 import { getPagedMalls } from '../../shared/store/mall/mall.actions';
 import {
@@ -167,6 +168,10 @@ export class MallListComponent implements OnInit {
 
   openStatusLabel(mall: MallDTO): string {
     return formatOpeningStatusLabel(mall.openingStatus, mall.status);
+  }
+
+  directionsLink(mall: MallDTO): string | undefined {
+    return resolveMallDirectionsUrl(mall);
   }
 
   toggleLike(mall: MallDTO): void {

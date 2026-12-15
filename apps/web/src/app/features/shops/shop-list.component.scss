@@ -332,10 +332,14 @@
 
         .shop-card-footer {
           display: flex;
+          flex-wrap: wrap;
+          gap: calc(2 * var(--space));
           justify-content: flex-end;
 
+          .directions-link-btn,
+          .directions-disabled-btn,
           .details-btn {
-            width: 100%;
+            flex: 1 1 auto;
           }
         }
       }

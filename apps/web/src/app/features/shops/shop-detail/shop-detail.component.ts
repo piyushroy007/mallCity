@@ -17,6 +17,7 @@ import {
   mergeEffectiveExceptions,
   mergeEffectiveWeeklySchedule,
   normalizeFloorCode,
+  resolveMallDirectionsUrl,
   ShopDetailResponseDTO,
   ShopDTO,
   WeekdayScheduleDTO,
@@ -109,6 +110,14 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
 
   get websiteUrl(): string {
     return (this.shop?.contact?.website || this.brand?.website || '').trim();
+  }
+
+  get effectiveDirectionsUrl(): string | undefined {
+    return (
+      this.directionsUrl ||
+      this.shop?.directionsUrl ||
+      resolveMallDirectionsUrl(this.mall)
+    );
   }
 
   get formattedAddress(): string {

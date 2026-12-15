@@ -4,7 +4,6 @@ import {
   AUDIENCE_CODES,
   AudienceCode,
   BrandDTO,
-  buildGoogleMapsDirectionsUrl,
   buildPaginationMeta,
   CATALOG_STATUSES,
   CreateShopDTO,
@@ -17,6 +16,7 @@ import {
   paginateArray,
   PaginationQueryDTO,
   PUBLIC_VISIBLE_STATUSES,
+  resolveMallDirectionsUrl,
   ShopDetailResponseDTO,
   ShopDTO,
   ShopOfferingDTO,
@@ -364,9 +364,11 @@ async function hydrateAndEvaluateShops(
       mallWeeklyHours: parentMall?.openingHours,
       mallExceptions: parentMall?.exceptions,
     });
+    const directionsUrl = resolveMallDirectionsUrl(parentMall);
     enriched.push({
       ...dto,
       openingStatus,
+      ...(directionsUrl ? { directionsUrl } : {}),
     });
   }
 
@@ -487,7 +489,7 @@ export async function getShopDetail(
   const shopDto = shop.toJSON() as unknown as ShopDTO;
   const mallDto = mall ? (mall.toJSON() as unknown as MallDTO) : undefined;
   const brandDto = brand ? (brand.toJSON() as unknown as BrandDTO) : undefined;
-  const directionsUrl = buildGoogleMapsDirectionsUrl(mallDto?.location);
+  const directionsUrl = resolveMallDirectionsUrl(mallDto);
   const openingStatus = evaluateOpeningStatus({
     now: parseEvalDate(options.at),
     timezone: parentTimezone,

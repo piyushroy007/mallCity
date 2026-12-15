@@ -95,6 +95,8 @@ export interface ShopDTO {
   openingHours?: WeekdayScheduleDTO[];
   exceptions?: DatedExceptionDTO[];
   openingStatus?: OpeningStatusDTO;
+  /** Direct Google Maps directions link inherited from the parent mall when available. */
+  directionsUrl?: string;
   createdAt?: string | Date;
   updatedAt?: string | Date;
 }

@@ -4,6 +4,7 @@ import { Types } from 'mongoose';
 import {
   buildGoogleMapsDirectionsUrl,
   CATALOG_STATUSES,
+  resolveMallDirectionsUrl,
 } from '@mallcity/shared';
 import { CityModel } from '../src/models/city.model';
 import { MallDocument, MallModel } from '../src/models/mall.model';
@@ -77,6 +78,24 @@ describe('MC-017 Mall schema, floors, address, lifecycle, and overview service',
     assert.equal(
       buildGoogleMapsDirectionsUrl(mall.location),
       'https://www.google.com/maps/dir/?api=1&destination=28.5048,77.0972',
+    );
+    assert.equal(
+      resolveMallDirectionsUrl({
+        name: 'Verified Address Mall',
+        address: 'Sector 24, Gurugram',
+        city: 'Gurugram',
+        coverage: 'verified',
+      }),
+      'https://www.google.com/maps/dir/?api=1&destination=Verified%20Address%20Mall%2C%20Sector%2024%2C%20Gurugram%2C%20Gurugram',
+    );
+    assert.equal(
+      resolveMallDirectionsUrl({
+        name: 'Unverified Mall',
+        address: 'Unknown Road',
+        city: 'Gurugram',
+        coverage: 'partial',
+      }),
+      undefined,
     );
   });
 
