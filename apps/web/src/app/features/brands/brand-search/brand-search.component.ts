@@ -5,6 +5,9 @@ import { Subscription, catchError, of } from 'rxjs';
 import {
   BrandBranchDTO,
   BrandDTO,
+  BreadcrumbItemDTO,
+  buildCityBrandCanonicalPath,
+  buildCityCanonicalPath,
   CityBrandBranchesResponseDTO,
   CityDTO,
   formatOpeningStatusLabel,
@@ -14,6 +17,7 @@ import {
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { BrandService } from '../../../core/services/brand.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { getCityList } from '../../../shared/store/city/city.actions';
 import { selectCities } from '../../../shared/store/city/city.selectors';
 
@@ -27,8 +31,14 @@ export class BrandSearchComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private store = inject(Store);
   private brandService = inject(BrandService);
+  private seo = inject(SeoService);
   private toastr = inject(ToastrService);
   private subs = new Subscription();
+
+  breadcrumbs: BreadcrumbItemDTO[] = [
+    { name: 'Home', path: '/' },
+    { name: 'Brands', path: '/brands' },
+  ];
 
   cities: CityDTO[] = [];
   selectedCityId = '';
@@ -189,6 +199,17 @@ export class BrandSearchComponent implements OnInit, OnDestroy {
     if (!this.brandSlug || !this.selectedCityId) {
       this.branches = [];
       this.brandDetail = null;
+      this.breadcrumbs = [
+        { name: 'Home', path: '/' },
+        { name: 'Brands', path: '/brands' },
+      ];
+      this.seo.updatePageSeo({
+        title: 'Retail Brands Directory | MallCity',
+        description: 'Browse verified brands across shopping malls in your city on MallCity.',
+        canonicalPath: '/brands',
+        robots: 'index, follow',
+        breadcrumbs: this.breadcrumbs,
+      });
       return;
     }
 
@@ -206,13 +227,33 @@ export class BrandSearchComponent implements OnInit, OnDestroy {
         if (res.brand?.name) {
           this.searchDraft = res.brand.name;
         }
+        const cityName = res.city?.displayName || res.city?.name || this.selectedCityName || 'Gurugram';
+        const citySlug = res.city?.slug || normalizeSlug(cityName);
+        const cityPath = buildCityCanonicalPath(
+          { name: cityName, slug: citySlug, state: res.city?.state || 'india', countryCode: res.city?.countryCode || 'IN' },
+          false,
+        );
+        const canonicalPath = buildCityBrandCanonicalPath(citySlug, res.brand.slug);
+        this.breadcrumbs = [
+          { name: 'Home', path: '/' },
+          { name: `${cityName} Malls`, path: cityPath },
+          { name: res.brand.name, path: canonicalPath },
+        ];
+        this.seo.updatePageSeo({
+          title: `${res.brand.name} Stores in ${cityName} | MallCity`,
+          description: `Find all ${this.branches.length} verified ${res.brand.name} branches and opening hours in ${cityName}.`,
+          canonicalPath,
+          robots: this.branches.length === 0 ? 'noindex, follow' : 'index, follow',
+          breadcrumbs: this.breadcrumbs,
+        });
       },
       error: (err) => {
         this.loadingBranches = false;
         this.branches = [];
         this.brandDetail = null;
-        if (err?.status === 404) {
+        if (err?.status === 404 || err?.status === 410) {
           this.notFoundBrand = true;
+          this.seo.setNoIndex('Brand Not Found | MallCity', `/brands/${this.brandSlug}`);
         } else {
           this.errorBanner = err?.error?.message || 'Unable to load brand branches.';
         }

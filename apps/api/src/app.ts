@@ -6,6 +6,7 @@ import path from 'path';
 import { config } from './configs/env.config';
 import { logger } from './configs/logger';
 import apiRouter from './routers';
+import seoRouter from './routers/seo.router';
 import { notFound, errorHandler } from './middlewares/error.middleware';
 
 const app: Express = express();
@@ -39,6 +40,9 @@ app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
 // Mount API routes
 app.use('/api', apiRouter);
+
+// Mount SSR SEO routes, sitemap, robots, and canonical redirects
+app.use('/', seoRouter);
 
 // Root health check endpoint
 app.get('/', (req, res) => {

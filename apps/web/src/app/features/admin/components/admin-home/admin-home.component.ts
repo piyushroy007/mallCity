@@ -1,6 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 import { MallDTO } from '@mallcity/shared';
+import { SeoService } from '../../../../core/services/seo.service';
 import { ActivityComponent } from '../activity/activity.component';
 import {
   DashboardComponent,
@@ -13,8 +14,13 @@ import {
   templateUrl: './admin-home.component.html',
   styleUrls: ['./admin-home.component.scss'],
 })
-export class AdminHomeComponent {
+export class AdminHomeComponent implements OnInit {
+  private seo = inject(SeoService);
   selectedTabIndex = 0;
+
+  ngOnInit(): void {
+    this.seo.setNoIndex('Admin Portal | MallCity', '/admin');
+  }
   selectedMallIdForFloors: string | null = null;
   mallStatusPreset: { status: StatusPresetFilter; nonce: number } | null = null;
   shopStatusPreset: { status: StatusPresetFilter; nonce: number } | null = null;

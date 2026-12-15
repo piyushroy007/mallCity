@@ -3,6 +3,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
   BrandDTO,
+  BreadcrumbItemDTO,
+  buildCityCanonicalPath,
+  buildMallCanonicalPath,
+  buildOutletJsonLd,
+  buildShopCanonicalPath,
   DatedExceptionDTO,
   EffectiveExceptionDTO,
   EffectiveWeekdayScheduleDTO,
@@ -17,12 +22,15 @@ import {
   mergeEffectiveExceptions,
   mergeEffectiveWeeklySchedule,
   normalizeFloorCode,
+  normalizeSlug,
   resolveMallDirectionsUrl,
   ShopDetailResponseDTO,
   ShopDTO,
+  toAbsoluteUrl,
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
+import { SeoService } from '../../../core/services/seo.service';
 import { ShopService } from '../../../core/services/shop.service';
 
 @Component({
@@ -34,8 +42,14 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private shopService = inject(ShopService);
+  private seo = inject(SeoService);
   private toastr = inject(ToastrService);
   private subs = new Subscription();
+
+  breadcrumbs: BreadcrumbItemDTO[] = [
+    { name: 'Home', path: '/' },
+    { name: 'Shops', path: '/shops' },
+  ];
 
   shop: ShopDTO | null = null;
   mall?: MallDTO;
@@ -88,16 +102,53 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
           this.brand = detail.brand;
           this.directionsUrl = detail.directionsUrl;
           this.loading = false;
+          this.updateOutletSeo(detail);
         },
         error: (err) => {
           this.loading = false;
-          if (err?.status === 404) {
+          if (err?.status === 404 || err?.status === 410) {
             this.notFound = true;
+            this.seo.setNoIndex('Outlet Not Found | MallCity', `/shops/${this.slugOrId}`);
           } else {
             this.errorBanner = err?.error?.message || 'Unable to load outlet details.';
           }
         },
       });
+  }
+
+  private updateOutletSeo(detail: ShopDetailResponseDTO): void {
+    const shop = detail.shop;
+    const mall = detail.mall;
+    const cityName = mall?.city || shop.city || 'Gurugram';
+    const citySlug = normalizeSlug(cityName);
+    const mallSlug = mall?.slug || normalizeSlug(mall?.name || shop.mallName);
+    const shopSlug = shop.slug || normalizeSlug(shop.name);
+
+    const cityPath = buildCityCanonicalPath(
+      { name: cityName, slug: citySlug, state: 'india', countryCode: 'IN' },
+      false,
+    );
+    const mallPath = buildMallCanonicalPath(citySlug, mallSlug);
+    const canonicalPath = buildShopCanonicalPath(citySlug, mallSlug, shopSlug);
+    const canonicalUrl = toAbsoluteUrl(this.seo.getOrigin(), canonicalPath);
+    const atParam = this.route.snapshot.queryParamMap.get('at');
+
+    this.breadcrumbs = [
+      { name: 'Home', path: '/' },
+      { name: `${cityName} Malls`, path: cityPath },
+      { name: mall?.name || shop.mallName, path: mallPath },
+      { name: shop.name, path: canonicalPath },
+    ];
+
+    this.seo.updatePageSeo({
+      title: `${shop.name} at ${mall?.name || shop.mallName}, ${cityName} | MallCity`,
+      description: `${shop.name} (${shop.shopType}) on Floor ${shop.floorNo} at ${mall?.name || shop.mallName}, ${cityName}.`,
+      canonicalPath,
+      robots: atParam ? 'noindex, follow' : 'index, follow',
+      ogType: 'place',
+      breadcrumbs: this.breadcrumbs,
+      jsonLdBlocks: [buildOutletJsonLd(shop, mall, detail.brand, canonicalUrl)],
+    });
   }
 
   get phoneNumber(): string {

@@ -3,7 +3,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { Subscription } from 'rxjs';
 import {
+  BreadcrumbItemDTO,
+  buildCityCanonicalPath,
   buildDefaultFloors,
+  buildMallCanonicalPath,
+  buildShoppingCenterJsonLd,
   DatedExceptionDTO,
   formatAddressSummary,
   formatOpeningStatusLabel,
@@ -13,13 +17,16 @@ import {
   MallFloorDTO,
   normalizeAndSortFloors,
   normalizeFloorCode,
+  normalizeSlug,
   PagedResponseDTO,
   resolveMallDirectionsUrl,
   ShopDTO,
+  toAbsoluteUrl,
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { ToastrService } from 'ngx-toastr';
 import { MallService } from '../../../core/services/mall.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { ShopService } from '../../../core/services/shop.service';
 import { RecentHistoryService } from '../../../core/services/recent-history.service';
 
@@ -34,8 +41,14 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
   private mallService = inject(MallService);
   private shopService = inject(ShopService);
   private history = inject(RecentHistoryService);
+  private seo = inject(SeoService);
   private toastr = inject(ToastrService);
   private subs = new Subscription();
+
+  breadcrumbs: BreadcrumbItemDTO[] = [
+    { name: 'Home', path: '/' },
+    { name: 'Malls', path: '/malls' },
+  ];
 
   mall: MallDTO | null = null;
   orderedFloors: MallFloorDTO[] = [];
@@ -88,18 +101,48 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
               ? mall.floors
               : buildDefaultFloors(mall.noOffloor || 1),
           ).floors;
+          this.updateMallSeo(mall);
           this.history.recordMallView(mall);
           this.loadOutlets();
         },
         error: (err) => {
           this.loading = false;
-          if (err?.status === 404) {
+          if (err?.status === 404 || err?.status === 410) {
             this.notFound = true;
+            this.seo.setNoIndex('Mall Not Found | MallCity', `/malls/${this.slugOrId}`);
           } else {
             this.errorBanner = err?.error?.message || 'Unable to load mall details.';
           }
         },
       });
+  }
+
+  private updateMallSeo(mall: MallDTO): void {
+    const citySlug = normalizeSlug(mall.city || 'gurugram');
+    const mallSlug = mall.slug || normalizeSlug(mall.name);
+    const cityPath = buildCityCanonicalPath(
+      { name: mall.city, slug: citySlug, state: 'india', countryCode: 'IN' },
+      false,
+    );
+    const canonicalPath = buildMallCanonicalPath(citySlug, mallSlug);
+    const canonicalUrl = toAbsoluteUrl(this.seo.getOrigin(), canonicalPath);
+    const address = formatAddressSummary(mall.addressDetails, mall.address);
+
+    this.breadcrumbs = [
+      { name: 'Home', path: '/' },
+      { name: `${mall.city} Malls`, path: cityPath },
+      { name: mall.name, path: canonicalPath },
+    ];
+
+    this.seo.updatePageSeo({
+      title: `${mall.name}, ${mall.city} — Stores, Hours & Directions | MallCity`,
+      description: `${mall.name} in ${mall.city}${address ? ` (${address})` : ''}. Explore verified stores, live hours, and directions.`,
+      canonicalPath,
+      robots: this.atTime || this.page > 1 ? 'noindex, follow' : 'index, follow',
+      ogType: 'place',
+      breadcrumbs: this.breadcrumbs,
+      jsonLdBlocks: [buildShoppingCenterJsonLd(mall, canonicalUrl)],
+    });
   }
 
   loadOutlets(): void {

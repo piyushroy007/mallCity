@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { SeoService } from '../../core/services/seo.service';
 import { ToastrService } from 'ngx-toastr';
 
 export function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -18,6 +19,7 @@ export function passwordMatchValidator(control: AbstractControl): ValidationErro
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private seo = inject(SeoService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toastr = inject(ToastrService);
@@ -29,6 +31,7 @@ export class LoginComponent implements OnInit {
   returnUrl = '/';
 
   ngOnInit(): void {
+    this.seo.setNoIndex('Sign In | MallCity', '/login');
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
     this.buildForm();
   }

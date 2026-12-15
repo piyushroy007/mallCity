@@ -6,6 +6,7 @@ import { Subscription, Observable } from 'rxjs';
 import {
   AUDIENCE_CODES,
   AudienceCode,
+  BreadcrumbItemDTO,
   buildDefaultFloors,
   buildSeedCategoryList,
   CategoryDTO,
@@ -25,6 +26,7 @@ import {
 } from '@mallcity/shared';
 import { CategoryService } from '../../core/services/category.service';
 import { MallService } from '../../core/services/mall.service';
+import { SeoService } from '../../core/services/seo.service';
 import { ToastrService } from 'ngx-toastr';
 import { getPagedShops } from '../../shared/store/shop/shop.actions';
 import {
@@ -44,7 +46,13 @@ export class ShopListComponent implements OnInit, OnDestroy {
   private store = inject(Store);
   private mallService = inject(MallService);
   private categoryService = inject(CategoryService);
+  private seo = inject(SeoService);
   private toastr = inject(ToastrService);
+
+  breadcrumbs: BreadcrumbItemDTO[] = [
+    { name: 'Home', path: '/' },
+    { name: 'Shops', path: '/shops' },
+  ];
 
   brand = '';
   searchText = '';
@@ -214,6 +222,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
             },
           }),
         );
+        this.updateShopDirectorySeo();
       }),
     );
 
@@ -606,6 +615,49 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
   goBack(): void {
     window.history.back();
+  }
+
+  private updateShopDirectorySeo(): void {
+    const isDining = this.presetCategory === 'food-and-beverages';
+    const basePath = isDining ? '/dining' : '/shops';
+    const hasFilters = Boolean(
+      this.mallId ||
+        this.city ||
+        this.searchText ||
+        this.brand ||
+        this.selectedFloor !== 'ALL' ||
+        this.selectedCategories.length > 0 ||
+        this.selectedAudiences.length > 0 ||
+        this.selectedCuisine !== 'ALL' ||
+        this.openNow ||
+        this.atTime ||
+        this.page > 1,
+    );
+
+    const heading = isDining
+      ? 'Dining & Restaurants Across Malls'
+      : this.mallName && this.mallName !== 'Mall Stores'
+        ? `${this.mallName} Directory`
+        : 'All Verified Stores & Outlets';
+
+    this.breadcrumbs = [
+      { name: 'Home', path: '/' },
+      { name: isDining ? 'Dining' : 'Shops', path: basePath },
+    ];
+    if (this.mallId && this.mallName && this.mallName !== 'Mall Stores') {
+      this.breadcrumbs.push({
+        name: this.mallName,
+        path: `/malls/${this.mallSlug || this.mallId}`,
+      });
+    }
+
+    this.seo.updatePageSeo({
+      title: `${heading} | MallCity`,
+      description: `Browse verified ${isDining ? 'dining venues and restaurants' : 'stores and outlets'} with live opening hours on MallCity.`,
+      canonicalPath: basePath,
+      robots: hasFilters ? 'noindex, follow' : 'index, follow',
+      breadcrumbs: this.breadcrumbs,
+    });
   }
 
   ngOnDestroy(): void {

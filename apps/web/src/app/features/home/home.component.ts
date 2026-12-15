@@ -11,6 +11,7 @@ import {
   selectCityLoading,
 } from '../../shared/store/city/city.selectors';
 import { MallService } from '../../core/services/mall.service';
+import { SeoService } from '../../core/services/seo.service';
 import { ShopService } from '../../core/services/shop.service';
 import {
   RecentHistoryService,
@@ -64,6 +65,7 @@ export class HomeComponent implements OnInit {
   private store = inject(Store);
   private router = inject(Router);
   private malls = inject(MallService);
+  private seo = inject(SeoService);
   private shops = inject(ShopService);
   private history = inject(RecentHistoryService);
   private requests = new Subject<{ city: string; cityId?: string }>();
@@ -187,6 +189,13 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.seo.updatePageSeo({
+      title: 'MallCity — Verified Malls, Stores, Dining & Live Opening Hours',
+      description:
+        'Discover verified shopping malls, store directories, live opening hours, brands, and directions on MallCity.',
+      canonicalPath: '/',
+      robots: 'index, follow',
+    });
     this.refreshRecentHistory();
     this.reload();
   }

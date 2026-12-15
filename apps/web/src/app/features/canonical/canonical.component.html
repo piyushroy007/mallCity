@@ -1,0 +1,105 @@
+<div class="canonical-page">
+  <div class="container-fluid content-container py-4">
+    <app-breadcrumbs [items]="breadcrumbs"></app-breadcrumbs>
+
+    <div *ngIf="viewMode === 'loading'" class="text-center py-5">
+      <mat-spinner diameter="44" class="mx-auto"></mat-spinner>
+      <p class="mt-3 text-muted">Loading verified directory...</p>
+    </div>
+
+    <section *ngIf="viewMode === 'notFound'" class="glass-panel empty-state p-5 text-center">
+      <mat-icon class="empty-icon">explore_off</mat-icon>
+      <h1>{{ notFoundTitle }}</h1>
+      <p class="text-muted">{{ notFoundMessage }}</p>
+      <a mat-flat-button color="primary" routerLink="/malls">Browse Malls</a>
+    </section>
+
+    <section *ngIf="viewMode === 'cityMalls' && city" class="glass-panel p-4">
+      <h1>Shopping Malls in {{ city.displayName || city.name }}</h1>
+      <p class="text-muted">{{ cityMalls.length }} verified malls in {{ city.state }}</p>
+      <div class="canonical-grid" *ngIf="cityMalls.length > 0">
+        <article class="canonical-card" *ngFor="let item of cityMalls">
+          <h2>
+            <a [routerLink]="buildMallLink(item)">{{ item.name }}</a>
+          </h2>
+          <p class="text-muted">{{ formatMallAddress(item) }}</p>
+          <span class="status-pill">{{ formatMallStatus(item) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <section *ngIf="viewMode === 'mall' && mall" class="glass-panel p-4">
+      <h1>{{ mall.name }}</h1>
+      <p class="lead">{{ mall.description }}</p>
+      <div class="facts-row">
+        <p><strong>Address:</strong> {{ formatMallAddress(mall) }}</p>
+        <p><strong>Hours:</strong> {{ formatMallStatus(mall) }}</p>
+        <p *ngIf="mall.contact?.phone"><strong>Phone:</strong> {{ mall.contact?.phone }}</p>
+      </div>
+      <div class="action-row mb-4">
+        <a *ngIf="directionsUrl" mat-flat-button color="primary" [href]="directionsUrl" target="_blank" rel="noopener">
+          Get Directions
+        </a>
+        <span *ngIf="!directionsUrl" class="text-muted">Directions unavailable (coordinates missing)</span>
+      </div>
+      <h2>Stores &amp; Dining ({{ mallShops.length }})</h2>
+      <div class="canonical-grid" *ngIf="mallShops.length > 0">
+        <article class="canonical-card" *ngFor="let outlet of mallShops">
+          <h3>
+            <a [routerLink]="buildShopLink(outlet)">{{ outlet.name }}</a>
+          </h3>
+          <p class="text-muted">Floor {{ outlet.floorNo }} · {{ outlet.shopType }}</p>
+          <span class="status-pill">{{ formatShopStatus(outlet) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <section *ngIf="viewMode === 'shop' && shop" class="glass-panel p-4">
+      <h1>{{ shop.name }}</h1>
+      <p class="lead">{{ shop.description }}</p>
+      <div class="facts-row">
+        <p><strong>Mall:</strong> {{ mall?.name || shop.mallName }}</p>
+        <p><strong>Floor:</strong> {{ shop.floorNo }}{{ shop.shopNumber ? ' · Unit ' + shop.shopNumber : '' }}</p>
+        <p><strong>Category:</strong> {{ shop.shopType }}</p>
+        <p><strong>Hours:</strong> {{ formatShopStatus(shop) }}</p>
+        <p *ngIf="shop.contact?.phone || shop.contactNumber">
+          <strong>Phone:</strong> {{ shop.contact?.phone || shop.contactNumber }}
+        </p>
+      </div>
+      <div class="action-row">
+        <a *ngIf="directionsUrl" mat-flat-button color="primary" [href]="directionsUrl" target="_blank" rel="noopener">
+          Get Directions
+        </a>
+      </div>
+    </section>
+
+    <section *ngIf="viewMode === 'category' && category" class="glass-panel p-4">
+      <h1>{{ category.name }} in {{ city?.displayName || city?.name }}</h1>
+      <p class="text-muted">{{ categoryShops.length }} verified stores matching {{ category.name }}</p>
+      <div class="canonical-grid" *ngIf="categoryShops.length > 0">
+        <article class="canonical-card" *ngFor="let outlet of categoryShops">
+          <h2>
+            <a [routerLink]="buildShopLink(outlet)">{{ outlet.name }}</a>
+          </h2>
+          <p class="text-muted">{{ outlet.mallName }} · Floor {{ outlet.floorNo }}</p>
+          <span class="status-pill">{{ formatShopStatus(outlet) }}</span>
+        </article>
+      </div>
+    </section>
+
+    <section *ngIf="viewMode === 'brand' && brand" class="glass-panel p-4">
+      <h1>{{ brand.name }} in {{ city?.displayName || city?.name }}</h1>
+      <p class="text-muted">{{ brandBranches.length }} verified branches</p>
+      <div class="canonical-grid" *ngIf="brandBranches.length > 0">
+        <article class="canonical-card" *ngFor="let branch of brandBranches">
+          <h2>
+            <a [routerLink]="['/shops', branch.shop.slug || branch.shop.id || branch.shop._id]"
+              [queryParams]="{ mallId: branch.shop.mallId }">{{ branch.shop.name }}</a>
+          </h2>
+          <p class="text-muted">{{ branch.mall?.name || branch.shop.mallName }} · Floor {{ branch.shop.floorNo }}</p>
+          <span class="status-pill">{{ formatShopStatus(branch.shop) }}</span>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>

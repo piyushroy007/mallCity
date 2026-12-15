@@ -17,4 +17,5 @@ export * from './utils/hours.utils';
 export * from './utils/intent-search.utils';
 export * from './utils/mall.utils';
 export * from './utils/pagination.utils';
+export * from './utils/seo.utils';
 export * from './utils/slug.utils';

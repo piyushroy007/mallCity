@@ -51,7 +51,7 @@ Each row addresses the gap in [requirements](requirements.md) or [expansion](fut
 | MC-041 | Opening status | P16–17 | Done |
 | MC-042 | Directions | P18 | Done |
 | MC-043 | Approved responsive layout and ad slots | Q01–03 | Done |
-| MC-044 | SEO | Q04 | To do |
+| MC-044 | SEO | Q04 | Done |
 | MC-045 | Favorites | F02 | Deferred |
 | MC-046 | Nearby malls | F01 | Deferred |
 | MC-047 | Trip planning and comparison | F08 | Deferred |

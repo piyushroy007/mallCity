@@ -14,6 +14,7 @@ import {
   ShoppingIntentSearchResponseDTO,
 } from '@mallcity/shared';
 import { SearchService } from '../../../core/services/search.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { getCityList } from '../../../shared/store/city/city.actions';
 import { selectCities } from '../../../shared/store/city/city.selectors';
 
@@ -27,6 +28,7 @@ export class IntentSearchComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private store = inject(Store);
   private searchService = inject(SearchService);
+  private seo = inject(SeoService);
   private subs = new Subscription();
 
   cities: CityDTO[] = [];
@@ -79,6 +81,11 @@ export class IntentSearchComponent implements OnInit, OnDestroy {
   }
 
   executeSearch(): void {
+    this.seo.setNoIndex(
+      this.query ? `Search: ${this.query} | MallCity` : 'Search Malls, Stores & Brands | MallCity',
+      '/search',
+      'Search malls, shops, and brands on MallCity.',
+    );
     this.loading = true;
     this.errorBanner = null;
     this.searchService

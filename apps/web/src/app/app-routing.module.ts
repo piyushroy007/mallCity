@@ -1,8 +1,15 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { HomeComponent } from './features/home/home.component';
 import { AuthGuard } from './core/guards/auth.guard';
 import { RoleGuard } from './core/guards/role.guard';
+
+export function canonicalRouteMatcher(segments: UrlSegment[]): UrlMatchResult | null {
+  if (segments.length === 2 || segments.length === 3) {
+    return { consumed: segments };
+  }
+  return null;
+}
 
 const routes: Routes = [
   { path: '', component: HomeComponent, pathMatch: 'full' },
@@ -41,6 +48,11 @@ const routes: Routes = [
   { path: 'core/mallslist', redirectTo: 'malls', pathMatch: 'full' },
   { path: 'core/shopslist', redirectTo: 'shops', pathMatch: 'full' },
   { path: 'auth', redirectTo: 'login', pathMatch: 'full' },
+  {
+    matcher: canonicalRouteMatcher,
+    loadChildren: () =>
+      import('./features/canonical/canonical.module').then((m) => m.CanonicalModule),
+  },
   { path: '**', redirectTo: '' },
 ];
 
