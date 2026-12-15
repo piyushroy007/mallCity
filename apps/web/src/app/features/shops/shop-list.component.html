@@ -83,24 +83,87 @@
 
       <!-- Category Filter Dropdown Trigger -->
       <div class="category-filter">
-        <button mat-stroked-button [matMenuTriggerFor]="categoryMenu" class="filter-btn">
+        <button mat-stroked-button [matMenuTriggerFor]="categoryMenu" class="filter-btn" aria-label="Filter by category">
           <mat-icon>tune</mat-icon>
-          <span>Category: <strong>{{ selectedCategory }}</strong></span>
+          <span>Category: <strong>{{ selectedCategoriesSummary }}</strong></span>
           <mat-icon>arrow_drop_down</mat-icon>
         </button>
 
         <mat-menu #categoryMenu="matMenu" class="glass-menu">
           <button
             mat-menu-item
-            *ngFor="let cat of categories"
-            (click)="setCategory(cat)"
-            [class.active-item]="selectedCategory === cat"
+            (click)="clearCategories()"
+            [class.active-item]="selectedCategories.length === 0"
           >
-            <mat-icon *ngIf="selectedCategory === cat" class="active-check">check</mat-icon>
-            <span>{{ cat }}</span>
+            <mat-icon *ngIf="selectedCategories.length === 0" class="active-check">check</mat-icon>
+            <span>All categories</span>
+          </button>
+          <button
+            mat-menu-item
+            *ngFor="let cat of categoryOptions"
+            (click)="toggleCategory(cat.slug)"
+            [attr.data-category-slug]="cat.slug"
+            [class.active-item]="isCategorySelected(cat.slug)"
+            [class.category-child-item]="cat.depth === 1"
+            [class.category-leaf-item]="cat.depth >= 2"
+          >
+            <mat-icon *ngIf="isCategorySelected(cat.slug)" class="active-check">check</mat-icon>
+            <span>{{ cat.name }}<span class="cat-alias-hint" *ngIf="primaryAliasHint(cat)"> ({{ primaryAliasHint(cat) }})</span></span>
           </button>
         </mat-menu>
       </div>
+    </div>
+
+    <!-- Audience Filter Pills (Men / Women / Kids) -->
+    <div class="audience-filter-row mt-3">
+      <span class="filter-row-label">Audience:</span>
+      <div class="audience-tabs" role="group" aria-label="Filter by audience">
+        <button
+          type="button"
+          class="floor-pill"
+          data-audience-code="ALL"
+          [class.active]="selectedAudiences.length === 0"
+          [attr.aria-pressed]="selectedAudiences.length === 0"
+          (click)="clearAudiences()"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          *ngFor="let code of audienceCodes"
+          class="floor-pill"
+          [attr.data-audience-code]="code"
+          [class.active]="isAudienceSelected(code)"
+          [attr.aria-pressed]="isAudienceSelected(code)"
+          (click)="toggleAudience(code)"
+        >
+          {{ audienceLabel(code) }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Removable Active Category / Audience Filter Chips -->
+    <div class="active-filter-chips mt-2" *ngIf="selectedCategories.length > 0 || selectedAudiences.length > 0">
+      <button
+        type="button"
+        class="active-filter-chip"
+        *ngFor="let slug of selectedCategories"
+        (click)="toggleCategory(slug)"
+        [attr.aria-label]="'Remove category filter ' + categoryLabel(slug)"
+      >
+        <span>{{ categoryLabel(slug) }}</span>
+        <span aria-hidden="true">×</span>
+      </button>
+      <button
+        type="button"
+        class="active-filter-chip"
+        *ngFor="let aud of selectedAudiences"
+        (click)="toggleAudience(aud)"
+        [attr.aria-label]="'Remove audience filter ' + audienceLabel(aud)"
+      >
+        <span>{{ audienceLabel(aud) }}</span>
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
   </div>
 
@@ -114,7 +177,7 @@
     <div *ngIf="!(loading$ | async) && filteredShops.length === 0" class="empty-state glass-panel text-center py-5">
       <mat-icon class="empty-icon">search_off</mat-icon>
       <h3>No stores found</h3>
-      <p class="text-muted">No shops match the selected floor ({{ selectedFloor }}) and category ({{ selectedCategory }}).</p>
+      <p class="text-muted">No shops match {{ activeFilterSummaryText }}.</p>
       <button mat-flat-button color="primary" (click)="resetFilters()">Reset Filters</button>
     </div>
 
@@ -141,6 +204,13 @@
           </div>
 
           <p class="shop-desc">{{ shop.description }}</p>
+
+          <div class="offering-chip-row mb-2 d-flex flex-wrap gap-1" *ngIf="shopOfferingsDisplay(shop).length > 0">
+            <span *ngFor="let off of shopOfferingsDisplay(shop)" class="offering-chip">
+              <strong>{{ off.label }}</strong>
+              <span *ngIf="off.audiencesLabel"> · {{ off.audiencesLabel }}</span>
+            </span>
+          </div>
 
           <div class="cuisine-chip-row mb-2 d-flex flex-wrap gap-1" *ngIf="shop.cuisineIds?.length">
             <span *ngFor="let cid of shop.cuisineIds" class="cuisine-chip">{{ cuisineLabel(cid) }}</span>

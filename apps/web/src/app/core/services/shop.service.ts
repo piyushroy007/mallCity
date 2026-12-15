@@ -16,12 +16,12 @@ export interface ShopQueryFilters {
   mallId?: string;
   mallName?: string;
   brandId?: string;
-  floor?: string;
-  floorNo?: string;
-  category?: string;
-  shopType?: string;
-  audience?: string;
-  cuisine?: string;
+  floor?: string | string[];
+  floorNo?: string | string[];
+  category?: string | string[];
+  shopType?: string | string[];
+  audience?: string | string[];
+  cuisine?: string | string[];
   status?: string;
   q?: string;
   openNow?: boolean;
@@ -38,6 +38,22 @@ export class ShopService {
 
   constructor(private http: HttpClient) {}
 
+  private appendMultiParam(
+    params: HttpParams,
+    key: string,
+    value?: string | string[],
+  ): HttpParams {
+    if (!value) return params;
+    const values = (Array.isArray(value) ? value : [value])
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0 && item.toUpperCase() !== 'ALL');
+    let next = params;
+    for (const item of values) {
+      next = next.append(key, item);
+    }
+    return next;
+  }
+
   private buildShopParams(filters: ShopQueryFilters = {}): HttpParams {
     let params = new HttpParams();
     if (filters.city) params = params.set('city', filters.city);
@@ -45,12 +61,12 @@ export class ShopService {
     if (filters.mallId) params = params.set('mallId', filters.mallId);
     if (filters.mallName) params = params.set('mallName', filters.mallName);
     if (filters.brandId) params = params.set('brandId', filters.brandId);
-    if (filters.floor && filters.floor !== 'ALL') params = params.set('floor', filters.floor);
-    if (filters.floorNo && filters.floorNo !== 'ALL') params = params.set('floorNo', filters.floorNo);
-    if (filters.category && filters.category !== 'ALL') params = params.set('category', filters.category);
-    if (filters.shopType && filters.shopType !== 'ALL') params = params.set('shopType', filters.shopType);
-    if (filters.audience && filters.audience !== 'ALL') params = params.set('audience', filters.audience);
-    if (filters.cuisine && filters.cuisine !== 'ALL') params = params.set('cuisine', filters.cuisine);
+    params = this.appendMultiParam(params, 'floor', filters.floor);
+    params = this.appendMultiParam(params, 'floorNo', filters.floorNo);
+    params = this.appendMultiParam(params, 'category', filters.category);
+    params = this.appendMultiParam(params, 'shopType', filters.shopType);
+    params = this.appendMultiParam(params, 'audience', filters.audience);
+    params = this.appendMultiParam(params, 'cuisine', filters.cuisine);
     if (filters.status && filters.status !== 'ALL') params = params.set('status', filters.status);
     if (filters.q && filters.q.trim()) params = params.set('q', filters.q.trim());
     if (filters.openNow) params = params.set('openNow', 'true');

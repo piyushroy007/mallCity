@@ -35,14 +35,14 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await page.locator('.category-filter button.filter-btn').click();
     await page.getByRole('menuitem', { name: 'Restaurant' }).click();
     await expect(page).toHaveURL(/page=1/);
-    await expect(page).toHaveURL(/category=Restaurant/);
+    await expect(page).toHaveURL(/category=restaurant/i);
     await expect(page.getByText('Garden Bistro').first()).toBeVisible();
 
     // Confirm server pagination parameters were actually sent
     expect(requestedShopQueries.some((u) => u.includes('page=2') && u.includes('limit=2'))).toBe(true);
     expect(
       requestedShopQueries.some(
-        (u) => u.includes('category=Restaurant') && u.includes('page=1'),
+        (u) => u.toLowerCase().includes('category=restaurant') && u.includes('page=1'),
       ),
     ).toBe(true);
   });

@@ -391,6 +391,21 @@ describe('MC-020 Shop schema, offerings $elemMatch, floor checks, move, and arch
     const kidsShoes = await listShops({ mallId: mallA.id, category: 'Shoes', audience: 'KIDS' });
     assert.deepEqual(kidsShoes.map((s) => s.name).sort(), ['Bata', 'Nike']);
 
+    // E2E-P12 multi-category OR + comma-separated params -> Shoes OR Clothing + KIDS includes Zara cleanly.
+    const kidsShoesOrClothing = await listShops({
+      mallId: mallA.id,
+      category: ['footwear', 'clothing'],
+      audience: 'KIDS',
+    });
+    assert.deepEqual(kidsShoesOrClothing.map((s) => s.name).sort(), ['Bata', 'Nike', 'Zara']);
+
+    const commaFiltered = await listShops({
+      mallId: mallA.id,
+      category: 'sports-shoes,clothing',
+      audience: 'WOMEN,KIDS',
+    });
+    assert.deepEqual(commaFiltered.map((s) => s.name).sort(), ['Adidas', 'Nike', 'Zara']);
+
     // Detail endpoint includes mall, brand, and directionsUrl.
     const detail = await getShopDetail(nike.id);
     assert.equal(detail.mall?.name, 'Ambience Mall');

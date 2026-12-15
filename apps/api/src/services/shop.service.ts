@@ -69,6 +69,7 @@ function toStringArray(value?: string | string[]): string[] {
   if (!value) return [];
   const items = Array.isArray(value) ? value : [value];
   return items
+    .flatMap((entry) => entry.split(','))
     .map((item) => item.trim())
     .filter((item) => item.length > 0 && item.toUpperCase() !== 'ALL');
 }
@@ -227,14 +228,15 @@ async function buildShopListFilter(query: ShopListQuery): Promise<Record<string,
     if (categoryTerms.length > 0) {
       const expanded = await expandCategoryFilterTerms(categoryTerms);
       const idValues: Array<Types.ObjectId | string> = [];
-      const slugValues: string[] = [];
+      const slugValues: string[] = [...expanded.categorySlugs];
 
       for (const term of [...expanded.categoryIds, ...categoryTerms]) {
         const oid = toObjectId(term);
         if (oid) {
           idValues.push(oid, oid.toHexString());
         } else {
-          slugValues.push(normalizeSlug(term));
+          const slug = normalizeSlug(term);
+          if (slug) slugValues.push(slug);
         }
       }
 

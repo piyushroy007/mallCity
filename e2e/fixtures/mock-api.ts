@@ -12,11 +12,13 @@ import {
   BrandDTO,
   buildDefaultFloors,
   buildGoogleMapsDirectionsUrl,
+  buildSeedCategoryList,
   CategoryDTO,
   CityDTO,
   DashboardSummaryDTO,
   DatedExceptionDTO,
   evaluateOpeningStatus,
+  expandCategoryFilterSet,
   HoursMode,
   ImportCommitResponseDTO,
   ImportPreviewResponseDTO,
@@ -25,6 +27,7 @@ import {
   MallDTO,
   MAX_PAGE_LIMIT,
   normalizeFloorCode,
+  normalizeSlug,
   paginateArray,
   ShopDTO,
   ShopOfferingDTO,
@@ -156,16 +159,7 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
     cities: FIXTURE_CITIES.map((c) => ({ ...c, aliases: [...(c.aliases || [])] })),
     malls: FIXTURE_MALLS.map((m) => ({ ...m })),
     shops: FIXTURE_SHOPS.map((s) => ({ ...s })),
-    categories: [
-      { id: 'cat-fashion', name: 'Fashion', slug: 'fashion', aliases: ['Apparel'], parentId: null, isActive: true },
-      { id: 'cat-footwear', name: 'Footwear', slug: 'footwear', aliases: ['Shoes'], parentId: 'cat-fashion', isActive: true },
-      { id: 'cat-sports-shoes', name: 'Sports shoes', slug: 'sports-shoes', aliases: ['Sneakers'], parentId: 'cat-footwear', isActive: true },
-      { id: 'cat-clothing', name: 'Clothing', slug: 'clothing', aliases: ['Clothes'], parentId: 'cat-fashion', isActive: true },
-      { id: 'cat-dining', name: 'Food and beverages', slug: 'food-and-beverages', aliases: ['Dining', 'Food'], parentId: null, isActive: true },
-      { id: 'cat-restaurant', name: 'Restaurant', slug: 'restaurant', aliases: ['Restaurants', 'Dining'], parentId: 'cat-dining', isActive: true },
-      { id: 'cat-fast-food', name: 'Fast food', slug: 'fast-food', aliases: ['QSR'], parentId: 'cat-dining', isActive: true },
-      { id: 'cat-cafe', name: 'Cafe', slug: 'cafe', aliases: ['Coffee'], parentId: 'cat-dining', isActive: true },
-    ] as CategoryDTO[],
+    categories: buildSeedCategoryList() as CategoryDTO[],
     brands: [
       { id: 'brand-zara', name: 'Zara', slug: 'zara', aliases: ['ZARA'], defaultCategoryIds: ['cat-clothing'], logo: 'assets/images/b2.jpg', isActive: true },
     ] as BrandDTO[],
@@ -1026,41 +1020,36 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const cityIdParam = reqUrl.searchParams.get('cityId') || '';
       const cityParam = (reqUrl.searchParams.get('city') || '').toLowerCase();
       const mallName = (reqUrl.searchParams.get('mallName') || '').toLowerCase();
-      const floorParam = reqUrl.searchParams.get('floor') || reqUrl.searchParams.get('floorNo');
-      const categoryParam = (reqUrl.searchParams.get('category') || '').toLowerCase();
-      const cuisineParam = (reqUrl.searchParams.get('cuisine') || '').toLowerCase();
+      const splitMulti = (keys: string[]) =>
+        keys
+          .flatMap((k) => reqUrl.searchParams.getAll(k))
+          .flatMap((v) => v.split(','))
+          .map((v) => v.trim())
+          .filter((v) => v.length > 0 && v.toUpperCase() !== 'ALL');
+
+      const floorTerms = splitMulti(['floor', 'floorNo']).map(normalizeFloorCode);
+      const categoryTerms = splitMulti(['category', 'shopType']);
+      const audienceTerms = splitMulti(['audience'])
+        .map((a) => a.toUpperCase())
+        .filter((a): a is AudienceCode => (AUDIENCE_CODES as readonly string[]).includes(a));
+      const cuisineTerms = splitMulti(['cuisine']).map((c) => c.toLowerCase());
       const statusParam = reqUrl.searchParams.get('status') || '';
       const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
       const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
       const pageParam = reqUrl.searchParams.get('page');
       const limitParam = reqUrl.searchParams.get('limit');
 
-      const expandedCategorySlugs = new Set<string>();
-      const expandedCategoryNames = new Set<string>();
-      if (categoryParam) {
-        const queue = state.categories.filter(
-          (c) =>
-            c.slug.toLowerCase() === categoryParam ||
-            c.name.toLowerCase() === categoryParam ||
-            (c.aliases || []).some((a) => a.toLowerCase() === categoryParam),
-        );
-        const visited = new Set<string>();
-        while (queue.length > 0) {
-          const cur = queue.shift()!;
-          const cid = cur.id || cur._id || cur.slug;
-          if (visited.has(cid)) continue;
-          visited.add(cid);
-          expandedCategorySlugs.add(cur.slug.toLowerCase());
-          expandedCategoryNames.add(cur.name.toLowerCase());
-          state.categories
-            .filter((child) => child.parentId === cid)
-            .forEach((child) => queue.push(child));
-        }
-        if (expandedCategorySlugs.size === 0) {
-          expandedCategorySlugs.add(categoryParam);
-          expandedCategoryNames.add(categoryParam);
-        }
-      }
+      const expandedCats = expandCategoryFilterSet(
+        state.categories.filter((c) => c.isActive !== false),
+        categoryTerms,
+      );
+      const expandedCategoryIds = new Set(expandedCats.categoryIds);
+      const expandedCategorySlugs = new Set(
+        [...expandedCats.categorySlugs, ...categoryTerms.map((t) => normalizeSlug(t))].filter(Boolean),
+      );
+      const expandedCategoryNames = new Set(
+        [...expandedCats.categoryNames, ...categoryTerms].map((t) => t.trim().toLowerCase()),
+      );
 
       const activeCities = new Set(
         state.cities.filter((c) => c.isActive !== false).map((c) => c.name.toLowerCase()),
@@ -1085,23 +1074,36 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
         }
         if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
         if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
-        if (floorParam) {
-          const code = normalizeFloorCode(floorParam);
+        if (floorTerms.length > 0) {
           const floors = (shop.floorCodes || [shop.floorNo]).filter(Boolean).map(normalizeFloorCode);
-          if (!floors.includes(code)) return false;
+          if (!floorTerms.some((code) => floors.includes(code))) return false;
         }
-        if (categoryParam) {
-          const typeMatches = expandedCategoryNames.has((shop.shopType || '').toLowerCase());
-          const offMatches = (shop.offerings || []).some(
-            (o) =>
-              expandedCategorySlugs.has((o.categorySlug || '').toLowerCase()) ||
-              expandedCategoryNames.has((o.categoryName || '').toLowerCase()),
-          );
+
+        const offerings = shop.offerings || [];
+        const matchesOfferingCategory = (o: ShopOfferingDTO) =>
+          expandedCategoryIds.has(String(o.categoryId || '')) ||
+          expandedCategorySlugs.has(normalizeSlug(o.categorySlug || '')) ||
+          expandedCategoryNames.has((o.categoryName || '').trim().toLowerCase());
+        const matchesOfferingAudience = (o: ShopOfferingDTO) =>
+          (o.audiences || []).some((a) => audienceTerms.includes(a));
+
+        if (categoryTerms.length > 0 && audienceTerms.length > 0) {
+          if (!offerings.some((o) => matchesOfferingCategory(o) && matchesOfferingAudience(o))) {
+            return false;
+          }
+        } else if (categoryTerms.length > 0) {
+          const typeMatches =
+            offerings.length === 0 &&
+            expandedCategoryNames.has((shop.shopType || '').trim().toLowerCase());
+          const offMatches = offerings.some(matchesOfferingCategory);
           if (!typeMatches && !offMatches) return false;
+        } else if (audienceTerms.length > 0) {
+          if (!offerings.some(matchesOfferingAudience)) return false;
         }
-        if (cuisineParam) {
+
+        if (cuisineTerms.length > 0) {
           const cList = (shop.cuisineIds || []).map((c) => c.toLowerCase());
-          if (!cList.includes(cuisineParam)) return false;
+          if (!cuisineTerms.some((term) => cList.includes(term))) return false;
         }
         if (statusParam) {
           const st = shop.status || 'ACTIVE';

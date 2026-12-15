@@ -52,29 +52,6 @@
         display: flex;
         flex-wrap: wrap;
         gap: calc(2 * var(--space));
-
-        .floor-pill {
-          background: var(--bg-surface);
-          border: var(--stroke);
-          color: var(--text-muted);
-          padding: calc(1.5 * var(--space)) calc(4 * var(--space));
-          border-radius: var(--radius-pill);
-          font-size: var(--small-size);
-          font-weight: var(--medium);
-          cursor: pointer;
-          transition: all var(--speed) ease;
-
-          &:hover {
-            color: var(--text-primary);
-            border-color: var(--color-primary);
-          }
-
-          &.active {
-            background: var(--color-secondary);
-            color: var(--on-action);
-            border-color: var(--color-primary);
-          }
-        }
       }
 
       .category-filter {
@@ -84,6 +61,68 @@
           border-radius: var(--radius-standard);
           padding: calc(1 * var(--space)) calc(3.5 * var(--space));
         }
+      }
+    }
+
+    .floor-pill {
+      background: var(--bg-surface);
+      border: var(--stroke);
+      color: var(--text-muted);
+      padding: calc(1.5 * var(--space)) calc(4 * var(--space));
+      border-radius: var(--radius-pill);
+      font-size: var(--small-size);
+      font-weight: var(--medium);
+      cursor: pointer;
+      transition: all var(--speed) ease;
+
+      &:hover {
+        color: var(--text-primary);
+        border-color: var(--color-primary);
+      }
+
+      &.active {
+        background: var(--color-secondary);
+        color: var(--on-action);
+        border-color: var(--color-primary);
+      }
+    }
+
+    .audience-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(3 * var(--space));
+
+      .filter-row-label {
+        font-size: var(--small-size);
+        font-weight: var(--medium);
+        color: var(--text-muted);
+      }
+
+      .audience-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: calc(2 * var(--space));
+      }
+    }
+
+    .active-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(2 * var(--space));
+
+      .active-filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(1.5 * var(--space));
+        background: var(--bg-soft);
+        border: var(--border-width) solid var(--color-primary);
+        color: var(--color-primary);
+        border-radius: var(--radius-pill);
+        padding: calc(0.75 * var(--space)) calc(2.5 * var(--space));
+        font-size: var(--small-size);
+        font-weight: var(--medium);
+        cursor: pointer;
       }
     }
   }
@@ -190,7 +229,8 @@
           flex: 1 1 auto;
         }
 
-        .cuisine-chip {
+        .cuisine-chip,
+        .offering-chip {
           display: inline-block;
           background: var(--bg-soft);
           border: var(--stroke);

@@ -79,12 +79,12 @@ export class HomeComponent implements OnInit {
     'M2 9h20v12H2zM2 9V5l19-3 1 4zM6 5l3 3m4-4 3 3M10 13v5l5-2.5Z',
   ];
   readonly categories = [
-    { label: 'Fashion', types: ['clothes', 'clothing', 'fashion'] },
-    { label: 'Shoes', types: ['footwear', 'shoes', 'sports shoes'] },
-    { label: 'Dining', types: ['restaurant', 'dining', 'food', 'cafe'] },
-    { label: 'Kids', types: ['kids zone', 'kids', 'toys'] },
-    { label: 'Tech', types: ['electronics', 'tech'] },
-    { label: 'Cinema', types: ['cinema', 'movies'] },
+    { label: 'Fashion', slug: 'fashion', types: ['clothes', 'clothing', 'fashion'] },
+    { label: 'Shoes', slug: 'footwear', types: ['footwear', 'shoes', 'sports shoes', 'casual shoes', 'formal shoes', 'sandals'] },
+    { label: 'Dining', slug: 'food-and-beverages', types: ['restaurant', 'dining', 'food', 'cafe', 'fast food', 'desserts', 'food court'] },
+    { label: 'Kids', slug: 'kids-play-area', types: ['kids zone', 'kids', 'toys', 'kids play area'] },
+    { label: 'Tech', slug: 'electronics', types: ['electronics', 'tech', 'mobiles', 'laptops'] },
+    { label: 'Cinema', slug: 'cinema', types: ['cinema', 'movies'] },
   ];
 
   cities: CityDTO[] = [];
@@ -95,6 +95,7 @@ export class HomeComponent implements OnInit {
   input = '';
   query = '';
   selectedBrand = '';
+  selectedCategorySlug = '';
   brands: string[] = [];
   catalog: MallDTO[] = [];
   outlets: ShopDTO[] = [];
@@ -344,21 +345,34 @@ export class HomeComponent implements OnInit {
   private filter(): void {
     const key = normalize(this.query);
     this.selectedBrand = this.brands.find((name) => normalize(name) === key) || '';
-    const types = this.categories.find((c) => normalize(c.label) === key)?.types;
+    const matchedCat = this.categories.find(
+      (c) => normalize(c.label) === key || normalize(c.slug) === key,
+    );
+    this.selectedCategorySlug = matchedCat?.slug || '';
+    const types = matchedCat?.types;
     this.results = this.catalog.filter(
       (mall) =>
         !key ||
         (!this.selectedBrand && normalize(mall.name).includes(key)) ||
-        this.outlets.some(
-          (shop) =>
-            (shop.mallId ? shop.mallId === (mall.id || mall._id) : shop.mallName === mall.name) &&
-            (this.selectedBrand
-              ? normalize(shop.name) === key
-              : normalize(shop.name).includes(key) ||
-                (types
-                  ? types.includes(normalize(shop.shopType))
-                  : normalize(shop.shopType).includes(key))),
-        ),
+        this.outlets.some((shop) => {
+          const belongsToMall = shop.mallId
+            ? shop.mallId === (mall.id || mall._id)
+            : shop.mallName === mall.name;
+          if (!belongsToMall) return false;
+          if (this.selectedBrand) return normalize(shop.name) === key;
+          if (normalize(shop.name).includes(key)) return true;
+
+          const shopLabels = [
+            shop.shopType,
+            ...(shop.offerings ?? []).flatMap((o) => [o.categoryName || '', o.categorySlug || '']),
+          ]
+            .filter(Boolean)
+            .map((v) => normalize(v));
+
+          return types
+            ? shopLabels.some((lbl) => types.includes(lbl))
+            : shopLabels.some((lbl) => lbl.includes(key));
+        }),
     );
   }
 }

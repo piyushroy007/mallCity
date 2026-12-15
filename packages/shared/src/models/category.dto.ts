@@ -2,6 +2,17 @@ export const AUDIENCE_CODES = ['MEN', 'WOMEN', 'KIDS'] as const;
 
 export type AudienceCode = (typeof AUDIENCE_CODES)[number];
 
+export const AUDIENCE_LABELS: Record<AudienceCode, string> = {
+  MEN: 'Men',
+  WOMEN: 'Women',
+  KIDS: 'Kids',
+};
+
+export function formatAudienceLabel(code: string): string {
+  const normalized = code.trim().toUpperCase() as AudienceCode;
+  return AUDIENCE_LABELS[normalized] ?? code;
+}
+
 export interface ShopOfferingDTO {
   categoryId: string;
   categorySlug?: string;

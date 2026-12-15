@@ -1,5 +1,5 @@
 import { CategoryDTO, CategoryTreeNodeDTO } from '../models/category.dto';
-import { normalizeCityText } from './city.utils';
+import { normalizeCityText, normalizeSlug } from './city.utils';
 import { buildSlugAndAliases } from './slug.utils';
 
 export interface CategorySeedNode {
@@ -180,7 +180,8 @@ export function expandCategoryDescendantIds(
   terms: ReadonlyArray<string>,
 ): string[] {
   const normalizedTerms = new Set(terms.map(normalizeCityText).filter(Boolean));
-  if (normalizedTerms.size === 0) return [];
+  const slugTerms = new Set(terms.map(normalizeSlug).filter(Boolean));
+  if (normalizedTerms.size === 0 && slugTerms.size === 0) return [];
 
   const childrenByParent = new Map<string, string[]>();
   const matchedRootIds: string[] = [];
@@ -195,10 +196,14 @@ export function expandCategoryDescendantIds(
       childrenByParent.set(parentId, list);
     }
 
-    const candidates = [id, cat.slug, cat.name, ...(cat.aliases ?? [])]
-      .filter((v): v is string => typeof v === 'string')
-      .map(normalizeCityText);
-    if (candidates.some((c) => normalizedTerms.has(c))) {
+    const rawCandidates = [id, cat.slug, cat.name, ...(cat.aliases ?? [])].filter(
+      (v): v is string => typeof v === 'string',
+    );
+    if (
+      rawCandidates.some(
+        (c) => normalizedTerms.has(normalizeCityText(c)) || slugTerms.has(normalizeSlug(c)),
+      )
+    ) {
       matchedRootIds.push(id);
     }
   }
@@ -215,4 +220,101 @@ export function expandCategoryDescendantIds(
   }
 
   return Array.from(result);
+}
+
+/** Expand category search terms into descendant IDs, slugs, and names/aliases. */
+export function expandCategoryFilterSet(
+  categories: ReadonlyArray<CategoryDTO>,
+  terms: ReadonlyArray<string>,
+): {
+  categoryIds: string[];
+  categorySlugs: string[];
+  categoryNames: string[];
+} {
+  const categoryIds = expandCategoryDescendantIds(categories, terms);
+  const idSet = new Set(categoryIds);
+  const matched = categories.filter((cat) => idSet.has(getCategoryId(cat)));
+
+  const categorySlugs = Array.from(
+    new Set(matched.map((cat) => normalizeSlug(cat.slug)).filter(Boolean)),
+  );
+  const categoryNames = Array.from(
+    new Set(matched.flatMap((cat) => [cat.name, ...(cat.aliases ?? [])]).filter(Boolean)),
+  );
+
+  return { categoryIds, categorySlugs, categoryNames };
+}
+
+/** Materialize DEFAULT_CATEGORY_TAXONOMY into a flat DTO list with parent links. */
+export function buildSeedCategoryList(
+  nodes: readonly CategorySeedNode[] = DEFAULT_CATEGORY_TAXONOMY,
+  parentId: string | null = null,
+): CategoryDTO[] {
+  const out: CategoryDTO[] = [];
+  for (const node of nodes) {
+    const id = `cat-${node.slug}`;
+    out.push({
+      id,
+      name: node.name,
+      slug: node.slug,
+      aliases: node.aliases ?? [],
+      icon: node.icon,
+      parentId,
+      isActive: true,
+    });
+    if (node.children && node.children.length > 0) {
+      out.push(...buildSeedCategoryList(node.children, id));
+    }
+  }
+  return out;
+}
+
+export interface FlatCategoryOptionDTO {
+  id: string;
+  slug: string;
+  name: string;
+  aliases: string[];
+  parentId: string | null;
+  depth: number;
+}
+
+/** Flatten category hierarchy in display order preserving tree depth. */
+export function flattenCategoryTree(
+  categories: ReadonlyArray<CategoryDTO>,
+  rootSlug?: string,
+): FlatCategoryOptionDTO[] {
+  const tree = buildCategoryTree(categories.filter((c) => c.isActive !== false));
+  const rootSubtree = rootSlug
+    ? (() => {
+        const findNode = (nodes: CategoryTreeNodeDTO[]): CategoryTreeNodeDTO | null => {
+          for (const node of nodes) {
+            if (normalizeSlug(node.slug) === normalizeSlug(rootSlug)) return node;
+            const nested = findNode(node.children);
+            if (nested) return nested;
+          }
+          return null;
+        };
+        const found = findNode(tree);
+        return found ? found.children : tree;
+      })()
+    : tree;
+
+  const flat: FlatCategoryOptionDTO[] = [];
+  const visit = (nodes: CategoryTreeNodeDTO[], depth: number) => {
+    for (const node of nodes) {
+      flat.push({
+        id: getCategoryId(node) || `cat-${node.slug}`,
+        slug: node.slug,
+        name: node.name,
+        aliases: node.aliases ?? [],
+        parentId: node.parentId ?? null,
+        depth,
+      });
+      if (node.children.length > 0) {
+        visit(node.children, depth + 1);
+      }
+    }
+  };
+  visit(rootSubtree, 0);
+  return flat;
 }

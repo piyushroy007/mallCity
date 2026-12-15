@@ -35,8 +35,8 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 | P08 | Dedicated mall page | V1 | API `GET /malls/:mallId` returns overview, ordered `floors[]`, derived `activeShopCount`, and per-floor `floorCounts`; lazy `MallOverviewComponent` (`/malls/:slugOrId`) shows hero, address, hours, facilities, ordered levels with counts, share, and mall-scoped outlet directory (`MC-036`) | Implemented |
 | P09 | Shops by mall | V1 | Queries by mall ID | Implemented |
 | P10 | Floor filtering | V1 | API exact `floorCodes` membership filtering (`MC-020`) and `ShopListComponent` ordered canonical floor tabs (`LG`..`L11` via `MallService.getMallOverview` + `normalizeAndSortFloors`) with URL `?floor=` sync & multi-floor display implemented (`MC-037`) | Implemented |
-| P11 | Category filtering | V1 | API category descendant expansion and $elemMatch filtering implemented (MC-018/MC-020); UI filtering pending in MC-038 | Partially implemented |
-| P12 | Multiple categories and audiences | V1 | Shop offerings[] with per-offering AUDIENCE_CODES and $elemMatch API filtering implemented (MC-020); UI pending in MC-038 | Partially implemented |
+| P11 | Category filtering | V1 | API category descendant expansion + multi-value/comma filter and `ShopListComponent` hierarchy-ordered taxonomy menu + alias resolution (`Shoes` -> `footwear`), removable chips, and Home shortcut propagation implemented (`MC-018`/`MC-020`/`MC-038`) | Implemented |
+| P12 | Multiple categories and audiences | V1 | Shop `offerings[]` with per-offering `AUDIENCE_CODES`, `$elemMatch` API filtering, `ShopListComponent` multi-category & `Men`/`Women`/`Kids` audience pills + URL query sync, and per-offering audience card badges implemented (`MC-020`/`MC-038`) | Implemented |
 | P13 | Shop image and description | V1 | Shop cards | Implemented |
 | P14 | Contact number | V1 | Optional card text | Implemented |
 | P15 | Shop details and contact actions | V1 | API GET /shops/:shopId returns ShopDetailResponseDTO with mall, brand, and directionsUrl (MC-020); Angular outlet route pending in MC-039 | Partially implemented |

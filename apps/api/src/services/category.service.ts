@@ -7,7 +7,7 @@ import {
   CategoryTreeNodeDTO,
   CreateCategoryDTO,
   DEFAULT_CATEGORY_TAXONOMY,
-  expandCategoryDescendantIds,
+  expandCategoryFilterSet,
   normalizeCityText,
   normalizeSlug,
   UpdateCategoryDTO,
@@ -371,14 +371,15 @@ export async function restoreCategoryRecord(categoryId: string): Promise<Categor
   return existing.save();
 }
 
-/** Expand category IDs, slugs, or aliases into matching category IDs and all active descendants. */
+/** Expand category IDs, slugs, or aliases into matching category IDs, slugs, and aliases. */
 export async function expandCategoryFilterTerms(terms: string[]): Promise<{
   categoryIds: string[];
+  categorySlugs: string[];
   categoryNames: string[];
 }> {
   const cleanTerms = terms.map((t) => t.trim()).filter(Boolean);
   if (cleanTerms.length === 0) {
-    return { categoryIds: [], categoryNames: [] };
+    return { categoryIds: [], categorySlugs: [], categoryNames: [] };
   }
 
   const activeCategories = await CategoryModel.find({ isActive: { $ne: false } }).lean();
@@ -391,17 +392,7 @@ export async function expandCategoryFilterTerms(terms: string[]): Promise<{
     isActive: cat.isActive,
   }));
 
-  const expandedIds = expandCategoryDescendantIds(dtos, cleanTerms);
-  const idSet = new Set(expandedIds);
-  const categoryNames = Array.from(
-    new Set(
-      dtos
-        .filter((cat) => idSet.has(String(cat.id)))
-        .flatMap((cat) => [cat.name, ...(cat.aliases ?? [])]),
-    ),
-  );
-
-  return { categoryIds: expandedIds, categoryNames };
+  return expandCategoryFilterSet(dtos, cleanTerms);
 }
 
 /** Idempotently seed the default MallCity taxonomy tree. */
