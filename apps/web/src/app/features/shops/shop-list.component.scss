@@ -119,6 +119,18 @@
         flex-wrap: wrap;
         gap: calc(2 * var(--space));
       }
+
+      .open-now-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: calc(1 * var(--space));
+
+        .pill-icon {
+          font-size: var(--icon-small);
+          width: var(--icon-small);
+          height: var(--icon-small);
+        }
+      }
     }
 
     .active-filter-chips {
@@ -215,6 +227,28 @@
                 color: var(--color-primary);
                 text-decoration: underline;
               }
+            }
+          }
+
+          .opening-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: calc(0.5 * var(--space)) calc(2 * var(--space));
+            border-radius: var(--radius-pill);
+            border: var(--stroke);
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: var(--small-size);
+            font-weight: var(--medium);
+
+            &.status-open {
+              background: var(--highlight);
+              border-color: var(--color-primary);
+              color: var(--color-primary);
+            }
+
+            &.status-closed {
+              color: var(--warning);
             }
           }
 

@@ -150,7 +150,7 @@
       </div>
     </div>
 
-    <!-- Audience Filter Pills (Men / Women / Kids) -->
+    <!-- Audience & Open Now Filter Pills -->
     <div class="audience-filter-row mt-3">
       <span class="filter-row-label">Audience:</span>
       <div class="audience-tabs" role="group" aria-label="Filter by audience">
@@ -176,6 +176,18 @@
           {{ audienceLabel(code) }}
         </button>
       </div>
+
+      <button
+        type="button"
+        class="floor-pill open-now-pill ms-auto"
+        data-open-now-toggle="true"
+        [class.active]="openNow"
+        [attr.aria-pressed]="openNow"
+        (click)="toggleOpenNow()"
+      >
+        <mat-icon class="pill-icon">schedule</mat-icon>
+        <span>Open now</span>
+      </button>
     </div>
 
     <!-- Removable Active Category / Audience Filter Chips -->
@@ -236,9 +248,22 @@
                 {{ shop.name }}
               </a>
             </h3>
-            <div class="rating-badge" *ngIf="shop.rating">
-              <mat-icon class="star-icon">star</mat-icon>
-              <span>{{ shop.rating }}</span>
+            <div class="d-flex align-items-center gap-1">
+              <span
+                class="opening-pill"
+                [class.status-open]="shop.openingStatus?.status === 'OPEN'"
+                [class.status-closed]="
+                  shop.openingStatus?.status === 'CLOSED' ||
+                  shop.openingStatus?.status === 'TEMPORARILY_CLOSED' ||
+                  shop.status === 'TEMPORARILY_CLOSED'
+                "
+              >
+                {{ shopStatusLabel(shop) }}
+              </span>
+              <div class="rating-badge" *ngIf="shop.rating">
+                <mat-icon class="star-icon">star</mat-icon>
+                <span>{{ shop.rating }}</span>
+              </div>
             </div>
           </div>
 

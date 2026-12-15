@@ -13,6 +13,7 @@ import {
   flattenCategoryTree,
   formatAudienceLabel,
   formatCuisineLabel,
+  formatOpeningStatusLabel,
   MallDTO,
   MallFloorDTO,
   normalizeAndSortFloors,
@@ -75,6 +76,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
 
   cuisines: string[] = [];
   selectedCuisine = 'ALL';
+  openNow = false;
+  atTime = '';
 
   loading$: Observable<boolean> = this.store.select(selectShopLoading);
   meta$: Observable<PaginationMetaDTO> = this.store.select(selectPagedShopsMeta);
@@ -125,6 +128,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
           paramMap.getAll('audience').flatMap((v) => v.split(',')),
         );
         const nextCuisine = paramMap.get('cuisine') || 'ALL';
+        const nextOpenNow = paramMap.get('openNow') === 'true';
+        const nextAtTime = paramMap.get('at') || '';
 
         if (nextMallId !== this.mallId || nextCity !== this.city) {
           this.knownCuisines.clear();
@@ -142,6 +147,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
         this.selectedCategories = nextCategories;
         this.selectedAudiences = nextAudiences;
         this.selectedCuisine = nextCuisine;
+        this.openNow = nextOpenNow;
+        this.atTime = nextAtTime;
         this.mallName = paramMap.get('mallName') || this.pageTitle || 'Mall Stores';
         this.copiedDirectory = false;
 
@@ -162,6 +169,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
           this.selectedCategories.join(','),
           this.selectedAudiences.join(','),
           this.selectedCuisine,
+          this.openNow,
+          this.atTime,
         ].join('|');
 
         const filtersChanged =
@@ -198,6 +207,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
               ...(activeCats.length > 0 ? { category: activeCats } : {}),
               ...(this.selectedAudiences.length > 0 ? { audience: this.selectedAudiences } : {}),
               ...(this.selectedCuisine !== 'ALL' ? { cuisine: this.selectedCuisine } : {}),
+              ...(this.openNow ? { openNow: true } : {}),
+              ...(this.atTime ? { at: this.atTime } : {}),
               page: this.page,
               limit: this.limit,
             },
@@ -414,6 +425,18 @@ export class ShopListComponent implements OnInit, OnDestroy {
     });
   }
 
+  toggleOpenNow(): void {
+    this.openNow = !this.openNow;
+    this.updateQueryFilters({
+      openNow: this.openNow ? 'true' : null,
+      page: 1,
+    });
+  }
+
+  shopStatusLabel(shop: ShopDTO): string {
+    return formatOpeningStatusLabel(shop.openingStatus, shop.status);
+  }
+
   applySearch(term: string): void {
     const trimmed = term.trim();
     this.searchDraft = trimmed;
@@ -445,7 +468,10 @@ export class ShopListComponent implements OnInit, OnDestroy {
   }
 
   shopDetailQueryParams(shop: ShopDTO): Record<string, string> | null {
-    return !shop.id && !shop._id && shop.mallId ? { mallId: shop.mallId } : null;
+    const out: Record<string, string> = {};
+    if (!shop.id && !shop._id && shop.mallId) out['mallId'] = shop.mallId;
+    if (this.atTime) out['at'] = this.atTime;
+    return Object.keys(out).length > 0 ? out : null;
   }
 
   shopPhone(shop: ShopDTO): string {
@@ -501,6 +527,9 @@ export class ShopListComponent implements OnInit, OnDestroy {
     if (this.selectedCuisine !== 'ALL') {
       parts.push(`cuisine ${this.cuisineLabel(this.selectedCuisine)}`);
     }
+    if (this.openNow) {
+      parts.push('Open now');
+    }
     return parts.length > 0 ? parts.join(' and ') : 'current selection';
   }
 
@@ -538,7 +567,8 @@ export class ShopListComponent implements OnInit, OnDestroy {
         this.selectedFloor !== 'ALL' ||
         this.selectedCategories.length > 0 ||
         this.selectedAudiences.length > 0 ||
-        this.selectedCuisine !== 'ALL',
+        this.selectedCuisine !== 'ALL' ||
+        this.openNow,
     );
   }
 
@@ -550,6 +580,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
     this.selectedCategories = [];
     this.selectedAudiences = [];
     this.selectedCuisine = 'ALL';
+    this.openNow = false;
     this.updateQueryFilters({
       brand: null,
       q: null,
@@ -557,6 +588,7 @@ export class ShopListComponent implements OnInit, OnDestroy {
       category: null,
       audience: null,
       cuisine: null,
+      openNow: null,
       page: 1,
     });
   }

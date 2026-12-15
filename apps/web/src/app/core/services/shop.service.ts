@@ -25,6 +25,7 @@ export interface ShopQueryFilters {
   status?: string;
   q?: string;
   openNow?: boolean;
+  at?: string;
   includeUnpublished?: boolean;
   page?: number;
   limit?: number;
@@ -70,6 +71,7 @@ export class ShopService {
     if (filters.status && filters.status !== 'ALL') params = params.set('status', filters.status);
     if (filters.q && filters.q.trim()) params = params.set('q', filters.q.trim());
     if (filters.openNow) params = params.set('openNow', 'true');
+    if (filters.at) params = params.set('at', filters.at);
     if (filters.includeUnpublished) params = params.set('includeUnpublished', 'true');
     if (filters.page !== undefined) params = params.set('page', String(filters.page));
     if (filters.limit !== undefined) params = params.set('limit', String(filters.limit));

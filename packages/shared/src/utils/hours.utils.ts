@@ -466,3 +466,93 @@ export function formatScheduleException(ex: DatedExceptionDTO): string {
   const hrs = intervals.map((i) => `${i.open}–${i.close}`).join(', ');
   return ex.reason ? `${ex.reason} · ${hrs}` : hrs;
 }
+
+export function formatOpeningStatusLabel(
+  openingStatus?: OpeningStatusDTO,
+  entityStatus?: CatalogStatus,
+  mallStatus?: CatalogStatus,
+): string {
+  if (
+    entityStatus === CATALOG_STATUSES.PERMANENTLY_CLOSED ||
+    mallStatus === CATALOG_STATUSES.PERMANENTLY_CLOSED ||
+    openingStatus?.status === 'PERMANENTLY_CLOSED'
+  ) {
+    return 'Permanently closed';
+  }
+  if (
+    entityStatus === CATALOG_STATUSES.TEMPORARILY_CLOSED ||
+    mallStatus === CATALOG_STATUSES.TEMPORARILY_CLOSED ||
+    openingStatus?.status === 'TEMPORARILY_CLOSED'
+  ) {
+    return 'Temporarily closed';
+  }
+  if (openingStatus?.status === 'OPEN') return 'Open now';
+  if (openingStatus?.status === 'CLOSED') return 'Closed';
+  return 'Hours unavailable';
+}
+
+export interface EffectiveWeekdayScheduleDTO extends WeekdayScheduleDTO {
+  source: 'OUTLET_OVERRIDE' | 'MALL_SCHEDULE';
+}
+
+/**
+ * Merge outlet overrides with inherited mall weekly hours in canonical MON..SUN order
+ * matching resolveDaySchedule precedence.
+ */
+export function mergeEffectiveWeeklySchedule(
+  hoursMode?: HoursMode,
+  outletWeeklyHours?: WeekdayScheduleDTO[],
+  mallWeeklyHours?: WeekdayScheduleDTO[],
+): EffectiveWeekdayScheduleDTO[] {
+  const outletByDay = new Map<Weekday, WeekdayScheduleDTO>();
+  if (hoursMode === 'OVERRIDE') {
+    for (const row of outletWeeklyHours ?? []) {
+      outletByDay.set(row.day, row);
+    }
+  }
+  const mallByDay = new Map<Weekday, WeekdayScheduleDTO>();
+  for (const row of mallWeeklyHours ?? []) {
+    mallByDay.set(row.day, row);
+  }
+  const fallbackOutletByDay = new Map<Weekday, WeekdayScheduleDTO>();
+  for (const row of outletWeeklyHours ?? []) {
+    fallbackOutletByDay.set(row.day, row);
+  }
+
+  const out: EffectiveWeekdayScheduleDTO[] = [];
+  for (const day of WEEKDAYS) {
+    const overrideRow = outletByDay.get(day);
+    if (overrideRow) {
+      out.push({ ...overrideRow, source: 'OUTLET_OVERRIDE' });
+      continue;
+    }
+    const mallRow = mallByDay.get(day);
+    if (mallRow) {
+      out.push({ ...mallRow, source: 'MALL_SCHEDULE' });
+      continue;
+    }
+    const localRow = fallbackOutletByDay.get(day);
+    if (localRow) {
+      out.push({ ...localRow, source: 'OUTLET_OVERRIDE' });
+    }
+  }
+  return out;
+}
+
+export interface EffectiveExceptionDTO extends DatedExceptionDTO {
+  source: 'OUTLET_EXCEPTION' | 'MALL_EXCEPTION';
+}
+
+export function mergeEffectiveExceptions(
+  outletExceptions?: DatedExceptionDTO[],
+  mallExceptions?: DatedExceptionDTO[],
+): EffectiveExceptionDTO[] {
+  const byDate = new Map<string, EffectiveExceptionDTO>();
+  for (const ex of mallExceptions ?? []) {
+    byDate.set(ex.date, { ...ex, source: 'MALL_EXCEPTION' });
+  }
+  for (const ex of outletExceptions ?? []) {
+    byDate.set(ex.date, { ...ex, source: 'OUTLET_EXCEPTION' });
+  }
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}

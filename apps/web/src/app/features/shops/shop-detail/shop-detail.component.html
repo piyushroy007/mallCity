@@ -195,7 +195,10 @@
 
           <ul class="hours-list" *ngIf="effectiveWeeklyHours.length > 0">
             <li *ngFor="let day of effectiveWeeklyHours">
-              <strong>{{ day.day }}</strong>
+              <strong>
+                {{ day.day }}
+                <span class="small text-muted" *ngIf="day.source === 'OUTLET_OVERRIDE'"> · Override</span>
+              </strong>
               <span>{{ formatIntervals(day) }}</span>
             </li>
           </ul>
@@ -204,7 +207,10 @@
             <h3 class="sub-heading mb-2">Holiday & Special Hours</h3>
             <ul class="hours-list">
               <li *ngFor="let ex of effectiveExceptions">
-                <strong>{{ ex.date }}</strong>
+                <strong>
+                  {{ ex.date }}
+                  <span class="small text-muted" *ngIf="ex.source === 'MALL_EXCEPTION'"> · Mall holiday</span>
+                </strong>
                 <span>{{ formatException(ex) }}</span>
               </li>
             </ul>

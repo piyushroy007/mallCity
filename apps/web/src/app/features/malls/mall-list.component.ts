@@ -3,7 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageEvent } from '@angular/material/paginator';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { CatalogCoverage, formatAddressSummary, MallDTO, PaginationMetaDTO } from '@mallcity/shared';
+import {
+  CatalogCoverage,
+  formatAddressSummary,
+  formatOpeningStatusLabel,
+  MallDTO,
+  PaginationMetaDTO,
+} from '@mallcity/shared';
 import { getPagedMalls } from '../../shared/store/mall/mall.actions';
 import {
   selectMallError,
@@ -29,6 +35,7 @@ export class MallListComponent implements OnInit {
   selectedCity = '';
   searchQuery = '';
   openNow = false;
+  atTime = '';
   sortBy: 'name' | 'stores' = 'name';
   page = 1;
   limit = 12;
@@ -48,9 +55,16 @@ export class MallListComponent implements OnInit {
       this.selectedCity = params['city'] || '';
       this.searchQuery = params['q'] || '';
       this.openNow = params['openNow'] === 'true';
+      this.atTime = params['at'] || '';
       this.sortBy = params['sort'] === 'stores' ? 'stores' : 'name';
 
-      const signature = [this.selectedCity, this.searchQuery.trim(), this.openNow, this.sortBy].join('|');
+      const signature = [
+        this.selectedCity,
+        this.searchQuery.trim(),
+        this.openNow,
+        this.atTime,
+        this.sortBy,
+      ].join('|');
       const filtersChanged = this.lastFilterSignature !== '' && this.lastFilterSignature !== signature;
       this.lastFilterSignature = signature;
 
@@ -70,6 +84,7 @@ export class MallListComponent implements OnInit {
           cityName: this.selectedCity,
           ...(this.searchQuery.trim() ? { q: this.searchQuery.trim() } : {}),
           ...(this.openNow ? { openNow: true } : {}),
+          ...(this.atTime ? { at: this.atTime } : {}),
           sort: this.sortBy,
           page: this.page,
           limit: this.limit,
@@ -151,13 +166,7 @@ export class MallListComponent implements OnInit {
   }
 
   openStatusLabel(mall: MallDTO): string {
-    const status = mall.openingStatus?.status;
-    if (mall.status === 'TEMPORARILY_CLOSED' || status === 'TEMPORARILY_CLOSED') {
-      return 'Temporarily closed';
-    }
-    if (status === 'OPEN') return 'Open now';
-    if (status === 'CLOSED') return 'Closed';
-    return 'Hours unavailable';
+    return formatOpeningStatusLabel(mall.openingStatus, mall.status);
   }
 
   toggleLike(mall: MallDTO): void {

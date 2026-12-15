@@ -6,6 +6,7 @@ import {
   buildDefaultFloors,
   DatedExceptionDTO,
   formatAddressSummary,
+  formatOpeningStatusLabel,
   formatScheduleException,
   formatScheduleIntervals,
   MallDTO,
@@ -47,12 +48,14 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
   errorBanner: string | null = null;
   private slugOrId = '';
   private cityHint = '';
+  private atTime = '';
 
   ngOnInit(): void {
     this.subs.add(
       this.route.paramMap.subscribe((params) => {
         this.slugOrId = params.get('slugOrId') || '';
         this.cityHint = this.route.snapshot.queryParamMap.get('city') || '';
+        this.atTime = this.route.snapshot.queryParamMap.get('at') || '';
         this.page = Math.max(1, Number(this.route.snapshot.queryParamMap.get('page')) || 1);
         this.loadOverview();
       }),
@@ -71,7 +74,10 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
     this.errorBanner = null;
 
     this.mallService
-      .getMallOverview(this.slugOrId, { ...(this.cityHint ? { city: this.cityHint } : {}) })
+      .getMallOverview(this.slugOrId, {
+        ...(this.cityHint ? { city: this.cityHint } : {}),
+        ...(this.atTime ? { at: this.atTime } : {}),
+      })
       .subscribe({
         next: (mall) => {
           this.mall = mall;
@@ -100,7 +106,12 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
     if (!mallId) return;
 
     this.shopService
-      .getShopsPaged({ mallId, page: this.page, limit: this.limit })
+      .getShopsPaged({
+        mallId,
+        ...(this.atTime ? { at: this.atTime } : {}),
+        page: this.page,
+        limit: this.limit,
+      })
       .subscribe({
         next: (res: PagedResponseDTO<ShopDTO>) => {
           this.outlets = res.items || [];
@@ -132,13 +143,11 @@ export class MallOverviewComponent implements OnInit, OnDestroy {
   }
 
   openStatusLabel(): string {
-    const status = this.mall?.openingStatus?.status;
-    if (this.mall?.status === 'TEMPORARILY_CLOSED' || status === 'TEMPORARILY_CLOSED') {
-      return 'Temporarily closed';
-    }
-    if (status === 'OPEN') return 'Open now';
-    if (status === 'CLOSED') return 'Closed';
-    return 'Hours unavailable';
+    return formatOpeningStatusLabel(this.mall?.openingStatus, this.mall?.status);
+  }
+
+  shopStatusLabel(shop: ShopDTO): string {
+    return formatOpeningStatusLabel(shop.openingStatus, shop.status, this.mall?.status);
   }
 
   formatIntervals(daySchedule: WeekdayScheduleDTO): string {

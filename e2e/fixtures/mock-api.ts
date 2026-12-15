@@ -1193,9 +1193,15 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
       const cuisineTerms = splitMulti(['cuisine']).map((c) => c.toLowerCase());
       const statusParam = reqUrl.searchParams.get('status') || '';
       const qParam = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+      const openNowParam = reqUrl.searchParams.get('openNow') === 'true';
+      const atParam = reqUrl.searchParams.get('at');
+      const evalNow = atParam ? new Date(atParam) : new Date();
       const includeUnpublished = reqUrl.searchParams.get('includeUnpublished') === 'true';
       const pageParam = reqUrl.searchParams.get('page');
       const limitParam = reqUrl.searchParams.get('limit');
+
+      const mallById = new Map(state.malls.map((m) => [String(m.id || m._id), m]));
+      const cityById = new Map(state.cities.map((c) => [String(c.id || c._id), c]));
 
       const expandedCats = expandCategoryFilterSet(
         state.categories.filter((c) => c.isActive !== false),
@@ -1218,65 +1224,87 @@ export async function attachApiFixturesIfOffline(page: Page): Promise<void> {
           .map((m) => m.id || m._id),
       );
 
-      const filtered = state.shops.filter((shop) => {
-        if (!includeUnpublished) {
-          if (!activeCities.has(shop.city.toLowerCase())) return false;
-          if (shop.mallId && !activeMallIds.has(shop.mallId)) return false;
-          const st = shop.status || 'ACTIVE';
-          if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') return false;
-        }
-        if (mallId && shop.mallId !== mallId) return false;
-        if (cityIdParam) {
-          const parentMall = state.malls.find((m) => (m.id || m._id) === shop.mallId);
-          if (parentMall?.cityId && parentMall.cityId !== cityIdParam) return false;
-        }
-        if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
-        if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
-        if (floorTerms.length > 0) {
-          const floors = (shop.floorCodes || [shop.floorNo]).filter(Boolean).map(normalizeFloorCode);
-          if (!floorTerms.some((code) => floors.includes(code))) return false;
-        }
-
-        const offerings = shop.offerings || [];
-        const matchesOfferingCategory = (o: ShopOfferingDTO) =>
-          expandedCategoryIds.has(String(o.categoryId || '')) ||
-          expandedCategorySlugs.has(normalizeSlug(o.categorySlug || '')) ||
-          expandedCategoryNames.has((o.categoryName || '').trim().toLowerCase());
-        const matchesOfferingAudience = (o: ShopOfferingDTO) =>
-          (o.audiences || []).some((a) => audienceTerms.includes(a));
-
-        if (categoryTerms.length > 0 && audienceTerms.length > 0) {
-          if (!offerings.some((o) => matchesOfferingCategory(o) && matchesOfferingAudience(o))) {
-            return false;
+      const filtered = state.shops
+        .map((shop) => {
+          const parentMall = shop.mallId ? mallById.get(shop.mallId) : undefined;
+          const parentCity = parentMall?.cityId
+            ? cityById.get(parentMall.cityId)
+            : state.cities.find((c) => c.name.toLowerCase() === shop.city.toLowerCase());
+          const openingStatus = evaluateOpeningStatus({
+            now: evalNow,
+            timezone: parentCity?.timezone,
+            entityStatus: shop.status,
+            mallStatus: parentMall?.status,
+            closureReason: shop.closureReason ?? parentMall?.closureReason,
+            hoursMode: shop.hoursMode,
+            outletWeeklyHours: shop.openingHours,
+            outletExceptions: shop.exceptions,
+            mallWeeklyHours: parentMall?.openingHours,
+            mallExceptions: parentMall?.exceptions,
+          });
+          return { ...shop, openingStatus };
+        })
+        .filter((shop) => {
+          if (!includeUnpublished) {
+            if (!activeCities.has(shop.city.toLowerCase())) return false;
+            if (shop.mallId && !activeMallIds.has(shop.mallId)) return false;
+            const st = shop.status || 'ACTIVE';
+            if (st !== 'ACTIVE' && st !== 'TEMPORARILY_CLOSED') return false;
           }
-        } else if (categoryTerms.length > 0) {
-          const typeMatches =
-            offerings.length === 0 &&
-            expandedCategoryNames.has((shop.shopType || '').trim().toLowerCase());
-          const offMatches = offerings.some(matchesOfferingCategory);
-          if (!typeMatches && !offMatches) return false;
-        } else if (audienceTerms.length > 0) {
-          if (!offerings.some(matchesOfferingAudience)) return false;
-        }
+          if (mallId && shop.mallId !== mallId) return false;
+          if (cityIdParam) {
+            const parentMall = shop.mallId ? mallById.get(shop.mallId) : undefined;
+            if (parentMall?.cityId && parentMall.cityId !== cityIdParam) return false;
+          }
+          if (cityParam && shop.city.toLowerCase() !== cityParam) return false;
+          if (mallName && shop.mallName.toLowerCase() !== mallName) return false;
+          if (floorTerms.length > 0) {
+            const floors = (shop.floorCodes || [shop.floorNo]).filter(Boolean).map(normalizeFloorCode);
+            if (!floorTerms.some((code) => floors.includes(code))) return false;
+          }
 
-        if (cuisineTerms.length > 0) {
-          const cList = (shop.cuisineIds || []).map((c) => c.toLowerCase());
-          if (!cuisineTerms.some((term) => cList.includes(term))) return false;
-        }
-        if (statusParam) {
-          const st = shop.status || 'ACTIVE';
-          if (st !== statusParam) return false;
-        }
-        if (qParam) {
-          const haystack = `${shop.name} ${shop.shopNumber || ''} ${shop.description || ''} ${shop.shopType || ''} ${shop.mallName} ${(shop.floorCodes || []).join(' ')}`.toLowerCase();
-          if (!haystack.includes(qParam)) return false;
-        }
-        return true;
-      }).sort(
-        (a, b) =>
-          a.name.localeCompare(b.name) ||
-          String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
-      );
+          const offerings = shop.offerings || [];
+          const matchesOfferingCategory = (o: ShopOfferingDTO) =>
+            expandedCategoryIds.has(String(o.categoryId || '')) ||
+            expandedCategorySlugs.has(normalizeSlug(o.categorySlug || '')) ||
+            expandedCategoryNames.has((o.categoryName || '').trim().toLowerCase());
+          const matchesOfferingAudience = (o: ShopOfferingDTO) =>
+            (o.audiences || []).some((a) => audienceTerms.includes(a));
+
+          if (categoryTerms.length > 0 && audienceTerms.length > 0) {
+            if (!offerings.some((o) => matchesOfferingCategory(o) && matchesOfferingAudience(o))) {
+              return false;
+            }
+          } else if (categoryTerms.length > 0) {
+            const typeMatches =
+              offerings.length === 0 &&
+              expandedCategoryNames.has((shop.shopType || '').trim().toLowerCase());
+            const offMatches = offerings.some(matchesOfferingCategory);
+            if (!typeMatches && !offMatches) return false;
+          } else if (audienceTerms.length > 0) {
+            if (!offerings.some(matchesOfferingAudience)) return false;
+          }
+
+          if (cuisineTerms.length > 0) {
+            const cList = (shop.cuisineIds || []).map((c) => c.toLowerCase());
+            if (!cuisineTerms.some((term) => cList.includes(term))) return false;
+          }
+          if (statusParam) {
+            const st = shop.status || 'ACTIVE';
+            if (st !== statusParam) return false;
+          }
+          if (openNowParam && shop.openingStatus?.status !== 'OPEN') return false;
+          if (qParam) {
+            const haystack = `${shop.name} ${shop.shopNumber || ''} ${shop.description || ''} ${shop.shopType || ''} ${shop.mallName} ${(shop.floorCodes || []).join(' ')}`.toLowerCase();
+            if (!haystack.includes(qParam)) return false;
+          }
+          return true;
+        })
+        .sort(
+          (a, b) =>
+            a.name.localeCompare(b.name) ||
+            String(a.id || a._id || '').localeCompare(String(b.id || b._id || '')),
+        );
 
       if (pageParam !== null || limitParam !== null) {
         const parsedPage = pageParam !== null ? Number(pageParam) : 1;

@@ -7,6 +7,7 @@ import {
   BrandDTO,
   CityBrandBranchesResponseDTO,
   CityDTO,
+  formatOpeningStatusLabel,
   normalizeCityText,
   normalizeSlug,
   ShopDTO,
@@ -235,13 +236,11 @@ export class BrandSearchComponent implements OnInit, OnDestroy {
   }
 
   branchStatusLabel(shop: ShopDTO, mallStatus?: string): string {
-    const st = shop.openingStatus?.status;
-    if (shop.status === 'TEMPORARILY_CLOSED' || mallStatus === 'TEMPORARILY_CLOSED' || st === 'TEMPORARILY_CLOSED') {
-      return 'Temporarily closed';
-    }
-    if (st === 'OPEN') return 'Open now';
-    if (st === 'CLOSED') return 'Closed';
-    return 'Hours unavailable';
+    return formatOpeningStatusLabel(
+      shop.openingStatus,
+      shop.status,
+      mallStatus as ShopDTO['status'],
+    );
   }
 
   shareBrandPage(): void {

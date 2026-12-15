@@ -4,13 +4,18 @@ import { Subscription } from 'rxjs';
 import {
   BrandDTO,
   DatedExceptionDTO,
+  EffectiveExceptionDTO,
+  EffectiveWeekdayScheduleDTO,
   formatAddressSummary,
   formatAudienceLabel,
   formatCuisineLabel,
+  formatOpeningStatusLabel,
   formatScheduleException,
   formatScheduleIntervals,
   MallDTO,
   MallFloorDTO,
+  mergeEffectiveExceptions,
+  mergeEffectiveWeeklySchedule,
   normalizeFloorCode,
   ShopDetailResponseDTO,
   ShopDTO,
@@ -133,37 +138,27 @@ export class ShopDetailComponent implements OnInit, OnDestroy {
   }
 
   get openStatusLabel(): string {
-    const status = this.shop?.openingStatus?.status;
-    if (
-      this.shop?.status === 'TEMPORARILY_CLOSED' ||
-      this.mall?.status === 'TEMPORARILY_CLOSED' ||
-      status === 'TEMPORARILY_CLOSED'
-    ) {
-      return 'Temporarily closed';
-    }
-    if (status === 'OPEN') return 'Open now';
-    if (status === 'CLOSED') return 'Closed';
-    return 'Hours unavailable';
+    return formatOpeningStatusLabel(
+      this.shop?.openingStatus,
+      this.shop?.status,
+      this.mall?.status,
+    );
   }
 
   get usesInheritedHours(): boolean {
     return this.shop?.hoursMode !== 'OVERRIDE' && Boolean(this.mall?.openingHours?.length);
   }
 
-  get effectiveWeeklyHours(): WeekdayScheduleDTO[] {
-    if (this.shop?.hoursMode === 'OVERRIDE' && this.shop.openingHours?.length) {
-      return this.shop.openingHours;
-    }
-    return this.shop?.openingHours?.length
-      ? this.shop.openingHours
-      : this.mall?.openingHours || [];
+  get effectiveWeeklyHours(): EffectiveWeekdayScheduleDTO[] {
+    return mergeEffectiveWeeklySchedule(
+      this.shop?.hoursMode,
+      this.shop?.openingHours,
+      this.mall?.openingHours,
+    );
   }
 
-  get effectiveExceptions(): DatedExceptionDTO[] {
-    if (this.shop?.exceptions?.length) {
-      return this.shop.exceptions;
-    }
-    return this.mall?.exceptions || [];
+  get effectiveExceptions(): EffectiveExceptionDTO[] {
+    return mergeEffectiveExceptions(this.shop?.exceptions, this.mall?.exceptions);
   }
 
   formatIntervals(day: WeekdayScheduleDTO): string {

@@ -17,6 +17,7 @@ export interface MallQueryFilters {
   status?: string;
   sort?: 'name' | 'stores';
   openNow?: boolean;
+  at?: string;
   includeUnpublished?: boolean;
   page?: number;
   limit?: number;
@@ -39,6 +40,7 @@ export class MallService {
     if (filters.status && filters.status !== 'ALL') params = params.set('status', filters.status);
     if (filters.sort) params = params.set('sort', filters.sort);
     if (filters.openNow) params = params.set('openNow', 'true');
+    if (filters.at) params = params.set('at', filters.at);
     if (filters.includeUnpublished) params = params.set('includeUnpublished', 'true');
     if (filters.page !== undefined) params = params.set('page', String(filters.page));
     if (filters.limit !== undefined) params = params.set('limit', String(filters.limit));
@@ -65,7 +67,7 @@ export class MallService {
 
   getMallOverview(
     mallId: string,
-    options: { includeUnpublished?: boolean; city?: string } = {},
+    options: { includeUnpublished?: boolean; city?: string; at?: string } = {},
   ): Observable<MallDTO> {
     let params = new HttpParams();
     if (options.includeUnpublished) {
@@ -73,6 +75,9 @@ export class MallService {
     }
     if (options.city) {
       params = params.set('city', options.city);
+    }
+    if (options.at) {
+      params = params.set('at', options.at);
     }
     return this.http.get<MallDTO>(`${this.baseUrl}/${mallId}`, { params });
   }

@@ -203,7 +203,17 @@
               </span>
             </div>
             <div class="outlet-status">
-              <span class="pill" *ngIf="shop.status === 'TEMPORARILY_CLOSED'">Temporarily closed</span>
+              <span
+                class="pill"
+                [class.pill-open]="shop.openingStatus?.status === 'OPEN'"
+                [class.pill-closed]="
+                  shop.openingStatus?.status === 'CLOSED' ||
+                  shop.openingStatus?.status === 'TEMPORARILY_CLOSED' ||
+                  shop.status === 'TEMPORARILY_CLOSED'
+                "
+              >
+                {{ shopStatusLabel(shop) }}
+              </span>
             </div>
           </div>
         </div>
