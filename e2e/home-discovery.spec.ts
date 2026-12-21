@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
 import { FIXTURE_CITIES } from './fixtures/catalog-fixtures';
 
 test.describe('MC-034: Home Discovery, Alias Autocomplete, Disambiguation & Recent History', () => {
@@ -8,34 +8,43 @@ test.describe('MC-034: Home Discovery, Alias Autocomplete, Disambiguation & Rece
   }) => {
     await attachApiFixturesIfOffline(page);
 
-    // Add duplicate same-name cities in different states to test disambiguation
-    const augmentedCities = [
-      ...FIXTURE_CITIES,
-      {
-        id: 'city-aurangabad-mh',
-        name: 'Aurangabad',
-        displayName: 'Aurangabad (Chhatrapati Sambhajinagar)',
-        slug: 'aurangabad-mh',
-        aliases: ['Aurangabad'],
-        cityCode: 201,
-        state: 'Maharashtra',
-        countryCode: 'IN',
-        isActive: true,
-      },
-      {
-        id: 'city-aurangabad-br',
-        name: 'Aurangabad',
-        displayName: 'Aurangabad',
-        slug: 'aurangabad-br',
-        aliases: ['Aurangabad'],
-        cityCode: 202,
-        state: 'Bihar',
-        countryCode: 'IN',
-        isActive: true,
-      },
-    ];
+    // Augment either real live cities or offline fixture cities with duplicate same-name cities
+    await page.route('**/api/v1/city', async (route) => {
+      let baseCities = FIXTURE_CITIES;
+      if (IS_LIVE_E2E) {
+        const response = await route.fetch();
+        const payload = await response.json();
+        if (Array.isArray(payload)) {
+          baseCities = payload;
+        }
+      }
 
-    await page.route('**/api/v1/city', (route) => {
+      const augmentedCities = [
+        ...baseCities,
+        {
+          ...(IS_LIVE_E2E ? {} : { id: 'city-aurangabad-mh' }),
+          name: 'Aurangabad',
+          displayName: 'Aurangabad (Chhatrapati Sambhajinagar)',
+          slug: 'aurangabad-mh',
+          aliases: ['Aurangabad'],
+          cityCode: 201,
+          state: 'Maharashtra',
+          countryCode: 'IN',
+          isActive: true,
+        },
+        {
+          ...(IS_LIVE_E2E ? {} : { id: 'city-aurangabad-br' }),
+          name: 'Aurangabad',
+          displayName: 'Aurangabad',
+          slug: 'aurangabad-br',
+          aliases: ['Aurangabad'],
+          cityCode: 202,
+          state: 'Bihar',
+          countryCode: 'IN',
+          isActive: true,
+        },
+      ];
+
       return route.fulfill({ json: augmentedCities });
     });
 

@@ -67,7 +67,10 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await expect(page.locator('app-store-admin-list')).toContainText('Existing Outlets');
 
     // Create 2 extra outlets so total >= 6 (triggers page 2 with pageSize 5)
-    for (const extraName of ['Page Anchor Alpha', 'Page Anchor Omega']) {
+    const runSuffix = Date.now().toString(36).slice(-4);
+    const alphaName = `Page Anchor Alpha ${runSuffix}`;
+    const omegaName = `Page Anchor Omega ${runSuffix}`;
+    for (const extraName of [alphaName, omegaName]) {
       await page
         .locator('app-stores mat-form-field', { has: page.locator('mat-select[formcontrolname="city"]') })
         .click();
@@ -92,8 +95,11 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
       await page.locator('app-stores textarea[formcontrolname="description"]').fill(`${extraName} test outlet`);
       await page.locator('app-stores button[type="submit"]').click();
       await expect(page.locator('app-stores input[formcontrolname="name"]')).toHaveValue('');
+      await page.locator('app-store-admin-list input.admin-search-input').fill(extraName);
       await expect(page.locator('app-store-admin-list')).toContainText(extraName);
     }
+
+    await page.locator('app-store-admin-list input.admin-search-input').fill('');
 
     // Switch admin table page size to 5 -> 6+ outlets spans multiple pages
     const storePaginator = page.locator('app-store-admin-list mat-paginator');
@@ -106,9 +112,9 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await expect(storePaginator).toContainText('6 –');
 
     // Search filter while on Page 2 must reset paginator cleanly back to Page 1!
-    await page.locator('app-store-admin-list input.admin-search-input').fill('Page Anchor Alpha');
+    await page.locator('app-store-admin-list input.admin-search-input').fill(alphaName);
     await expect(storePaginator).toContainText('1 – 1 of 1');
-    await expect(page.locator('app-store-admin-list')).toContainText('Page Anchor Alpha');
+    await expect(page.locator('app-store-admin-list')).toContainText(alphaName);
 
     // Clear search and test status pill reset from Page 2
     await page.locator('app-store-admin-list input.admin-search-input').fill('');

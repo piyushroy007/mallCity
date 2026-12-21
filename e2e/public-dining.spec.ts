@@ -48,6 +48,7 @@ test.describe('MC-065 Dining and Cuisine Discovery (E2E-P22)', () => {
     await page.keyboard.press('Escape');
     await page.locator('app-stores textarea[formcontrolname="description"]').fill('Traditional North Indian dining');
     await page.locator('app-stores button.submit-btn').click();
+    await expect(page.locator('app-stores input[formcontrolname="name"]')).toHaveValue('');
 
     await page.locator('app-store-admin-list input.admin-search-input').fill('Pind Balluchi');
     await expect(page.locator('.store-table tbody tr', { hasText: 'Pind Balluchi' })).toContainText(

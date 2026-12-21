@@ -41,6 +41,7 @@ test.describe('MC-063 Admin & Public Verification Workflow (E2E-P25)', () => {
     await page.locator('.offering-row').nth(0).locator('mat-form-field').click();
     await page.locator('mat-option', { hasText: 'Clothing' }).click();
     await page.locator('app-stores button.submit-btn').click();
+    await expect(page.locator('app-stores input[formcontrolname="name"]')).toHaveValue('');
 
     await page.locator('app-store-admin-list input.admin-search-input').fill('Verify Lens Boutique');
     const row = page.locator('.store-table tbody tr', { hasText: 'Verify Lens Boutique' });

@@ -177,7 +177,7 @@ test.describe('MC-039: Outlet Details, Contact Actions & Directory Share', () =>
     await expect(page).toHaveURL(/floor=L1/);
     await nikeCard.locator('a.details-btn').click();
 
-    await expect(page).toHaveURL(/\/shops\/shop-nike-ambience|\/shops\/nike/);
+    await expect(page).toHaveURL(/\/shops\/(?:shop-nike-ambience|nike|[0-9a-f]{24})/i);
     await expect(page.locator('h1')).toHaveText('Nike');
     await expect(page.locator('.fact-list')).toContainText('Unit F-124');
     await expect(page.locator('.fact-list')).toContainText('L1 · First Floor');

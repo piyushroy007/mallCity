@@ -67,6 +67,7 @@ test.describe('MC-029 Admin Outlet Management (E2E-A11 to A13, A15, A26)', () =>
       await page.locator('.offering-row').nth(1).getByRole('checkbox', { name: 'KIDS', exact: true }).click();
 
       await page.locator('app-stores button.submit-btn').click();
+      await expect(page.locator('app-stores input[formcontrolname="name"]')).toHaveValue('');
 
       await page.locator('app-store-admin-list input.admin-search-input').fill('Timberland Express');
       const createdRow = page.locator('.store-table tbody tr', { hasText: 'Timberland Express' });
