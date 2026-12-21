@@ -1,40 +1,47 @@
 {
-    "name": "mallcity-monorepo",
-    "version": "1.0.0",
-    "private": true,
-    "description": "MallCity - Unified Monorepo with Angular, NgRx, Angular Material, TypeScript, Express, and MongoDB",
-    "workspaces": [
-        "apps/*",
-        "packages/*"
-    ],
-    "scripts": {
-        "build:shared": "npm --workspace=@mallcity/shared run build",
-        "dev:api": "npm run build:shared && npm --workspace=@mallcity/api run dev",
-        "dev:web": "npm --workspace=@mallcity/web run start",
-        "build:api": "npm run build:shared && npm --workspace=@mallcity/api run build",
-        "build:web": "npm --workspace=@mallcity/web run build",
-        "build": "npm run build:api && npm run build:web",
-        "check:admin": "npm run build:shared && npm --workspace=@mallcity/api run check:admin",
-        "seed:admin": "npm run build:shared && npm --workspace=@mallcity/api run seed:admin",
-        "sync:indexes": "npm run build:shared && npm --workspace=@mallcity/api run sync:indexes",
-        "lint": "echo \"Running monorepo linting...\"",
-        "format": "npx prettier --write \"**/*.{ts,js,json,scss,html,md}\""
-    },
-    "keywords": [
-        "mallcity",
-        "monorepo",
-        "angular",
-        "ngrx",
-        "express",
-        "typescript",
-        "mongodb",
-        "mongoose"
-    ],
-    "author": "Piyush Roy",
-    "license": "MIT",
-    "devDependencies": {
-        "@playwright/test": "^1.66.0",
-        "prettier": "^3.3.3",
-        "typescript": "^5.4.5"
-    }
+  "name": "mallcity-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MallCity - Unified Monorepo with Angular, NgRx, Angular Material, TypeScript, Express, and MongoDB",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@mallcity/shared run build",
+    "dev:api": "npm run build:shared && npm --workspace=@mallcity/api run dev",
+    "dev:web": "npm --workspace=@mallcity/web run start",
+    "build:api": "npm run build:shared && npm --workspace=@mallcity/api run build",
+    "build:web": "npm --workspace=@mallcity/web run build",
+    "build": "npm run build:api && npm run build:web",
+    "check:admin": "npm run build:shared && npm --workspace=@mallcity/api run check:admin",
+    "seed:admin": "npm run build:shared && npm --workspace=@mallcity/api run seed:admin",
+    "seed:gurgaon": "npm --workspace=@mallcity/api run seed:gurgaon --",
+    "sync:indexes": "npm run build:shared && npm --workspace=@mallcity/api run sync:indexes",
+    "migrate:relationships": "npm --workspace=@mallcity/api run migrate:relationships --",
+    "migrate:media": "npm --workspace=@mallcity/api run migrate:media --",
+    "test:api": "npm --workspace=@mallcity/api run test",
+    "test:web": "npm --workspace=@mallcity/web run test",
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "npm run build:web && playwright test",
+    "lint": "echo \"Running monorepo linting...\"",
+    "format": "npx prettier --write \"**/*.{ts,js,json,scss,html,md}\""
+  },
+  "keywords": [
+    "mallcity",
+    "monorepo",
+    "angular",
+    "ngrx",
+    "express",
+    "typescript",
+    "mongodb",
+    "mongoose"
+  ],
+  "author": "Piyush Roy",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.4.5"
+  }
 }

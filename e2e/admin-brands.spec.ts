@@ -22,7 +22,11 @@ test.describe('MC-028 Admin Brand Management (E2E-A23)', () => {
     // Create shared brand Puma with default category Sports shoes
     await page.locator('app-brands input[formcontrolname="name"]').fill('Puma');
     await page.locator('app-brands input[formcontrolname="aliasesText"]').fill('Puma India');
-    await page.locator('app-brands mat-select[formcontrolname="defaultCategoryIds"]').click({ force: true });
+    await page
+      .locator('app-brands mat-form-field', {
+        has: page.locator('mat-select[formcontrolname="defaultCategoryIds"]'),
+      })
+      .click();
     await page.locator('mat-option', { hasText: 'Sports shoes' }).click();
     await page.keyboard.press('Escape');
     await page.locator('app-brands input[formcontrolname="logo"]').fill('assets/images/b2.jpg');
