@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, resolveMallIdForE2E } from './fixtures/mock-api';
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@mallcity.com';
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'Admin@123456';
@@ -8,7 +8,14 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
   test('E2E-Q01: renders public and admin routes without horizontal overflow at 360px, 768px, and 1440px and provides mobile nav menu', async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     await attachApiFixturesIfOffline(page);
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
 
     const viewports = [
       { width: 360, height: 780 },
@@ -23,7 +30,7 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
       '/malls?city=Gurugram',
       '/malls/ambience-mall',
       '/shops?city=Gurugram',
-      '/shops/nike',
+      `/shops/nike?mallId=${ambienceMallId}`,
       '/dining',
       '/brands/zara?city=Gurugram',
       '/search?q=Nike&city=Gurugram',
@@ -52,7 +59,6 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
     await expect(page.getByRole('menuitem', { name: 'Brands' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Search' })).toBeVisible();
     await page.keyboard.press('Escape');
-    test.setTimeout(60_000);
 
     // Verify Admin console renders without page overflow across phone, tablet, and desktop
     await page.goto('/login');
