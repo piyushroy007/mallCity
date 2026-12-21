@@ -25,7 +25,7 @@
       <!-- Email -->
       <mat-form-field appearance="outline" class="w-100 mb-2">
         <mat-label>Email Address</mat-label>
-        <input matInput type="email" formControlName="email" placeholder="john@example.com" />
+        <input matInput type="email" autocomplete="username" formControlName="email" placeholder="john@example.com" />
         <mat-icon matPrefix class="text-muted me-2">email</mat-icon>
         <mat-error *ngIf="authForm.get('email')?.hasError('required')">Email is required</mat-error>
         <mat-error *ngIf="authForm.get('email')?.hasError('email')">Invalid email address</mat-error>
@@ -34,7 +34,7 @@
       <!-- Password -->
       <mat-form-field appearance="outline" class="w-100 mb-2">
         <mat-label>Password</mat-label>
-        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" />
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" [attr.autocomplete]="isSignup ? 'new-password' : 'current-password'" />
         <mat-icon matPrefix class="text-muted me-2">lock</mat-icon>
         <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
           <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -52,6 +52,8 @@
         <mat-error *ngIf="authForm.get('confirmPassword')?.hasError('passwordMismatch')">Passwords do not match</mat-error>
       </mat-form-field>
 
+      <p *ngIf="signInError" class="signin-error" role="alert">{{ signInError }}</p>
+
       <!-- Submit Button -->
       <button mat-flat-button color="primary" type="submit" class="w-100 submit-btn py-2" [disabled]="loading">
         <mat-spinner diameter="20" *ngIf="loading" class="d-inline-block me-2"></mat-spinner>
@@ -60,7 +62,7 @@
 
       <!-- Toggle Mode -->
       <div class="toggle-section text-center mt-3">
-        <button type="button" mat-button (click)="toggleMode()" class="toggle-btn">
+        <button type="button" mat-button [disabled]="loading" (click)="toggleMode()" class="toggle-btn">
           {{ isSignup ? 'Already have an account? Log in' : "Don't have an account? Sign up" }}
         </button>
       </div>

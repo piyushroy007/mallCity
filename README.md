@@ -59,10 +59,9 @@ Run commands from the repository root. Use Node.js and npm with workspace suppor
 
 ```bash
 npm ci
-npm --workspace=@mallcity/shared run build
 ```
 
-The API and its scripts load compiled JavaScript from `packages/shared/dist`. Repeat the shared build after changing shared code, then restart the API. Run `npm ci` again when the lockfile changes.
+The API and its scripts load compiled JavaScript from `packages/shared/dist`. The root commands `dev:api`, `build:api`, `seed:admin` and `sync:indexes` now build this package automatically. Restart the API after editing shared code. Run `npm ci` again when the lockfile changes.
 
 ### Local database and optional admin
 
@@ -88,6 +87,16 @@ npm run seed:gurgaon
 
 Re-running `npm run seed:gurgaon` updates existing fixture records idempotently without creating duplicates. Only against an isolated disposable database, pass `-- --reset` to wipe existing catalog collections before seeding.
 
+### Admin sign-in troubleshooting
+
+Use the running Angular app at [local sign-in](http://localhost:4200/login). The static design preview does not authenticate users. Enter the account email, not its username. After changing Atlas clusters, confirm the database name in the URI, for example the `/mallcity` part before the query string. A URI without a database name may select `test`.
+
+```bash
+npm run check:admin
+```
+
+Run from the root with the same environment as the API. This read-only database check reports the selected database and whether the configured admin email exists with the admin role. It does not validate the password. A missing account may mean the database or email is wrong. Use the optional seed command only after confirming the target and ownership. Changing ADMIN_PASSWORD alone does not update an existing user's password. For a connection error check API health, client origin and API URL.
+
 ### Daily development
 
 Start the API in terminal 1 and leave it running.
@@ -104,22 +113,30 @@ npm run dev:web
 
 Stop each server with Ctrl+C.
 
+### API startup troubleshooting
+
+- **Cannot find module @mallcity/shared/dist/index.js** — Run `npm run dev:api` from the repository root on the updated branch. If compilation fails, run `npm run build:shared` to isolate the first TypeScript error. On older checkouts run `npm --workspace=@mallcity/shared run build` before starting the API.
+- **querySrv ENOTFOUND** — Atlas DNS lookup failed before authentication. In Atlas check the project and cluster state, resume if paused and copy the current URI from **Connect → Drivers → Node.js**. Set `MONGO_URI` in `apps/api/.env`, preserve the database name and encode special characters in credentials. In Windows Command Prompt, `if defined MONGO_URI echo Shell override active` checks for an overriding variable without printing secrets. Use `set "MONGO_URI="` in the current terminal to use the file instead. Run `nslookup -type=SRV _mongodb._tcp.YOUR_CLUSTER_HOST` with the hostname only, then stop and restart `npm run dev:api`. For local development with MongoDB running locally, use `MONGO_URI=mongodb://127.0.0.1:27017/mallcity` instead. This selects a separate database.
+- **ECONNREFUSED on 27017** — Check that MongoDB is running and that `apps/api/.env` points to its actual address and port. The API waits for MongoDB before it listens.
+- **EADDRINUSE on 5000** — Check whether an existing API is already listening before starting a second instance.
+
 ### Production build
 
-After the shared build, run the following independently of the development servers. No running database is needed to compile.
+Run the following independently of the development servers. No running database is needed to compile.
 
 ```bash
 npm run build
 ```
 
-This runs `npm run build:api` followed by `npm run build:web`. It does not rebuild the shared workspace. Outputs are under `apps/api/dist/` and `apps/web/dist/mallcity-web/`. Check the web API URL before deployment. The current Angular build uses the development URL unless configured otherwise.
+This runs `npm run build:api` followed by `npm run build:web`. The API build compiles the shared workspace first. Outputs are under `apps/api/dist/` and `apps/web/dist/mallcity-web/`. Check the web API URL before deployment. The current Angular build uses the development URL unless configured otherwise.
 
 ### Additional Monorepo Commands
 
 | Command | Purpose |
 |---|---|
 | `npm run` | List root scripts. |
-| `npm run build:api` | Compile only the API. |
+| `npm run build:shared` | Compile shared JavaScript and declarations independently. |
+| `npm run build:api` | Compile shared contracts and the API. |
 | `npm run build:web` | Compile only the production web bundle. |
 | `npm --workspace=@mallcity/web run watch` | Recompile the development web bundle on changes. |
 | `npm run seed:gurgaon` | Idempotently seed deterministic Gurgaon pilot fixtures, categories, brands, malls, and outlets (add `-- --reset` only on disposable DBs). |
@@ -164,6 +181,14 @@ NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/home.cjs
 See [E2E notes](doc/e2e.md) for existing Chromium and custom server options.
 
 ---
+
+### Admin browser regression
+
+Use a disposable local database only. Start the API and web app with a seeded test admin. With Playwright installed as above and the test ADMIN_EMAIL and ADMIN_PASSWORD set in your shell, run:
+
+```bash
+NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/admin-login.cjs
+```
 
 ## Project Documentation & Governance
 

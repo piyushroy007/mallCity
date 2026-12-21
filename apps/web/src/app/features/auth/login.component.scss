@@ -34,3 +34,9 @@
     }
   }
 }
+
+.signin-error {
+  color: var(--danger);
+  font-size: var(--label-size);
+  margin-bottom: var(--gap);
+}

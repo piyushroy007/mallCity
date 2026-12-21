@@ -117,3 +117,7 @@ Run guest discovery, admin authorization, edit/archive/restore and import smoke 
 Run the web app with `npm run dev:web`. In another terminal at the repository root, with Playwright available to Node and its Chromium installed, run `node apps/web/e2e/home.cjs`. For an isolated install use `npm install --prefix /tmp/mallcity-test playwright`, then `/tmp/mallcity-test/node_modules/.bin/playwright install chromium` and `NODE_PATH=/tmp/mallcity-test/node_modules node apps/web/e2e/home.cjs`. Optional MALLCITY_URL and CHROMIUM_PATH override the origin and browser executable.
 
 The [smoke test](../apps/web/e2e/home.cjs) intercepts the catalog API. It checks both palettes and overflow at three widths, reload persistence, deduplicated brand buttons below malls, two matching malls, outlet filtering and city isolation. With an empty catalog, manually check that only suggested searches appear and no outlet is claimed. Also verify focus, contrast, keyboard access and overlays on the existing admin and login pages. Real database coverage remains pending.
+
+## Admin sign-in regression
+
+[E2E-A01](../apps/web/e2e/admin-login.cjs) covers an interrupted login, rejected credentials, preserved return URL, successful retry, authenticated reload and logout. Run using the [README](../README.md) instructions. Only the network interruption is simulated. Use a disposable database with an isolated test administrator.

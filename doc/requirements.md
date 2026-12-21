@@ -56,7 +56,7 @@ For source checks see [screens](../apps/web/src/app/features/), [routes](../apps
 
 | ID | Feature | Scope | Current evidence or gap | Status |
 |---|---|---|---|---|
-| A01 | Admin authentication | V1 | Login and guarded admin route | Implemented |
+| A01 | Admin authentication | V1 | Guarded admin route, persistent inline sign-in errors and return URL preserved on retry | Implemented |
 | A02 | Role enforcement | V1 | Angular guards and API role checks | Implemented |
 | A03 | Add city | V1 | Create form with V2 aliases/timezone/displayName/isActive, NgRx sync, and API | Implemented |
 | A04 | Edit city | V1 | Edit mode, child sync, error-preserving form, and PUT route | Implemented |

@@ -7,82 +7,89 @@ This document serves as the persistent memory for the MallCity project. It recor
 ## Project Inception & Timeline
 
 ### [Phase 0] Repository Analysis & Specification Extraction
-* **Date**: September 13, 2026
-* **Actor**: Antigravity Assistant & Piyush Roy
-* **Activity**:
-  * Thoroughly audited the legacy and predecessor implementations (`Malls-City`, `mallCity2.2`, and `mallCity`).
-  * Extracted complete catalog of 5 main pages, 17 API endpoints, Mongoose models, and NgRx store architecture.
-  * Generated `mallcity_full_architecture_and_feature_spec.md` as the master reference.
+
+- **Date**: September 13, 2026
+- **Actor**: Antigravity Assistant & Piyush Roy
+- **Activity**:
+    - Thoroughly audited the legacy and predecessor implementations (`Malls-City`, `mallCity2.2`, and `mallCity`).
+    - Extracted complete catalog of 5 main pages, 17 API endpoints, Mongoose models, and NgRx store architecture.
+    - Generated `mallcity_full_architecture_and_feature_spec.md` as the master reference.
 
 ### [Phase 1] Architecture Alignment & Decision Finalization
-* **Date**: September 13, 2026
-* **Actor**: Piyush Roy & Antigravity Assistant
-* **Key Decisions**:
-  1. Frontend: Angular with **NgRx everywhere** (universal state management) + **Angular Material**.
-  2. Backend: **100% strict TypeScript** with Express + MongoDB & Mongoose.
-  3. Security: Explicit **Role-Based Access Control (RBAC)** (`role: 'admin' | 'user'`).
-  4. Repository: **Unified Monorepo** (`apps/web`, `apps/api`, `packages/shared`).
-  5. Governance files mandated: `memory.md`, `architecture.md`, `doc.md`, `style.md`, `linting.md`.
+
+- **Date**: September 13, 2026
+- **Actor**: Piyush Roy & Antigravity Assistant
+- **Key Decisions**:
+    1. Frontend: Angular with **NgRx everywhere** (universal state management) + **Angular Material**.
+    2. Backend: **100% strict TypeScript** with Express + MongoDB & Mongoose.
+    3. Security: Explicit **Role-Based Access Control (RBAC)** (`role: 'admin' | 'user'`).
+    4. Repository: **Unified Monorepo** (`apps/web`, `apps/api`, `packages/shared`).
+    5. Governance files mandated: `memory.md`, `architecture.md`, `doc.md`, `style.md`, `linting.md`.
 
 ### [Phase 2] Monorepo Initialization & Governance Scaffolding
-* **Date**: September 13, 2026
-* **Actor**: Antigravity Assistant
-* **Activity**:
-  * Created core governance files:
-    * `architecture.md`: Visual architecture and directory maps.
-    * `doc.md`: Architectural Decision Records (ADRs).
-    * `memory.md`: Chronological log and persistent knowledge base.
-    * `style.md`: Strict UI/UX design tokens and styling constraints.
-    * `linting.md`: Linting standards and code quality instructions.
-  * Established monorepo root configurations (`package.json`, `tsconfig.base.json`).
+
+- **Date**: September 13, 2026
+- **Actor**: Antigravity Assistant
+- **Activity**:
+    - Created core governance files:
+        - `architecture.md`: Visual architecture and directory maps.
+        - `doc.md`: Architectural Decision Records (ADRs).
+        - `memory.md`: Chronological log and persistent knowledge base.
+        - `style.md`: Strict UI/UX design tokens and styling constraints.
+        - `linting.md`: Linting standards and code quality instructions.
+    - Established monorepo root configurations (`package.json`, `tsconfig.base.json`).
 
 ### [Phase 3] Unified Monorepo Implementation & Build Verification
-* **Date**: September 13, 2026
-* **Actor**: Antigravity Assistant
-* **Activity**:
-  * Implemented `@mallcity/shared` workspace with typed DTOs and contracts (`UserDTO`, `CityDTO`, `MallDTO`, `ShopDTO`, `UserRole`).
-  * Implemented `@mallcity/api` in 100% strict TypeScript:
-    * Mongoose models (`User` with bcrypt pre-save hashing & `role`, `City` with indexed `cityCode`, `Mall`, `Shop`).
-    * Full CRUD endpoints with Joi validation middlewares.
-    * Role-Based Access Control (`verifyToken`, `requireRole('admin')`).
-    * Daily rotated Winston logger + Morgan integration.
-    * Admin seeder (`npm run seed:admin`) and index sync (`npm run sync:indexes`).
-  * Implemented `@mallcity/web` in Angular with NgRx & Angular Material:
-    * Reusable shell components (`HeaderComponent` with role badges & conditional admin access, `FooterComponent`, `CardComponent`).
-    * Directives (`HighlightsColorDirective`, `RepeatitemsDirective`).
-    * NgRx store with Actions, Reducers, Effects, Selectors, and Logger Meta-reducer for Cities, Malls, Shops, and Auth.
-    * Public discovery pages: Home (city dropdown selector), Malls list (grid with detail/like/share actions), Shops list (compound floor & category filter engine).
-    * Auth page: Dual-mode Login / Sign Up with reactive forms & password match validator.
-    * Admin console: Split-pane City management (CRUD + validation), Mall registration (image upload preview & cascading state/city selectors), Shop registration.
-    * Route guards: `AuthGuard` and `RoleGuard(['admin'])`.
-  * Verified full monorepo build: `npm run build` cleanly compiled both `@mallcity/api` and `@mallcity/web` with zero errors.
+
+- **Date**: September 13, 2026
+- **Actor**: Antigravity Assistant
+- **Activity**:
+    - Implemented `@mallcity/shared` workspace with typed DTOs and contracts (`UserDTO`, `CityDTO`, `MallDTO`, `ShopDTO`, `UserRole`).
+    - Implemented `@mallcity/api` in 100% strict TypeScript:
+        - Mongoose models (`User` with bcrypt pre-save hashing & `role`, `City` with indexed `cityCode`, `Mall`, `Shop`).
+        - Full CRUD endpoints with Joi validation middlewares.
+        - Role-Based Access Control (`verifyToken`, `requireRole('admin')`).
+        - Daily rotated Winston logger + Morgan integration.
+        - Admin seeder (`npm run seed:admin`) and index sync (`npm run sync:indexes`).
+    - Implemented `@mallcity/web` in Angular with NgRx & Angular Material:
+        - Reusable shell components (`HeaderComponent` with role badges & conditional admin access, `FooterComponent`, `CardComponent`).
+        - Directives (`HighlightsColorDirective`, `RepeatitemsDirective`).
+        - NgRx store with Actions, Reducers, Effects, Selectors, and Logger Meta-reducer for Cities, Malls, Shops, and Auth.
+        - Public discovery pages: Home (city dropdown selector), Malls list (grid with detail/like/share actions), Shops list (compound floor & category filter engine).
+        - Auth page: Dual-mode Login / Sign Up with reactive forms & password match validator.
+        - Admin console: Split-pane City management (CRUD + validation), Mall registration (image upload preview & cascading state/city selectors), Shop registration.
+        - Route guards: `AuthGuard` and `RoleGuard(['admin'])`.
+    - Verified full monorepo build: `npm run build` cleanly compiled both `@mallcity/api` and `@mallcity/web` with zero errors.
 
 ### [Phase 4] Documentation & Quick Start Orchestration Alignment
-* **Date**: September 13, 2026
-* **Actor**: Antigravity Assistant
-* **Activity**:
-  * Upgraded [README.md](../README.md) to a comprehensive project guide including monorepo layout, environment configuration, credentials, and developer Quick Start commands.
-  * Synchronized [doc.md](doc.md) with an Operational Runbook section linking to the canonical root `README.md`.
+
+- **Date**: September 13, 2026
+- **Actor**: Antigravity Assistant
+- **Activity**:
+    - Upgraded [README.md](../README.md) to a comprehensive project guide including monorepo layout, environment configuration, credentials, and developer Quick Start commands.
+    - Synchronized [doc.md](doc.md) with an Operational Runbook section linking to the canonical root `README.md`.
 
 ### [Phase 5] Remote GitHub Repository Synchronization
-* **Date**: September 14, 2026
-* **Actor**: Antigravity Assistant & Piyush Roy
-* **Activity**:
-  * Verified git credentials and confirmed safety of `.gitignore` (safeguarding `.env`, `logs/`, `dist/`, and `node_modules/`).
-  * Staged 153 repository files across `apps/api`, `apps/web`, `packages/shared`, and root governance specifications.
-  * Created commit `e80d66d` ("feat: rebuild MallCity into Angular NgRx monorepo with strict TypeScript API, RBAC, and governance docs").
-  * Pushed cleanly to remote repository `origin master` (`https://github.com/piyushroy007/mallCity.git`).
+
+- **Date**: September 14, 2026
+- **Actor**: Antigravity Assistant & Piyush Roy
+- **Activity**:
+    - Verified git credentials and confirmed safety of `.gitignore` (safeguarding `.env`, `logs/`, `dist/`, and `node_modules/`).
+    - Staged 153 repository files across `apps/api`, `apps/web`, `packages/shared`, and root governance specifications.
+    - Created commit `e80d66d` ("feat: rebuild MallCity into Angular NgRx monorepo with strict TypeScript API, RBAC, and governance docs").
+    - Pushed cleanly to remote repository `origin master` (`https://github.com/piyushroy007/mallCity.git`).
 
 ### [Phase 6] Admin Panel Split-Pane Layout for Malls and Stores
-* **Date**: October 2, 2026
-* **Actor**: Antigravity Assistant & Piyush Roy
-* **Activity**:
-  * Upgraded the Admin Panel (`/admin`) tabs for both **Malls** and **Stores** into split-pane layouts identical to the **Cities** tab:
-    * Left side (7 cols): Existing items table with real-time text search filtering, paginator (`MatPaginator`), image thumbnail previews with fallbacks, and metadata badges.
-    * Right side (5 cols): Glassmorphism card housing the creation form with image upload (preview & 15MB size check) and input validation.
-  * Created reusable `MallAdminListComponent` (`app-mall-admin-list`) and `StoreAdminListComponent` (`app-store-admin-list`).
-  * Connected NgRx selectors `selectMalls` and `selectShops` with async pipe, dispatching `getMallList` and `getShopList` on component initialization.
-  * Verified full production build (`npm run build:web`) compiling cleanly with 0 errors.
+
+- **Date**: October 2, 2026
+- **Actor**: Antigravity Assistant & Piyush Roy
+- **Activity**:
+    - Upgraded the Admin Panel (`/admin`) tabs for both **Malls** and **Stores** into split-pane layouts identical to the **Cities** tab:
+        - Left side (7 cols): Existing items table with real-time text search filtering, paginator (`MatPaginator`), image thumbnail previews with fallbacks, and metadata badges.
+        - Right side (5 cols): Glassmorphism card housing the creation form with image upload (preview & 15MB size check) and input validation.
+    - Created reusable `MallAdminListComponent` (`app-mall-admin-list`) and `StoreAdminListComponent` (`app-store-admin-list`).
+    - Connected NgRx selectors `selectMalls` and `selectShops` with async pipe, dispatching `getMallList` and `getShopList` on component initialization.
+    - Verified full production build (`npm run build:web`) compiling cleanly with 0 errors.
 
 ---
 
@@ -103,22 +110,22 @@ This document serves as the persistent memory for the MallCity project. It recor
 
 ---
 
-*Note for Agents and Contributors: When you implement or modify any feature or make any architectural change, append your entry to this `memory.md` file following the established format.*
+_Note for Agents and Contributors: When you implement or modify any feature or make any architectural change, append your entry to this `memory.md` file following the established format._
 
 ## 2026-12-13 — Gurgaon pilot planning checkpoint
 
 Branch `feature/architecture-improvements`. Source baseline e73945a. Historical completion claims above apply to their original scope.
 
-| Phase | Status | Evidence or next checkpoint |
-|---|---|---|
-| Existing catalog | Partially implemented | Guest browsing, basic filters, JWT and admin creation in source. See [inventory](requirements.md). No runtime certification. |
-| Documentation organization | Completed | 6a3e367 tracker, 488b9dd consolidation, 4f1998f flat doc folder and e73945a single README. |
-| Product planning MC-014 | Completed | Captured scope, [expansion](future.md), [model](database.md), [API](api.md) and [test cases](e2e.md). |
-| Design review | Awaiting samples | MC-060. Show original phone, tablet and desktop samples. Record explicit approval before redesign implementation. |
-| Data foundation | Planned | Review MC-015 then schema, typed contracts, regression harness and fixtures. No production data to migrate. |
-| Admin and data onboarding | Planned | Mall-scoped Excel and CSV rehearsal, verification and reversible archive. |
-| Public discovery and release | Planned | Search, filters, hours, directions, SEO and release checks. |
-| Expansion | Deferred | See F01–F14. No feature implementation in progress at this checkpoint. |
+| Phase                        | Status                | Evidence or next checkpoint                                                                                                  |
+| ---------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Existing catalog             | Partially implemented | Guest browsing, basic filters, JWT and admin creation in source. See [inventory](requirements.md). No runtime certification. |
+| Documentation organization   | Completed             | 6a3e367 tracker, 488b9dd consolidation, 4f1998f flat doc folder and e73945a single README.                                   |
+| Product planning MC-014      | Completed             | Captured scope, [expansion](future.md), [model](database.md), [API](api.md) and [test cases](e2e.md).                        |
+| Design review                | Awaiting samples      | MC-060. Show original phone, tablet and desktop samples. Record explicit approval before redesign implementation.            |
+| Data foundation              | Planned               | Review MC-015 then schema, typed contracts, regression harness and fixtures. No production data to migrate.                  |
+| Admin and data onboarding    | Planned               | Mall-scoped Excel and CSV rehearsal, verification and reversible archive.                                                    |
+| Public discovery and release | Planned               | Search, filters, hours, directions, SEO and release checks.                                                                  |
+| Expansion                    | Deferred              | See F01–F14. No feature implementation in progress at this checkpoint.                                                       |
 
 Agreed India first, Gurgaon and Gurugram aliases, worldwide-compatible model, guest access, brands separate from outlets, multiple floors, per-offering audiences, dining and cuisine, cinema, entertainment, mall hours with shop overrides and city-wide shopping intent. Preserve green identity with centralized colour variables and disabled ad placements. Defer new venue types, parking, metro and facilities, paid placements, manager roles, reviews and offers. Visual approval remains pending.
 
@@ -494,3 +501,15 @@ A clean source snapshot passed npm ci, the shared workspace build, admin seeding
 - **Changes:** Updated `apps/api/{package.json,.env.example,src/{app.ts,configs/env.config.ts,controllers/{mall,shop}.controller.ts,middlewares/upload.middleware.ts}}` and `doc/{todos,requirements,architecture,memory}.md`; added `apps/api/src/{services/storage.service.ts,scripts/migrate-media.ts}` and `apps/api/tests/storage.mc007.test.ts`.
 - **Verification:** `npm run test:web` (4/4 pass), `npm run test:api` (55/55 across 23 suites including `MC-007` adapter/rollback/migration tests), `npm run build` (`build:api` + `build:web`), `npm run test:e2e` (45/45 Playwright Chromium specs passing), 0 explicit `any`, and 0 component literal hex/rgb colors.
 - **Blockers & next step:** All active V1 and Release Phase 5 tasks completed on `feature/architecture-improvements` (only deferred V2+ backlog items `MC-045`–`MC-058` remain).
+
+## 2026-12-13 — MC-070 · API startup
+
+Reproduced missing @mallcity/shared/dist/index.js with dependencies installed. The earlier smoke test used a manual shared build first. Root API scripts now invoke build:shared automatically. Verified dev:api rebuilt missing output and returned healthy on port 5000 against disposable MongoDB. Updated the root README with setup and troubleshooting. This fixes the reproduced failure. User environment details remain unconfirmed.
+
+### MC-070 follow-up — Atlas DNS
+
+The reported Windows failure was querySrv ENOTFOUND, separate from shared compilation. Two public resolvers returned NXDOMAIN for the supplied SRV record. Documented Atlas URI, local MongoDB and shell precedence checks. The user's external Atlas configuration remains unverified. Do not log database connection strings.
+
+## 2026-12-13 — MC-071 · Admin sign-in
+
+Reproduced a login 401 being treated as session expiry. Excluded the login request from that redirect, added persistent form feedback and documented check:admin. Verified retry, dashboard reload and logout with Chromium and disposable MongoDB. The user's Atlas account was neither read nor changed.
