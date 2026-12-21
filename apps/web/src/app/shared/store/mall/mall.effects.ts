@@ -111,13 +111,13 @@ export class MallEffects {
   addMall$ = createEffect(() =>
     this.actions$.pipe(
       ofType(addMall),
-      withLatestFrom(
-        this.store.select(selectLastAdminMallsQuery),
-        this.store.select(selectLastMallsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.mallService.createMall(action.formData).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminMallsQuery),
+            this.store.select(selectLastMallsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Mall "${res.name}" added successfully!`, 'Success');
             return of(
               addMallSuccess(),
@@ -139,13 +139,13 @@ export class MallEffects {
   updateMall$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateMall),
-      withLatestFrom(
-        this.store.select(selectLastAdminMallsQuery),
-        this.store.select(selectLastMallsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.mallService.updateMall(action.mallId, action.payload).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminMallsQuery),
+            this.store.select(selectLastMallsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Mall "${res.data.name}" updated successfully!`, 'Success');
             return of(
               updateMallSuccess({ mall: res.data }),
@@ -167,13 +167,13 @@ export class MallEffects {
   archiveMall$ = createEffect(() =>
     this.actions$.pipe(
       ofType(archiveMall),
-      withLatestFrom(
-        this.store.select(selectLastAdminMallsQuery),
-        this.store.select(selectLastMallsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.mallService.archiveMall(action.mallId).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminMallsQuery),
+            this.store.select(selectLastMallsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Mall "${res.data.name}" archived.`, 'Archived');
             return of(
               archiveMallSuccess({ mall: res.data }),
@@ -195,13 +195,13 @@ export class MallEffects {
   restoreMall$ = createEffect(() =>
     this.actions$.pipe(
       ofType(restoreMall),
-      withLatestFrom(
-        this.store.select(selectLastAdminMallsQuery),
-        this.store.select(selectLastMallsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.mallService.restoreMall(action.mallId).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminMallsQuery),
+            this.store.select(selectLastMallsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Mall "${res.data.name}" restored.`, 'Restored');
             return of(
               restoreMallSuccess({ mall: res.data }),

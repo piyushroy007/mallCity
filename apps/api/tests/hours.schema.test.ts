@@ -15,7 +15,8 @@ import { MallDocument, MallModel } from '../src/models/mall.model';
 import { ShopDocument, ShopModel } from '../src/models/shop.model';
 import { getMallOverview, listMalls } from '../src/services/mall.service';
 import { getShopDetail, listShops, updateShopRecord } from '../src/services/shop.service';
-import { listMallsSchema } from '../src/validators/mall.validator';
+import { parseDateQueryParam } from '../src/utils/queryParams';
+import { getMallOverviewSchema, listMallsSchema } from '../src/validators/mall.validator';
 import { listShopsSchema } from '../src/validators/shop.validator';
 
 describe('MC-021 Hours model, timezone evaluation, inheritance, exceptions, and openNow filters', () => {
@@ -505,5 +506,41 @@ describe('MC-021 Hours model, timezone evaluation, inheritance, exceptions, and 
     assert.equal(reopenedDetail.shop.hoursMode, 'OVERRIDE');
     assert.equal(reopenedDetail.shop.openingHours?.[0]?.intervals[0]?.open, '09:00');
     assert.equal(reopenedDetail.shop.openingStatus?.status, 'OPEN');
+  });
+
+  it('preserves Joi-coerced Date query parameters for ?at= evaluation across validators', () => {
+    const validatedShops = listShopsSchema.validate({
+      query: { at: '2026-10-05T04:30:00Z' },
+    });
+    assert.ifError(validatedShops.error);
+    const coercedShopAt = validatedShops.value?.query?.at;
+    assert.ok(coercedShopAt instanceof Date);
+
+    const parsedShopAt = parseDateQueryParam(coercedShopAt);
+    assert.ok(parsedShopAt instanceof Date);
+    assert.equal(parsedShopAt.toISOString(), '2026-10-05T04:30:00.000Z');
+
+    const statusAtOpenBoundary = evaluateOpeningStatus({
+      now: parsedShopAt,
+      timezone: 'Asia/Kolkata',
+      entityStatus: CATALOG_STATUSES.ACTIVE,
+      mallStatus: CATALOG_STATUSES.ACTIVE,
+      hoursMode: 'INHERIT',
+      mallWeeklyHours: [{ day: 'MON', intervals: [{ open: '10:00', close: '22:00' }] }],
+    });
+    assert.equal(statusAtOpenBoundary.status, 'OPEN');
+
+    const validatedOverview = getMallOverviewSchema.validate({
+      params: { mallId: 'ambience-mall' },
+      query: { at: '2026-10-05T04:30:00Z' },
+    });
+    assert.ifError(validatedOverview.error);
+    const parsedOverviewAt = parseDateQueryParam(validatedOverview.value?.query?.at);
+    assert.ok(parsedOverviewAt instanceof Date);
+
+    assert.equal(parseDateQueryParam('2026-10-05T04:30:00Z'), '2026-10-05T04:30:00Z');
+    assert.equal(parseDateQueryParam(new Date('invalid')), undefined);
+    assert.equal(parseDateQueryParam(undefined), undefined);
+    assert.equal(parseDateQueryParam(12345), undefined);
   });
 });

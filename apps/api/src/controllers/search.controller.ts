@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
+import { parseDateQueryParam } from '../utils/queryParams';
 import { executeShoppingIntentSearch } from '../services/search.service';
 
 function parseStringOrArray(value: unknown): string | string[] | undefined {
@@ -28,7 +29,7 @@ export const searchCatalog = catchAsync(async (req: Request, res: Response): Pro
         : undefined,
     openNow:
       typeof openNow === 'boolean' || typeof openNow === 'string' ? openNow : undefined,
-    at: typeof at === 'string' ? at : undefined,
+    at: parseDateQueryParam(at),
     page: page !== undefined ? Number(page) : undefined,
     limit: limit !== undefined ? Number(limit) : undefined,
   });

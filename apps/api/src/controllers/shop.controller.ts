@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
+import { parseDateQueryParam } from '../utils/queryParams';
 import { logger } from '../configs/logger';
 import {
   persistUploadedImage,
@@ -69,7 +70,7 @@ export const getAllShops = catchAsync(async (req: Request, res: Response): Promi
       typeof openNow === 'boolean' || typeof openNow === 'string'
         ? openNow
         : undefined,
-    at: typeof at === 'string' ? at : undefined,
+    at: parseDateQueryParam(at),
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
@@ -98,7 +99,7 @@ export const getOneShop = catchAsync(async (req: Request, res: Response): Promis
   const { mallId, at, includeUnpublished } = req.query;
   const detail = await getShopDetail(req.params.shopId, {
     mallId: typeof mallId === 'string' ? mallId : undefined,
-    at: typeof at === 'string' ? at : undefined,
+    at: parseDateQueryParam(at),
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished

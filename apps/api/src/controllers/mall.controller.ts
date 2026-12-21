@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { catchAsync } from '../utils/catchAsync';
+import { parseDateQueryParam } from '../utils/queryParams';
 import { logger } from '../configs/logger';
 import {
   persistUploadedImage,
@@ -39,7 +40,7 @@ function extractMallListQuery(req: Request, cityIdOverride?: string): MallListQu
       typeof openNow === 'boolean' || typeof openNow === 'string'
         ? openNow
         : undefined,
-    at: typeof at === 'string' ? at : undefined,
+    at: parseDateQueryParam(at),
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished
@@ -101,7 +102,7 @@ export const getOneMall = catchAsync(async (req: Request, res: Response): Promis
     cityId: typeof cityId === 'string' ? cityId : undefined,
     city: typeof city === 'string' ? city : undefined,
     cityCode: typeof cityCode === 'string' ? cityCode : undefined,
-    at: typeof at === 'string' ? at : undefined,
+    at: parseDateQueryParam(at),
     includeUnpublished:
       typeof includeUnpublished === 'boolean' || typeof includeUnpublished === 'string'
         ? includeUnpublished

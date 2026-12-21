@@ -111,13 +111,13 @@ export class ShopEffects {
   addShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(addShop),
-      withLatestFrom(
-        this.store.select(selectLastAdminShopsQuery),
-        this.store.select(selectLastShopsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.shopService.createShop(action.formData).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminShopsQuery),
+            this.store.select(selectLastShopsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Shop "${res.name}" added successfully!`, 'Success');
             return of(
               addShopSuccess(),
@@ -139,13 +139,13 @@ export class ShopEffects {
   updateShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateShop),
-      withLatestFrom(
-        this.store.select(selectLastAdminShopsQuery),
-        this.store.select(selectLastShopsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.shopService.updateShop(action.shopId, action.payload).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminShopsQuery),
+            this.store.select(selectLastShopsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Outlet "${res.data.name}" updated successfully!`, 'Success');
             return of(
               updateShopSuccess({ shop: res.data }),
@@ -167,13 +167,13 @@ export class ShopEffects {
   archiveShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(archiveShop),
-      withLatestFrom(
-        this.store.select(selectLastAdminShopsQuery),
-        this.store.select(selectLastShopsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.shopService.archiveShop(action.shopId).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminShopsQuery),
+            this.store.select(selectLastShopsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Outlet "${res.data.name}" archived.`, 'Archived');
             return of(
               archiveShopSuccess({ shop: res.data }),
@@ -195,13 +195,13 @@ export class ShopEffects {
   restoreShop$ = createEffect(() =>
     this.actions$.pipe(
       ofType(restoreShop),
-      withLatestFrom(
-        this.store.select(selectLastAdminShopsQuery),
-        this.store.select(selectLastShopsQuery),
-      ),
-      exhaustMap(([action, adminQuery, publicQuery]) =>
+      exhaustMap((action) =>
         this.shopService.restoreShop(action.shopId).pipe(
-          switchMap((res) => {
+          withLatestFrom(
+            this.store.select(selectLastAdminShopsQuery),
+            this.store.select(selectLastShopsQuery),
+          ),
+          switchMap(([res, adminQuery, publicQuery]) => {
             this.toastr.success(`Outlet "${res.data.name}" restored.`, 'Restored');
             return of(
               restoreShopSuccess({ shop: res.data }),
