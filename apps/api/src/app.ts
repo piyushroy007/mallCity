@@ -37,7 +37,7 @@ app.use(express.urlencoded({ extended: true }));
 // CORS configuration
 app.use(
   cors({
-    origin: [config.clientOrigin, 'http://localhost:4200', 'http://localhost:3000'],
+    origin: config.allowedOrigins,
     credentials: true,
   })
 );

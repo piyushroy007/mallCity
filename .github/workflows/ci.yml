@@ -85,8 +85,8 @@ jobs:
 
       - name: Start Express API and static Angular servers
         run: |
-          node apps/api/dist/server.js &
-          node e2e/serve-web.mjs &
+          node apps/api/dist/server.js >/tmp/api.log 2>&1 </dev/null &
+          WEB_PORT=4200 node e2e/serve-web.mjs >/tmp/web.log 2>&1 </dev/null &
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:5000/api/v1/health >/dev/null && curl -sf http://127.0.0.1:4200 >/dev/null; then
               echo "API and web servers are ready"
@@ -95,6 +95,10 @@ jobs:
             sleep 1
           done
           echo "Timed out waiting for API or web server"
+          echo "=== API log ==="
+          cat /tmp/api.log || true
+          echo "=== Web log ==="
+          cat /tmp/web.log || true
           exit 1
 
       - name: Run Playwright E2E suite

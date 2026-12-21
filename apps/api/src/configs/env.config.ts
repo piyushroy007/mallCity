@@ -6,13 +6,28 @@ dotenv.config({
 });
 
 const env = process.env.NODE_ENV || 'development';
+const rawClientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:4200';
+const clientOrigins = rawClientOrigin
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = Array.from(
+  new Set([
+    ...clientOrigins,
+    'http://localhost:4200',
+    'http://127.0.0.1:4200',
+    'http://localhost:3000',
+  ]),
+);
 
 export const config = {
   env,
   isDev: env === 'development',
   isProd: env === 'production',
   port: Number(process.env.PORT) || 5000,
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:4200',
+  clientOrigin: rawClientOrigin,
+  clientOrigins,
+  allowedOrigins,
   mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/mallcity',
   jwt: {
     secret: process.env.JWT_SECRET || 'supersecret_jwt_key_mallcity_2026',

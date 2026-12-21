@@ -72,13 +72,7 @@ export const requireRole = (...allowedRoles: UserRole[]) => {
 export const requireTrustedOrigin = (req: Request, _res: Response, next: NextFunction): void => {
   const hostHeader = req.get('host');
   const hostOrigin = hostHeader ? `${req.protocol}://${hostHeader}` : '';
-  const allowedOrigins = [
-    config.clientOrigin,
-    'http://localhost:4200',
-    'http://127.0.0.1:4200',
-    'http://localhost:3000',
-    ...(hostOrigin ? [hostOrigin] : []),
-  ];
+  const allowedOrigins = [...config.allowedOrigins, ...(hostOrigin ? [hostOrigin] : [])];
 
   const origin = req.get('origin');
   const referer = req.get('referer');

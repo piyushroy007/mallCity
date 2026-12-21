@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'apps', 'web', 'dist', 'mallcity-web');
-const port = Number(process.env.PORT || 4200);
+const port = Number(process.env.WEB_PORT || 4200);
 const host = process.env.HOST || '127.0.0.1';
 
 const MIME_TYPES = {
