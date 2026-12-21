@@ -1,4 +1,4 @@
-name: CI
+name: Build, Test & E2E
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   api-tests-and-build:
-    name: Build workspaces & API unit tests
+    name: Build & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         run: npm run build
 
   e2e-seeded-mongodb:
-    name: Playwright smoke suite against seeded MongoDB
+    name: Live E2E (MongoDB & Playwright)
     runs-on: ubuntu-latest
     needs: api-tests-and-build
     services:
@@ -97,7 +97,7 @@ jobs:
           echo "Timed out waiting for API or web server"
           exit 1
 
-      - name: Run Playwright E2E smoke tests
+      - name: Run Playwright E2E suite
         run: npm run test:e2e
 
       - name: Upload Playwright report on failure
