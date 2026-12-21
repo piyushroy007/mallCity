@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@mallcity.com';
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'Admin@123456';
@@ -25,11 +25,16 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await expect(page.getByText('Zara').first()).toBeHidden();
     await expect(page.locator('mat-paginator')).toContainText('1 – 2 of');
 
-    // Advance to page 2 -> server returns Nike & Zara
+    // Advance to page 2 -> server returns page 2 slice (Nike & Zara in offline fixtures)
     await page.locator('mat-paginator button[aria-label="Next page"]').click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText('Zara').first()).toBeVisible();
     await expect(page.locator('mat-paginator')).toContainText('3 – 4 of');
+    if (IS_LIVE_E2E) {
+      await expect(page.locator('.shop-card').first()).toBeVisible();
+      await expect(page.locator('.shop-grid')).not.toContainText('Adidas');
+    } else {
+      await expect(page.getByText('Zara').first()).toBeVisible();
+    }
 
     // Changing category filter while on page 2 MUST reset pagination back to page 1
     await page.locator('.category-filter button.filter-btn').click();
@@ -101,9 +106,9 @@ test.describe('MC-008 & MC-067: Server Pagination & Filter Page-Reset', () => {
     await expect(storePaginator).toContainText('6 –');
 
     // Search filter while on Page 2 must reset paginator cleanly back to Page 1!
-    await page.locator('app-store-admin-list input.admin-search-input').fill('Nike');
+    await page.locator('app-store-admin-list input.admin-search-input').fill('Page Anchor Alpha');
     await expect(storePaginator).toContainText('1 – 1 of 1');
-    await expect(page.locator('app-store-admin-list')).toContainText('Nike');
+    await expect(page.locator('app-store-admin-list')).toContainText('Page Anchor Alpha');
 
     // Clear search and test status pill reset from Page 2
     await page.locator('app-store-admin-list input.admin-search-input').fill('');

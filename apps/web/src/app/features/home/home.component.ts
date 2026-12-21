@@ -111,17 +111,43 @@ export class HomeComponent implements OnInit {
   pending = false;
   failed = false;
 
+  private cachedPopularCitiesSource: CityDTO[] = [];
+  private cachedPopularCities: CityDTO[] = [];
+  private lastAutoTerm = '\0';
+  private lastAutoCities: CityDTO[] = [];
+  private lastAutoCatalog: MallDTO[] = [];
+  private lastAutoBrands: string[] = [];
+  private cachedAutocompleteOptions: HomeSuggestionOption[] = [];
+
   get cityLabel(): string {
     const selected = this.findSelectedCity();
     return selected?.displayName || selected?.name || this.city;
   }
 
   get popularCities(): CityDTO[] {
-    return this.cities.slice(0, 4);
+    if (this.cachedPopularCitiesSource !== this.cities) {
+      this.cachedPopularCitiesSource = this.cities;
+      this.cachedPopularCities = this.cities.slice(0, 4);
+    }
+    return this.cachedPopularCities;
   }
 
   get autocompleteOptions(): HomeSuggestionOption[] {
     const term = typeof this.input === 'string' ? this.input.trim() : '';
+    if (
+      term === this.lastAutoTerm &&
+      this.cities === this.lastAutoCities &&
+      this.catalog === this.lastAutoCatalog &&
+      this.brands === this.lastAutoBrands
+    ) {
+      return this.cachedAutocompleteOptions;
+    }
+
+    this.lastAutoTerm = term;
+    this.lastAutoCities = this.cities;
+    this.lastAutoCatalog = this.catalog;
+    this.lastAutoBrands = this.brands;
+
     const cityMatches: HomeSuggestionOption[] = this.cities
       .filter((c) => matchesCityQuery(c, term))
       .slice(0, 6)
@@ -132,7 +158,8 @@ export class HomeComponent implements OnInit {
       }));
 
     if (!term) {
-      return cityMatches;
+      this.cachedAutocompleteOptions = cityMatches;
+      return this.cachedAutocompleteOptions;
     }
 
     const raw = normalize(term);
@@ -146,8 +173,13 @@ export class HomeComponent implements OnInit {
       .slice(0, 5)
       .map((b) => ({ kind: 'brand', label: b }));
 
-    return [...cityMatches, ...mallMatches, ...brandMatches];
+    this.cachedAutocompleteOptions = [...cityMatches, ...mallMatches, ...brandMatches];
+    return this.cachedAutocompleteOptions;
   }
+
+  readonly trackSuggestion = (_index: number, option: HomeSuggestionOption): string => {
+    return `${option.kind}:${option.city ? this.cityOptionKey(option.city) : option.label}`;
+  };
 
   constructor() {
     this.requests
@@ -292,7 +324,7 @@ export class HomeComponent implements OnInit {
 
     if (option.kind === 'city' && option.city) {
       this.chooseCity(option.city);
-      document.getElementById('matches')?.focus();
+      document.getElementById('matches')?.focus({ preventScroll: true });
       return;
     }
 
@@ -317,7 +349,7 @@ export class HomeComponent implements OnInit {
     const matchingCities = this.cities.filter((c) => matchesCityTerm(c, trimmed));
     if (matchingCities.length === 1) {
       this.chooseCity(matchingCities[0]);
-      document.getElementById('matches')?.focus();
+      document.getElementById('matches')?.focus({ preventScroll: true });
       return;
     }
     if (matchingCities.length > 1) {
@@ -338,7 +370,7 @@ export class HomeComponent implements OnInit {
     this.selectedBrand = this.input = this.query = trimmed;
     this.recentSearches = this.history.recordSearch(trimmed, this.city);
     this.filter();
-    document.getElementById('matches')?.focus();
+    document.getElementById('matches')?.focus({ preventScroll: true });
   }
 
   private isShoppingIntentQuestion(term: string): boolean {

@@ -47,7 +47,7 @@ test.describe('MC-033 Admin Bulk CSV/Excel Import (E2E-A20)', () => {
         .split(/\r?\n/)
         .filter(Boolean);
       const header = downloadedLines[0];
-      const existingDataLine = downloadedLines.find((l) => l.includes('Nike')) || downloadedLines[1];
+      const existingDataLine = downloadedLines.find((l) => l.includes('Adidas')) || downloadedLines[1];
       const updatedExistingLine = existingDataLine.replace(/0124-\d+/, '0124-4998877');
       const newOutletLine =
         'ambience-mall-birkenstock,ambience-mall,Birkenstock Craft,,L1-40,L1,West,clothing,MEN;WOMEN,0124-4007700,,ACTIVE,MON 10:00-22:00,Imported ergonomic footwear';

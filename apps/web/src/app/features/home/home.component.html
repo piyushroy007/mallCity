@@ -32,7 +32,10 @@
       [displayWith]="displaySuggestion"
       (optionSelected)="onAutocompleteSelected($event.option.value)"
     >
-      <mat-option *ngFor="let opt of autocompleteOptions" [value]="opt">
+      <mat-option
+        *ngFor="let opt of autocompleteOptions; trackBy: trackSuggestion"
+        [value]="opt"
+      >
         <span class="auto-kind">{{ opt.kind | uppercase }}</span> · {{ opt.label }}
       </mat-option>
     </mat-autocomplete>

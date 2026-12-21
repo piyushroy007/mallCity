@@ -10,7 +10,7 @@ import {
   ShopDTO,
   ShopOfferingDTO,
 } from '@mallcity/shared';
-import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E, resolveMallIdForE2E } from './fixtures/mock-api';
 
 const AMBIENCE_DIRECTORY_FIXTURE: ShopDTO[] = [
   {
@@ -201,7 +201,13 @@ test.describe('MC-038: Category & Audience $elemMatch Filters (E2E-P11, E2E-P12)
   test('E2E-P11: expands parent Footwear category, intersects with L3 floor, and resets cleanly', async ({
     page,
   }) => {
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
 
     // Select Footwear (Shoes) with ALL floors -> expands to Footwear & Sports shoes (Nike, Adidas, Bata, Zara)
     await page.locator('.category-filter button.filter-btn').click();
@@ -237,7 +243,13 @@ test.describe('MC-038: Category & Audience $elemMatch Filters (E2E-P11, E2E-P12)
   test('E2E-P12: enforces $elemMatch per-offering audience rule (excludes adult shoes + kids clothing Zara) and combines multi-category OR on reload', async ({
     page,
   }) => {
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
 
     // Select Footwear (Shoes) + Kids audience -> returns ONLY Nike & Bata; excludes Zara (adult shoes + kids clothes only) and Adidas
     await page.locator('.category-filter button.filter-btn').click();

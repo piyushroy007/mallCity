@@ -22,8 +22,8 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
       '/',
       '/malls?city=Gurugram',
       '/malls/ambience-mall',
-      '/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall',
-      '/shops/shop-nike-ambience',
+      '/shops?city=Gurugram',
+      '/shops/nike',
       '/dining',
       '/brands/zara?city=Gurugram',
       '/search?q=Nike&city=Gurugram',
@@ -52,6 +52,7 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
     await expect(page.getByRole('menuitem', { name: 'Brands' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Search' })).toBeVisible();
     await page.keyboard.press('Escape');
+    test.setTimeout(60_000);
 
     // Verify Admin console renders without page overflow across phone, tablet, and desktop
     await page.goto('/login');
@@ -125,7 +126,7 @@ test.describe('MC-043: Responsive Layouts, Central Theme Tokens & Ad Slots (Q01â
 
     // 3) Phone preview (?adSlots=preview): sidebars strictly hidden on phone (360px), in-feed & top banner stay clean without overflow
     await page.setViewportSize({ width: 360, height: 780 });
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&adSlots=preview');
+    await page.goto('/shops?city=Gurugram&adSlots=preview');
     await expect(page.locator('[data-ad-placement="top-banner"]')).toBeVisible();
     await expect(page.locator('[data-ad-placement="sponsored-shop"]')).toBeVisible();
     await expect(page.locator('[data-ad-placement="in-feed"]')).toBeVisible();

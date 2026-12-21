@@ -46,6 +46,28 @@ import { FIXTURE_CITIES, FIXTURE_MALLS, FIXTURE_SHOPS } from './catalog-fixtures
 
 export const IS_LIVE_E2E = process.env.E2E_MODE === 'live';
 
+/**
+ * Resolve the target mall's canonical ID for live-API Playwright specs while
+ * returning the deterministic offline fixture ID when running mocked.
+ */
+export async function resolveMallIdForE2E(
+  page: Page,
+  fallbackOfflineId: string,
+  mallName: string,
+  city = 'Gurugram',
+): Promise<string> {
+  if (!IS_LIVE_E2E) {
+    return fallbackOfflineId;
+  }
+  const apiBase = process.env.E2E_API_URL || 'http://127.0.0.1:5000';
+  const response = await page.request.get(
+    `${apiBase}/api/v1/mall?city=${encodeURIComponent(city)}&q=${encodeURIComponent(mallName)}`,
+  );
+  const malls = (await response.json()) as Array<{ id?: string; _id?: string; name?: string }>;
+  const exact = malls.find((m) => m.name?.toLowerCase() === mallName.toLowerCase()) ?? malls[0];
+  return String(exact?.id || exact?._id || fallbackOfflineId);
+}
+
 function parseRequestFields(request: PwRequest): Record<string, string> {
   const contentType = request.headers()['content-type'] || '';
   if (!contentType.includes('multipart/form-data')) {

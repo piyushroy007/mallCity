@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { paginateArray, resolveMallDirectionsUrl } from '@mallcity/shared';
 import { FIXTURE_MALLS, FIXTURE_SHOPS } from './fixtures/catalog-fixtures';
-import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E, resolveMallIdForE2E } from './fixtures/mock-api';
 
 const EXPECTED_COORDS_URL = 'https://www.google.com/maps/dir/?api=1&destination=28.5048,77.0972';
 
@@ -130,7 +130,13 @@ test.describe('MC-042: Verified Directions Actions Across Malls & Outlets (E2E-P
     );
 
     // 3) /shops list card -> exact same coordinate URL
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
     const nikeShopCard = page.locator('.shop-card', { hasText: 'Nike' }).first();
     await expect(nikeShopCard.locator('a.directions-link-btn')).toHaveAttribute(
       'href',

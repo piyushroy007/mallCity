@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { USER_ROLES } from '@mallcity/shared';
-import { attachApiFixturesIfOffline, createTestJwt } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || 'admin@mallcity.com';
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'Admin@123456';
 
 test.describe('MC-064 Operations, Resilience & Accessibility (Q05–Q06)', () => {
   test('E2E-Q05: exposes skip-to-content keyboard focus jump, landmarks, reduced motion, and transient error recovery', async ({
@@ -61,27 +63,12 @@ test.describe('MC-064 Operations, Resilience & Accessibility (Q05–Q06)', () =>
   }) => {
     await attachApiFixturesIfOffline(page);
 
-    const token = createTestJwt({
-      userId: 'admin-ops-1',
-      email: 'admin@mallcity.com',
-      role: USER_ROLES.ADMIN,
-      expOffsetSeconds: 3600,
-    });
-    await page.addInitScript((authToken: string) => {
-      localStorage.setItem('authToken', authToken);
-      localStorage.setItem(
-        'currentUser',
-        JSON.stringify({
-          id: 'admin-ops-1',
-          name: 'Admin User',
-          username: 'admin',
-          email: 'admin@mallcity.com',
-          role: 'admin',
-        }),
-      );
-    }, token);
+    await page.goto('/login');
+    await page.locator('input[formcontrolname="email"]').fill(ADMIN_EMAIL);
+    await page.locator('input[formcontrolname="password"]').fill(ADMIN_PASSWORD);
+    await page.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/admin/);
 
-    await page.goto('/admin');
     await expect(page.getByText('Operations & Telemetry')).toBeVisible();
     await expect(page.getByText('DB: connected')).toBeVisible();
     await expect(page.getByText(/Requests:\s*\d+/)).toBeVisible();

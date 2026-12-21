@@ -19,19 +19,23 @@ test.describe('MC-032 Admin Activity Audit Trail (E2E-A22)', () => {
     // Perform outlet edit/move, archive, and restore
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await page.locator('app-store-admin-list input.admin-search-input').fill('Adidas');
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Adidas' })).toBeVisible();
+    const adidasRow = page
+      .locator('.store-table tbody tr', { hasText: 'Adidas' })
+      .filter({ hasText: 'Ambience Mall' })
+      .first();
+    await expect(adidasRow).toBeVisible();
 
-    await page.locator('button[aria-label="Edit outlet Adidas"]').click();
+    await adidasRow.locator('button[aria-label="Edit outlet Adidas"]').click();
     await page.locator('app-stores input[formcontrolname="shopNumber"]').fill('T-319');
     await page.locator('app-stores button.submit-btn').click();
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Adidas' })).toContainText('T-319');
+    await expect(adidasRow).toContainText('T-319');
 
-    await page.locator('button[aria-label="Archive outlet Adidas"]').click();
-    await page.locator('button[aria-label="Confirm archive outlet Adidas"]').click();
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Adidas' })).toContainText('ARCHIVED');
+    await adidasRow.locator('button[aria-label="Archive outlet Adidas"]').click();
+    await adidasRow.locator('button[aria-label="Confirm archive outlet Adidas"]').click();
+    await expect(adidasRow).toContainText('ARCHIVED');
 
-    await page.locator('button[aria-label="Restore outlet Adidas"]').click();
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Adidas' })).toContainText('ACTIVE');
+    await adidasRow.locator('button[aria-label="Restore outlet Adidas"]').click();
+    await expect(adidasRow).toContainText('ACTIVE');
 
     // Open Activity tab and inspect newest-first audit events + filtering
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Activity' }).click();
@@ -50,5 +54,13 @@ test.describe('MC-032 Admin Activity Audit Trail (E2E-A22)', () => {
     await page.getByRole('option', { name: 'ARCHIVE', exact: true }).click();
     await expect(activityTable).toContainText('ARCHIVE');
     await expect(activityTable).not.toContainText('RESTORE');
+
+    // Restore original unit code after verifying Activity ordering cleanly
+    await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
+    await page.locator('app-store-admin-list input.admin-search-input').fill('Adidas');
+    await adidasRow.locator('button[aria-label="Edit outlet Adidas"]').click();
+    await page.locator('app-stores input[formcontrolname="shopNumber"]').fill('T-312');
+    await page.locator('app-stores button.submit-btn').click();
+    await expect(adidasRow).toContainText('T-312');
   });
 });

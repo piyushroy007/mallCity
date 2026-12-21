@@ -64,9 +64,9 @@ test.describe('MC-062 Admin Dashboard, Hours/Exceptions Editor, and Draft Publis
     await page.locator('app-store-admin-list .status-pill', { hasText: 'All' }).click();
     await expect(draftRow).toContainText('ACTIVE');
 
-    // E2E-A19: Set weekly schedule + holiday exception on Ambience Mall across reload
+    // E2E-A19: Set weekly schedule + holiday exception on MGF Metropolitan across reload
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Malls' }).click();
-    await page.locator('button[aria-label="Edit Ambience Mall"]').click();
+    await page.locator('button[aria-label="Edit MGF Metropolitan"]').click();
     await page.locator('app-malls button.apply-std-hours-btn').click();
     await page.locator('app-malls button.add-exception-btn').click();
     await page.locator('app-malls input[aria-label="Exception reason"]').first().fill('Diwali Holiday');
@@ -74,14 +74,18 @@ test.describe('MC-062 Admin Dashboard, Hours/Exceptions Editor, and Draft Publis
 
     await page.reload();
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Malls' }).click();
-    await page.locator('button[aria-label="Edit Ambience Mall"]').click();
+    await page.locator('button[aria-label="Edit MGF Metropolitan"]').click();
     await expect(page.locator('app-malls input[aria-label="SUN open"]')).toHaveValue('10:00');
     await expect(page.locator('app-malls input[aria-label="Exception reason"]').first()).toHaveValue('Diwali Holiday');
 
     // E2E-A19: Toggle outlet Nike to Custom Override -> save -> reload -> revert back to Inherit Mall Hours
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await page.locator('app-store-admin-list input.admin-search-input').fill('Nike');
-    await page.locator('button[aria-label="Edit outlet Nike"]').click();
+    const nikeRow = page
+      .locator('.store-table tbody tr', { hasText: 'Nike' })
+      .filter({ hasText: 'Ambience Mall' })
+      .first();
+    await nikeRow.locator('button[aria-label="Edit outlet Nike"]').click();
     await page.locator('app-stores button.mode-btn', { hasText: 'Custom Override' }).click();
     await page.locator('app-stores button.apply-std-hours-btn').click();
     await page.locator('app-stores input[aria-label="SUN open"]').fill('11:00');
@@ -90,13 +94,13 @@ test.describe('MC-062 Admin Dashboard, Hours/Exceptions Editor, and Draft Publis
     await page.reload();
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await page.locator('app-store-admin-list input.admin-search-input').fill('Nike');
-    await page.locator('button[aria-label="Edit outlet Nike"]').click();
+    await nikeRow.locator('button[aria-label="Edit outlet Nike"]').click();
     await expect(page.locator('app-stores input[aria-label="SUN open"]')).toHaveValue('11:00');
 
     await page.locator('app-stores button.mode-btn', { hasText: 'Inherit Mall Hours' }).click();
     await page.locator('app-stores button.submit-btn').click();
 
-    await page.locator('button[aria-label="Edit outlet Nike"]').click();
+    await nikeRow.locator('button[aria-label="Edit outlet Nike"]').click();
     await expect(page.locator('app-stores')).toContainText('inherits weekly schedule');
   });
 });

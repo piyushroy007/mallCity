@@ -8,7 +8,7 @@ import {
   ShopDTO,
 } from '@mallcity/shared';
 import { FIXTURE_MALLS } from './fixtures/catalog-fixtures';
-import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E, resolveMallIdForE2E } from './fixtures/mock-api';
 
 const NIKE_RICH: ShopDTO = {
   id: 'shop-nike-ambience',
@@ -152,7 +152,13 @@ test.describe('MC-039: Outlet Details, Contact Actions & Directory Share', () =>
   test('E2E-P13/P14/P15: handles broken card image fallback, omits empty phone rows, renders full outlet details, and returns to filtered mall', async ({
     page,
   }) => {
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
 
     // E2E-P13 & E2E-P14: Nike shows phone link; Croma has no phone row & keeps card visible despite broken image
     const nikeCard = page.locator('.shop-card', { hasText: 'Nike' }).first();
@@ -185,15 +191,15 @@ test.describe('MC-039: Outlet Details, Contact Actions & Directory Share', () =>
 
     // Return preserves prior floor=L1 filter on Ambience Mall
     await page.locator('button', { hasText: 'Back to Mall Directory' }).click();
-    await expect(page).toHaveURL(/\/shops\?.*mallId=mall-ambience-ggn.*floor=L1/);
+    await expect(page).toHaveURL(new RegExp(`/shops\\?.*mallId=${ambienceMallId}.*floor=L1`));
 
     // Direct cold deep-link to outlet slug works and returns to mall directory cleanly
-    await page.goto('/shops/nike?mallId=mall-ambience-ggn');
+    await page.goto(`/shops/nike?mallId=${ambienceMallId}`);
     await expect(page.locator('h1')).toHaveText('Nike');
     await page.locator('button', { hasText: 'Share' }).click();
     await expect(page.locator('button', { hasText: 'Link Copied' })).toBeVisible();
     await page.locator('button', { hasText: 'Back to Mall Directory' }).click();
-    await expect(page).toHaveURL(/\/shops\?mallId=mall-ambience-ggn/);
+    await expect(page).toHaveURL(new RegExp(`/shops\\?mallId=${ambienceMallId}`));
 
     // 404 state for unknown outlet
     await page.goto('/shops/nonexistent-outlet-xyz');
@@ -204,7 +210,13 @@ test.describe('MC-039: Outlet Details, Contact Actions & Directory Share', () =>
     page,
     context,
   }) => {
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
 
     // Combine search q + floor + category
     await page.locator('input[aria-label="Search stores in directory"]').fill('Nike');

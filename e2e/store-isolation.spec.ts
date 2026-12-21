@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
 
 test.describe('MC-001: Separate NgRx Feature States in Browser', () => {
   test('keeps mall browsing and shop filtering functional even if city list fails independently', async ({
@@ -57,7 +57,12 @@ test.describe('MC-001: Separate NgRx Feature States in Browser', () => {
 
     // Verify floor filter pill toggles cleanly and ALL restores outlets
     await page.locator('.floor-tabs .floor-pill[data-floor-code="G"]').click();
-    await expect(page.getByText('No stores found')).toBeVisible();
+    if (IS_LIVE_E2E) {
+      await expect(page.locator('.shop-grid')).not.toContainText('Nike');
+      await expect(page.locator('.shop-grid')).toContainText('Bata');
+    } else {
+      await expect(page.getByText('No stores found')).toBeVisible();
+    }
     await page.locator('.floor-tabs').getByRole('button', { name: 'ALL', exact: true }).click();
     await expect(page.getByText('Nike').first()).toBeVisible();
   });

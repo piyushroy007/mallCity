@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { attachApiFixturesIfOffline } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, resolveMallIdForE2E } from './fixtures/mock-api';
 
 test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', () => {
   test('renders ordered mall floors (LG..L11), filters multi-floor outlets exact match without L1/L11 confusion, and syncs URL', async ({
     page,
   }) => {
     await attachApiFixturesIfOffline(page);
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
 
     // Override GET /api/v1/shop only to include multi-floor LG+L1 outlet and an L11 outlet inside Ambience Mall
     await page.route('**/api/v1/shop*', async (route) => {
@@ -15,7 +21,7 @@ test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', ()
       }
 
       const mallId = url.searchParams.get('mallId');
-      if (mallId !== 'mall-ambience-ggn') {
+      if (mallId !== ambienceMallId) {
         return route.fallback();
       }
 
@@ -25,7 +31,7 @@ test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', ()
           name: 'Nike',
           slug: 'nike',
           city: 'Gurugram',
-          mallId: 'mall-ambience-ggn',
+          mallId: ambienceMallId,
           mallName: 'Ambience Mall',
           shopNumber: 'F-124',
           floorNo: 'L1',
@@ -40,7 +46,7 @@ test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', ()
           name: 'Decathlon',
           slug: 'decathlon',
           city: 'Gurugram',
-          mallId: 'mall-ambience-ggn',
+          mallId: ambienceMallId,
           mallName: 'Ambience Mall',
           shopNumber: 'LG-10 / F-110',
           floorNo: 'LG',
@@ -55,7 +61,7 @@ test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', ()
           name: 'Sky Rooftop Lounge',
           slug: 'sky-rooftop-lounge',
           city: 'Gurugram',
-          mallId: 'mall-ambience-ggn',
+          mallId: ambienceMallId,
           mallName: 'Ambience Mall',
           shopNumber: 'L11-01',
           floorNo: 'L11',
@@ -87,7 +93,7 @@ test.describe('MC-037: Canonical Ordered Floor Filters & URL Sync (E2E-P10)', ()
       });
     });
 
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall');
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall`);
 
     // Ordered floor pills from Ambience Mall definition (ALL, LG, G, L1, L2, L3, L11)
     const floorCodes = await page

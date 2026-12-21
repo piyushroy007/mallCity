@@ -20,16 +20,19 @@ test.describe('MC-030 Admin Archive and Restore (E2E-A14)', () => {
 
     // 1. Cancel inline confirmation preserves outlet as ACTIVE
     await page.locator('app-store-admin-list input.admin-search-input').fill('Zara');
-    const zaraRow = page.locator('.store-table tbody tr', { hasText: 'Zara' });
+    const zaraRow = page
+      .locator('.store-table tbody tr', { hasText: 'Zara' })
+      .filter({ hasText: 'MGF Metropolitan' })
+      .first();
     await expect(zaraRow).toBeVisible();
-    await page.locator('button[aria-label="Archive outlet Zara"]').click();
-    await expect(page.locator('button[aria-label="Confirm archive outlet Zara"]')).toBeVisible();
-    await page.locator('button[aria-label="Cancel archive outlet Zara"]').click();
+    await zaraRow.locator('button[aria-label="Archive outlet Zara"]').click();
+    await expect(zaraRow.locator('button[aria-label="Confirm archive outlet Zara"]')).toBeVisible();
+    await zaraRow.locator('button[aria-label="Cancel archive outlet Zara"]').click();
     await expect(zaraRow).toContainText('ACTIVE');
 
     // 2. Confirm Archive -> disappears from public directory
-    await page.locator('button[aria-label="Archive outlet Zara"]').click();
-    await page.locator('button[aria-label="Confirm archive outlet Zara"]').click();
+    await zaraRow.locator('button[aria-label="Archive outlet Zara"]').click();
+    await zaraRow.locator('button[aria-label="Confirm archive outlet Zara"]').click();
     await expect(zaraRow).toContainText('ARCHIVED');
 
     await page.goto('/malls?city=Gurugram');
@@ -43,10 +46,10 @@ test.describe('MC-030 Admin Archive and Restore (E2E-A14)', () => {
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await page.locator('.status-pill', { hasText: 'Archived' }).click();
     await page.locator('app-store-admin-list input.admin-search-input').fill('Zara');
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Zara' })).toContainText('ARCHIVED');
-    await page.locator('button[aria-label="Restore outlet Zara"]').click();
+    await expect(zaraRow).toContainText('ARCHIVED');
+    await zaraRow.locator('button[aria-label="Restore outlet Zara"]').click();
     await page.locator('.status-pill', { hasText: 'All' }).click();
-    await expect(page.locator('.store-table tbody tr', { hasText: 'Zara' })).toContainText('ACTIVE');
+    await expect(zaraRow).toContainText('ACTIVE');
 
     await page.goto('/malls?city=Gurugram');
     await page.locator('app-card', { hasText: 'MGF Metropolitan' }).locator('button.view-details-btn').click();

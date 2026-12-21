@@ -8,7 +8,7 @@ import {
   WeekdayScheduleDTO,
 } from '@mallcity/shared';
 import { FIXTURE_MALLS } from './fixtures/catalog-fixtures';
-import { attachApiFixturesIfOffline, IS_LIVE_E2E } from './fixtures/mock-api';
+import { attachApiFixturesIfOffline, IS_LIVE_E2E, resolveMallIdForE2E } from './fixtures/mock-api';
 
 const MALL_HOURS: WeekdayScheduleDTO[] = [
   { day: 'MON', intervals: [{ open: '10:00', close: '21:30' }] },
@@ -207,6 +207,13 @@ test.describe('MC-041: Opening Hours Schedules, Boundaries, Overnight & Open Now
   test('E2E-P16: displays mall weekend hours, Sunday outlet override, and holiday closure across schedules', async ({
     page,
   }) => {
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+
     // 1) Mall overview shows weekend schedule & holiday exception
     await page.goto('/malls/ambience-mall');
     await expect(page.locator('#mall-hours')).toContainText('SAT');
@@ -217,19 +224,19 @@ test.describe('MC-041: Opening Hours Schedules, Boundaries, Overnight & Open Now
     await expect(page.locator('#mall-hours')).toContainText('Closed');
 
     // 2) Inherited outlet (Adidas) inherits mall weekend hours
-    await page.goto('/shops/adidas?mallId=mall-ambience-ggn');
+    await page.goto(`/shops/adidas?mallId=${ambienceMallId}`);
     await expect(page.locator('#outlet-hours')).toContainText('Inherited from mall');
     await expect(page.locator('#outlet-hours')).toContainText('11:00–22:00');
 
     // 3) Overridden outlet (Levi's) closes Sunday while inheriting Saturday 10:00-22:00
-    await page.goto('/shops/levis?mallId=mall-ambience-ggn');
+    await page.goto(`/shops/levis?mallId=${ambienceMallId}`);
     const sunRow = page.locator('#outlet-hours .hours-list li', { hasText: 'SUN' }).first();
     await expect(sunRow).toContainText('Override');
     await expect(sunRow).toContainText('Closed');
     await expect(page.locator('#outlet-hours')).toContainText('10:00–22:00');
 
     // 4) Holiday check at 2026-10-02T12:00 IST -> Sky Lounge closed by dated holiday exception
-    await page.goto('/shops/sky-lounge?mallId=mall-ambience-ggn&at=2026-10-02T06:30:00Z');
+    await page.goto(`/shops/sky-lounge?mallId=${ambienceMallId}&at=2026-10-02T06:30:00Z`);
     await expect(page.locator('.detail-hero .pill-closed')).toContainText('Closed');
     await expect(page.locator('#outlet-hours')).toContainText('2026-10-02');
   });
@@ -237,14 +244,21 @@ test.describe('MC-041: Opening Hours Schedules, Boundaries, Overnight & Open Now
   test('E2E-P17: evaluates exact before/at/after/overnight boundaries and excludes closed/unknown/temp-closed under Open now', async ({
     page,
   }) => {
+    const ambienceMallId = await resolveMallIdForE2E(
+      page,
+      'mall-ambience-ggn',
+      'Ambience Mall',
+      'Gurugram',
+    );
+
     // Before opening: Monday 09:59 IST (04:29 UTC) -> Closed
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&at=2026-10-05T04:29:00Z');
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall&at=2026-10-05T04:29:00Z`);
     await expect(page.locator('.shop-card', { hasText: 'Adidas' }).locator('.opening-pill')).toContainText(
       'Closed',
     );
 
     // At opening: Monday 10:00 IST (04:30 UTC) -> Open now
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&at=2026-10-05T04:30:00Z');
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall&at=2026-10-05T04:30:00Z`);
     await expect(page.locator('.shop-card', { hasText: 'Adidas' }).locator('.opening-pill')).toContainText(
       'Open now',
     );
@@ -264,20 +278,20 @@ test.describe('MC-041: Opening Hours Schedules, Boundaries, Overnight & Open Now
 
     // Overnight spillover: Saturday 01:30 IST (Friday 20:00 UTC) -> Sky Lounge OPEN via Friday 22:00-02:00 (+1d), Adidas CLOSED
     await page.goto(
-      '/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&openNow=true&at=2026-10-09T20:00:00Z',
+      `/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall&openNow=true&at=2026-10-09T20:00:00Z`,
     );
     await expect(grid).toContainText('Sky Lounge');
     await expect(grid).not.toContainText('Adidas');
 
     // Exact overnight closing boundary: Saturday 02:00 IST (Friday 20:30 UTC) -> Sky Lounge CLOSED (0 open -> empty state shown)
     await page.goto(
-      '/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&openNow=true&at=2026-10-09T20:30:00Z',
+      `/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall&openNow=true&at=2026-10-09T20:30:00Z`,
     );
     await expect(page.locator('.empty-state')).toContainText('No stores found');
     await expect(grid).toHaveCount(0);
 
     // Monday 21:30 IST exact closing boundary -> 16:00 UTC -> Adidas CLOSED
-    await page.goto('/shops?mallId=mall-ambience-ggn&mallName=Ambience%20Mall&at=2026-10-05T16:00:00Z');
+    await page.goto(`/shops?mallId=${ambienceMallId}&mallName=Ambience%20Mall&at=2026-10-05T16:00:00Z`);
     await expect(page.locator('.shop-card', { hasText: 'Adidas' }).locator('.opening-pill')).toContainText(
       'Closed',
     );

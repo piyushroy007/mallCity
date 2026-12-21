@@ -18,10 +18,13 @@ test.describe('MC-031 Admin Temporary Closure and Reopen (E2E-A21)', () => {
 
     await page.locator('mat-tab-header [role="tab"]', { hasText: 'Stores' }).click();
     await page.locator('app-store-admin-list input.admin-search-input').fill('Adidas');
-    const adidasRow = page.locator('.store-table tbody tr', { hasText: 'Adidas' });
+    const adidasRow = page
+      .locator('.store-table tbody tr', { hasText: 'Adidas' })
+      .filter({ hasText: 'Ambience Mall' })
+      .first();
     await expect(adidasRow).toBeVisible();
 
-    await page.locator('button[aria-label="Edit outlet Adidas"]').click();
+    await adidasRow.locator('button[aria-label="Edit outlet Adidas"]').click();
     await page
       .locator('app-stores mat-form-field', {
         has: page.locator('mat-select[formcontrolname="status"]'),
@@ -51,7 +54,7 @@ test.describe('MC-031 Admin Temporary Closure and Reopen (E2E-A21)', () => {
     await page.locator('app-store-admin-list input.admin-search-input').fill('Adidas');
     await expect(adidasRow).toContainText('TEMPORARILY_CLOSED');
 
-    await page.locator('button[aria-label="Reopen outlet Adidas"]').click();
+    await adidasRow.locator('button[aria-label="Reopen outlet Adidas"]').click();
     await page.locator('.status-pill', { hasText: 'All' }).click();
     await expect(adidasRow).toContainText('ACTIVE');
     await expect(adidasRow).not.toContainText('Renovation upgrade');

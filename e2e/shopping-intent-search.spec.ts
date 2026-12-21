@@ -257,8 +257,8 @@ test.describe('MC-059: Shopping Intent Ranked Search (E2E-P21)', () => {
     await expect(page).toHaveURL(/category=sports-shoes/);
 
     // Uncovered city returns honest unavailable-city message without inventing malls
-    await page.goto('/search?city=Pune&q=sports%20shoes%20in%20Pune');
+    await page.goto('/search?city=Jaipur&q=sports%20shoes%20in%20Jaipur');
     await expect(page.locator('#unavailable-city-state')).toContainText('Catalog not available yet');
-    await expect(page.locator('#unavailable-city-state')).toContainText('Pune');
+    await expect(page.locator('#unavailable-city-state')).toContainText('Jaipur');
   });
 });

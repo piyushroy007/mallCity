@@ -50,5 +50,12 @@ test.describe('MC-027 Admin Category Management (E2E-A17)', () => {
 
     await page.locator('button[aria-label="Restore category Sports shoes"]').click();
     await expect(page.locator('.categories-table tr', { hasText: 'Sports shoes' })).toContainText('Active');
+
+    // Retire temporary category back to Sports shoes so existing outlets keep canonical references
+    await page.locator('button[aria-label="Retire category Trail running shoes"]').click();
+    await page.locator('app-categories .reassign-select mat-select').click();
+    await page.locator('mat-option', { hasText: 'Sports shoes' }).click();
+    await page.locator('button.confirm-retire-btn').click();
+    await expect(page.locator('.categories-table tr', { hasText: 'Trail running shoes' })).toContainText('Retired');
   });
 });
